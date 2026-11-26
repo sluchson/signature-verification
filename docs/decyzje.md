@@ -335,7 +335,7 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - decyzja: model końcowy trenowany 50 epok; główny wynik sieci w pracy: 19,4 ± 3,5 (wykwalifikowane), 12,0 ± 1,8 (losowe)
 - wcześniejsze eksperymenty (30 epok) zostają ważne, bo warianty porównywane były przy tej samej liczbie epok
 - DEFAULTS w train.py zostaje 30 (zgodność ze starymi komórkami), dalsze treningi z `epochs=50` jawnie
-- do zrobienia: poprawić opis liczby epok w rozdz. 4.3
+- opis liczby epok w rozdz. 4.3 poprawiony (eksperymenty 30 epok, model końcowy 50)
 - notebook `04_eksperymenty.ipynb`
 
 ## Październik 2026 — Eksperyment: zmniejszanie learning rate (cosinus)
