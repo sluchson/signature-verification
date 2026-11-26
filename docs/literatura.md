@@ -94,7 +94,7 @@ Wszystkie cytaty w pracy sprawdzone ze źródłami w październiku 2026 (tabela 
 - rozdz. VI-B2 (str. 1009): wynik wrażliwy na margines, dobierany z doświadczenia
 
 ### Chopra, Hadsell, LeCun 2005 — Learning a Similarity Metric Discriminatively, with Application to Face Verification
-- nie pobrane, w pracy niecytowane
+- plik: chopra2005.pdf, w pracy niecytowane
 - CVPR 2005, vol. 1, str. 539–546
 - PDF: http://yann.lecun.com/exdb/publis/pdf/chopra-05.pdf
 - SigNet cytuje contrastive loss właśnie z tej pracy (poz. [15])
@@ -176,6 +176,14 @@ Wszystkie cytaty w pracy sprawdzone ze źródłami w październiku 2026 (tabela 
 - cytowane w: 4.3
 - rozdz. 1 (str. 1): osobny, dopasowywany krok uczenia dla każdego parametru, z pierwszego i drugiego momentu gradientów
 - algorytm 1 (str. 2): domyślnie α = 0,001 (u mnie lr 1e-3)
+
+### Loshchilov, Hutter 2017 — SGDR: Stochastic Gradient Descent with Warm Restarts
+- plik: loshchilov2017.pdf (arXiv v5)
+- ICLR 2017, arXiv:1608.03983, strony wg arXiv
+- cytowane w: 5.4
+- rozdz. 3, wzór (5) (str. 4): harmonogram cosinusowy, lr od η_max do η_min w T_i epokach (u mnie η_max = 0,001, η_min = 0, T_i = 50, bez restartów)
+- u nich lr zmieniany po każdej porcji danych, u mnie po każdej epoce
+- rozdz. 5 (str. 10): sam harmonogram bez restartów też daje dobre wyniki
 
 ### Ioffe, Szegedy 2015 — Batch Normalization
 - plik: ioffe2015.pdf (arXiv v3)
