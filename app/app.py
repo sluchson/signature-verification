@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 from src.dataset import DATA_DIR, SIGNATURES_DIR, image_path, to_tensor
 from src.model import SignatureNet
 from src.preprocessing import load_gray, normalize_ink, preprocess, remove_background
+from src.explain import full_color, occlusion_map, overlay
 
 INFO_FILE = ROOT / "app" / "model_aplikacji.json"
 MODELS_DIR = ROOT / "models"
@@ -53,6 +54,23 @@ def test_writers(fold):
     with open(DATA_DIR / "cv_folds.json") as f:
         return json.load(f)[fold]["test"]
 
+@st.cache_data(show_spinner=False)
+def occlusion_maps(_model, ref_input, test_input):
+    ref, test = to_tensor(ref_input), to_tensor(test_input)
+    ref_map = occlusion_map(_model, fixed=test, occluded=ref)
+    test_map = occlusion_map(_model, fixed=ref, occluded=test)
+    return ref_map, test_map
+
+
+def legend(left, right, note=""):
+    st.html(
+        '<div style="display:flex; align-items:center; gap:0.75rem; font-size:0.875rem">'
+        f'<span>{left}</span>'
+        f'<div style="width:240px; height:12px; border-radius:3px; '
+        f'background:linear-gradient(to right, {full_color(-1)}, #ffffff, {full_color(1)})"></div>'
+        f'<span>{right}</span>'
+        f'<span style="opacity:0.6">{note}</span></div>'
+    )
 
 def prep_settings(info):
     p = info["przygotowanie"]
@@ -202,3 +220,14 @@ with st.expander("Etapy przygotowania obrazów"):
         st.markdown(f"**{title}**")
         for col, (caption, img) in zip(st.columns(len(steps)), steps):
             col.image(display_image(img, STEP_SIZE), caption=caption)
+
+# 5. Mapa zasłaniania
+with st.expander("Mapa zasłaniania"):
+    if st.toggle("Pokaż", key="occlusion"):
+        with st.spinner("Obliczanie…"):
+            ref_map, test_map = occlusion_maps(model, ref_input, test_input)
+        limit = max(np.abs(ref_map).max(), np.abs(test_map).max(), 1e-6)
+        col_ref, col_test = st.columns(2, gap="large")
+        col_ref.image(overlay(ref_input, ref_map, limit), caption="Podpis wzorcowy")
+        col_test.image(overlay(test_input, test_map, limit), caption="Podpis sprawdzany")
+        legend(f"−{num(limit)}", f"+{num(limit)}", "zmiana odległości po zasłonięciu fragmentu")
