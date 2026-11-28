@@ -180,7 +180,7 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - wcześniejsza „poprawa” o 3,3 pkt z jednego treningu była przypadkiem, dlatego każdy wariant trenuję na kilku seedach
 - rozrzut między seedami duży (wykwalifikowane od 18,8% do 28,6%)
 - najlepsze epoki od 2 do 11, 30 epok to za dużo; 6 treningów = 33 min
-- notebook `04_eksperymenty.ipynb`
+- notebook `03_eksperymenty.ipynb`
 
 ## Październik 2026 — Eksperyment: augmentacja
 - augmentacja tylko na zbiorze treningowym, walidacja i test bez zmian
@@ -202,7 +202,7 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - próg z walidacji dalej źle pasuje do osób testowych: FAR 26,8%, FRR 14,5% (wykwalifikowane), kolejny argument za walidacją krzyżową
 - tylko 3 seedy i jeden podział osób, więc wynik spójny, ale nie dowód statystyczny
 - 6 treningów = 43 min
-- notebook `04_eksperymenty.ipynb`
+- notebook `03_eksperymenty.ipynb`
 
 ## Październik 2026 — Eksperyment: wycieki (bez wyrównania atramentu, bez usuwania tła)
 - do `preprocess()` dodane przełączniki `background` i `ink`, domyślnie oba włączone (wynik taki sam jak wcześniej)
@@ -223,7 +223,7 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - wyrównanie atramentu zostaje, bo nie szkodzi, a dla fałszerstw losowych wynik trochę lepszy
 - najlepsze epoki w nowych wariantach późno (19–27 z 30), modele mogły się jeszcze poprawiać, ważne przed zmniejszaniem liczby epok
 - 6 treningów = 41 min
-- notebook `04_eksperymenty.ipynb`
+- notebook `03_eksperymenty.ipynb`
 
 ## Październik 2026 — Eksperyment: trening bez fałszerstw wykwalifikowanych
 - dwa nowe przełączniki w `train.py`: `skilled_train` (fałszerstwa w treningu) i `skilled_val` (fałszerstwa przy wyborze epoki i progu)
@@ -241,7 +241,7 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - próg z par losowych za łagodny na fałszerstwa: FAR 64,4%, FRR 3,9%; bez przykładów fałszerstw nie da się dobrze ustawić progu, do rozdz. 5
 - SigNet na GPDS: bez fałszerstw w treningu też gorzej (Dey i in., tab. 4)
 - decyzja: w głównym modelu zostają fałszerstwa w treningu i walidacji, ten eksperyment opisać jako wariant realistyczny
-- 6 treningów, notebook `04_eksperymenty.ipynb`
+- 6 treningów, notebook `03_eksperymenty.ipynb`
 
 ## Październik 2026 — Eksperyment: sposób przycinania
 - do `preprocess()` dodany przełącznik `crop`: `bbox` (przycięcie do podpisu), `none` (cały obraz po usunięciu tła), `center` (podpis na tle 730×1460 wg środka masy, jak Hafemann i in. 2017, rozdz. 3.3)
@@ -264,7 +264,7 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - wniosek z wpisu „Atrament zdradza fałszerstwo” (42,1% → część wyniku z tła i atramentu) nieaktualny: wzrost do 42,1% powodowało przycinanie
 - ten wpis zastępuje decyzje z wpisów „Przycinanie do samego podpisu” i „Przygotowanie obrazów” (kolejność kroków, uzasadnienie 128×256)
 - usunięty zdublowany wiersz crop_none seed 1 z CSV
-- notebooki `02_przygotowanie_obrazow.ipynb` (kadr), `04_eksperymenty.ipynb` (trening)
+- notebooki `02_przygotowanie_obrazow.ipynb` (kadr), `03_eksperymenty.ipynb` (trening)
 
 ## Październik 2026 — Eksperyment: rozmiar wejścia
 - do `train.py` dodane ustawienie `size` (domyślnie 128×256), przekazywane do `preprocess()`
@@ -281,7 +281,7 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - walidacja i test wskazują co innego, czyli 10 osób w walidacji to za mało do wyboru między wariantami różniącymi się o 1–2 pkt; kolejny argument za walidacją krzyżową
 - decyzja: zostaje 128×256, mimo lepszej walidacji 256×512, bo przewaga nie potwierdziła się na teście, a trening jest ponad 8 razy dłuższy (walidacja krzyżowa: ok. 17 h zamiast ok. 2,5 h)
 - białe pasy po bokach całych obrazów nie szkodzą
-- notebook `04_eksperymenty.ipynb`
+- notebook `03_eksperymenty.ipynb`
 
 ## Październik 2026 — Walidacja krzyżowa
 
@@ -336,7 +336,7 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - wcześniejsze eksperymenty (30 epok) zostają ważne, bo warianty porównywane były przy tej samej liczbie epok
 - DEFAULTS w train.py zostaje 30 (zgodność ze starymi komórkami), dalsze treningi z `epochs=50` jawnie
 - opis liczby epok w rozdz. 4.3 poprawiony (eksperymenty 30 epok, model końcowy 50)
-- notebook `04_eksperymenty.ipynb`
+- notebook `03_eksperymenty.ipynb`
 
 ## Październik 2026 — Eksperyment: zmniejszanie learning rate (cosinus)
 
@@ -354,7 +354,7 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - val EER wyższy, bo przy gładkiej krzywej rzadziej trafia się przypadkowo niska walidacja; przy stałym lr val EER jest więc trochę zaniżony przez wybór epoki
 - decyzja: model końcowy ze stałym lr, główny wynik bez zmian (19,4 ± 3,5 / 12,0 ± 1,8)
 - trening przerwany 2 razy, dokończony dzięki pomijaniu gotowych treningów; łącznie ok. 4 h
-- notebook `04_eksperymenty.ipynb`
+- notebook `03_eksperymenty.ipynb`
 
 ## Listopad 2026 — Aplikacja (GUI)
 - technologia: Streamlit (jeden plik Pythona, działa lokalnie w przeglądarce, łatwo pokazać etapy przygotowania obrazu)
