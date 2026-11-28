@@ -12,7 +12,7 @@ Wynik końcowy (walidacja krzyżowa, 5 części × 3 ziarna, 50 epok): EER 19,4%
 data/          podział osób (writer_split.json), części walidacji krzyżowej (cv_folds.json), pary podpisów (*_pairs.csv)
 data/signatures/   obrazy CEDAR (poza gitem, trzeba pobrać)
 src/           kod: przygotowanie obrazów, zbiór danych, sieć, metryki, trening, mapa zasłaniania
-notebooks/     01 analiza danych, 02 przygotowanie obrazów, 04 eksperymenty
+notebooks/     01 analiza danych, 02 przygotowanie obrazów, 03 eksperymenty
 app/           aplikacja Streamlit, skrypt wyboru modelu i plik z progiem decyzji (model_aplikacji.json)
 .streamlit/    wygląd aplikacji (kolory, czcionki)
 results/       wyniki wszystkich treningów (experiments.csv) i przebiegi treningu (*_historia.json)
@@ -46,9 +46,9 @@ Notebooki uruchamia się z folderu `notebooks/` (ścieżki są względne).
 
 - `01_eksploracja_danych.ipynb` – sprawdzenie zbioru, różnica jasności tła, podział osób, pary, metoda porównawcza.
 - `02_przygotowanie_obrazow.ipynb` – usuwanie tła, wyrównanie atramentu, wybór obszaru obrazu, rysunek do pracy.
-- `04_eksperymenty.ipynb` – wszystkie eksperymenty, walidacja krzyżowa i rysunek krzywej uczenia.
+- `03_eksperymenty.ipynb` – wszystkie eksperymenty, walidacja krzyżowa, mapa t-SNE i rysunki do pracy.
 
-W notebooku 04 treningi są wyłączone przełącznikiem `RUN_TRAINING = False` w pierwszej komórce, żeby przypadkowe „Run All” nie uruchomiło wielu godzin obliczeń. Komórki z podsumowaniami czytają gotowe wyniki z `results/`.
+W notebooku 03 treningi są wyłączone przełącznikiem `RUN_TRAINING = False` w pierwszej komórce, żeby przypadkowe „Run All” nie uruchomiło wielu godzin obliczeń. Komórki z podsumowaniami czytają gotowe wyniki z `results/`.
 
 Pojedynczy trening z kodu:
 
@@ -61,7 +61,7 @@ Każdy trening dopisuje wiersz do `results/experiments.csv` i zapisuje najlepszy
 
 ## Praca
 
-Tekst jest w `praca/weiiszablon.tex` (szablon WEII PRz). Kompilacja pdfLaTeX, np. rozszerzeniem LaTeX Workshop w VS Code. Rysunki w `praca/figures/` generują notebooki 01, 02 i 04.
+Tekst jest w `praca/weiiszablon.tex` (szablon WEII PRz). Kompilacja pdfLaTeX, np. rozszerzeniem LaTeX Workshop w VS Code. Rysunki w `praca/figures/` generują notebooki 01, 02 i 03, poza zrzutami ekranu aplikacji (`aplikacja_*.png`), które zrobiono ręcznie.
 
 ## Aplikacja
 
@@ -79,4 +79,4 @@ Aplikacja używa modelu `cv50_fold4_seed1.pt` (wynik najbliższy średniej z wal
 python app/przygotuj_model.py
 ```
 
-Plik modelu musi być w `models/`, więc najpierw trzeba uruchomić trening `cv50` z notebooka 04.
+Plik modelu musi być w `models/`, więc najpierw trzeba uruchomić trening `cv50` z notebooka 03.

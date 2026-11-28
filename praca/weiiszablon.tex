@@ -505,7 +505,7 @@ Kolejne kroki dla przykładowego podpisu prawdziwego i~fałszerstwa przedstawion
 \begin{figure}[ht]
 	\centering
 	\includegraphics[width=\textwidth]{figures/przygotowanie_obrazow.png}
-	\caption{Kolejne kroki przygotowania obrazu dla podpisu prawdziwego (dwa górne wiersze) i~fałszerstwa wykwalifikowanego (dwa dolne wiersze) osoby nr~1: a)~oryginał, b)~po usunięciu tła, c)~po wyrównaniu atramentu, d)~po dopasowaniu do rozmiaru 128~$\times$~256, e)~po odwróceniu jasności}
+	\caption{Kolejne kroki przygotowania obrazu dla podpisu prawdziwego (dwa górne wiersze) i~fałszerstwa wykwalifikowanego (dwa dolne wiersze) osoby nr~15: a)~oryginał, b)~po usunięciu tła, c)~po wyrównaniu atramentu, d)~po dopasowaniu do rozmiaru 128~$\times$~256, e)~po odwróceniu jasności}
 	\label{Fig:przygotowanie}
 \end{figure}
 
@@ -586,6 +586,34 @@ Wskazuje to, że przycinanie usuwa część informacji przydatnej do wykrywania 
 Sieć syjamska składa się z~dwóch jednakowych gałęzi, które mają wspólne wagi \cite{bromley1993}.
 Każda gałąź zamienia obraz podpisu na wektor liczb, nazywany wektorem cech, a~następnie obliczana jest odległość między wektorami obu podpisów.
 Dzięki wspólnym wagom oba podpisy są przetwarzane w~dokładnie ten sam sposób, a~w~implementacji wystarczy jedna sieć, przez którą kolejno przechodzą oba obrazy pary.
+Schemat działania sieci przedstawiono na rys.~\ref{Fig:schemat_sieci}.
+
+\begin{figure}[ht]
+	\centering
+	\begin{tikzpicture}[>=stealth,
+		every node/.style={font=\footnotesize\linespread{1}\selectfont},
+		box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt},
+		arrow/.style={->, semithick}]
+		\node[draw, inner sep=1pt] (x1) at (0, 1.2) {\includegraphics[width=22mm]{figures/schemat_x1.png}};
+		\node[draw, inner sep=1pt] (x2) at (0, -1.2) {\includegraphics[width=22mm]{figures/schemat_x2.png}};
+		\node[above=1pt] at (x1.north) {podpis wzorcowy $x_1$};
+		\node[below=1pt] at (x2.south) {podpis sprawdzany $x_2$};
+		\node[box, text width=21mm, anchor=west] (f1) at (1.5, 1.2) {gałąź sieci $f$\\(tab.~\ref{Tab:siec})};
+		\node[box, text width=21mm, anchor=west] (f2) at (1.5, -1.2) {gałąź sieci $f$\\(tab.~\ref{Tab:siec})};
+		\draw[<->, dashed] (f1.south) -- node[right] {wspólne wagi} (f2.north);
+		\node[box, text width=33mm, anchor=west] (d) at (6.0, 0)
+			{odległość\\[2pt]$D = \lVert f(x_1) - f(x_2) \rVert_2$};
+		\node[box, text width=33mm, anchor=west] (dec) at (10.0, 0)
+			{decyzja\\[2pt]$D \le$ próg: prawdziwy\\$D >$ próg: fałszerstwo};
+		\draw[arrow] (x1) -- (f1);
+		\draw[arrow] (x2) -- (f2);
+		\draw[arrow] (f1.east) -| node[above, pos=0.25] {wektor cech $f(x_1)$} (d.north);
+		\draw[arrow] (f2.east) -| node[below, pos=0.25] {wektor cech $f(x_2)$} (d.south);
+		\draw[arrow] (d) -- (dec);
+	\end{tikzpicture}
+	\caption{Schemat działania sieci syjamskiej}
+	\label{Fig:schemat_sieci}
+\end{figure}
 
 Gałąź sieci jest splotową siecią neuronową (ang. \textit{convolutional neural network}, CNN) złożoną z~czterech bloków.
 Każdy blok zawiera warstwę splotową, normalizację wsadową (ang. \textit{batch normalization}) \cite{ioffe2015}, funkcję aktywacji ReLU (ang. \textit{rectified linear unit} -- funkcja zwracająca wartość wejścia dla wartości dodatnich i~zero dla ujemnych) oraz warstwę łączącą (ang. \textit{max pooling}), która zmniejsza wysokość i~szerokość mapy cech dwukrotnie.
