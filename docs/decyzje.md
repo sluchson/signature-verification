@@ -355,3 +355,10 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - decyzja: model końcowy ze stałym lr, główny wynik bez zmian (19,4 ± 3,5 / 12,0 ± 1,8)
 - trening przerwany 2 razy, dokończony dzięki pomijaniu gotowych treningów; łącznie ok. 4 h
 - notebook `04_eksperymenty.ipynb`
+
+## Listopad 2026 — Aplikacja (GUI)
+- technologia: Streamlit (jeden plik Pythona, działa lokalnie w przeglądarce, łatwo pokazać etapy przygotowania obrazu)
+- model w aplikacji: cv50_fold4_seed1, wynik najbliższy średniej z 15 treningów (18,2% / 11,4%), nie najlepszy, żeby aplikacja pokazywała typowe działanie metody
+- próg odległości 0,5044 liczony tak jak w treningu (EER na walidacji: prawdziwe + wykwalifikowane); sprawdzone, że FAR i FRR na teście zgadzają się z experiments.csv
+- model i próg zapisane w app/model_aplikacji.json (tworzy go app/przygotuj_model.py)
+- przykłady z CEDAR w aplikacji tylko od osób testowych części 4 (model ich nie widział)

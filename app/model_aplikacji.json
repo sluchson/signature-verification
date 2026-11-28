@@ -1,0 +1,27 @@
+{
+  "model": "cv50_fold4_seed1.pt",
+  "seria": "cv50",
+  "czesc": 4,
+  "ziarno": 1,
+  "prog_odleglosci": 0.5044052004814148,
+  "przygotowanie": {
+    "background": true,
+    "ink": true,
+    "crop": "none",
+    "size": [
+      128,
+      256
+    ]
+  },
+  "embedding_dim": 128,
+  "dropout": 0.3,
+  "eer_walidacja": 0.125,
+  "test": {
+    "eer_wykwalifikowane": 0.1818,
+    "far_wykwalifikowane": 0.178,
+    "frr_wykwalifikowane": 0.1875,
+    "eer_losowe": 0.1136,
+    "far_losowe": 0.0871,
+    "frr_losowe": 0.1875
+  }
+}
