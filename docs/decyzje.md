@@ -362,3 +362,13 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - próg odległości 0,5044 liczony tak jak w treningu (EER na walidacji: prawdziwe + wykwalifikowane); sprawdzone, że FAR i FRR na teście zgadzają się z experiments.csv
 - model i próg zapisane w app/model_aplikacji.json (tworzy go app/przygotuj_model.py)
 - przykłady z CEDAR w aplikacji tylko od osób testowych części 4 (model ich nie widział)
+
+## Listopad 2026 — Mapa zasłaniania
+- cel: pokazać, które fragmenty podpisu najbardziej wpływają na odległość
+- metoda: zasłanianie kwadratów 16×16 (krok 8) wejścia sieci tłem, zmiana odległości od drugiego podpisu, średnia z kwadratów zakrywających piksel; mapa dla obu podpisów, wspólna skala kolorów
+- kod w src/explain.py (do aplikacji i ewentualnie do rysunku w pracy); w aplikacji liczone dopiero po włączeniu, ok. 930 przebiegów sieci na procesorze
+- ograniczenie: tło jest już usunięte, więc metoda nie pokaże wpływu tła (tła nie da się bardziej zasłonić)
+- obserwacja na 2 parach (nie wynik badań): przy moim podpisie i podróbce litera „P”, napisana w podróbce inaczej, prawie nie zmienia odległości; najmocniej działają „M” i koniec nazwiska
+- źródło metody do dodania przy opisie w pracy: Zeiler, Fergus (2014)
+- sprawdzony też Grad-CAM (ze znakiem, ostatnia warstwa splotowa 8×16): na 3 parach zgodność z mapą zasłaniania częściowa, na 1 parze prawie odwrotnie
+- decyzja: w aplikacji tylko mapa zasłaniania (mierzy wprost zmianę odległości); Grad-CAM to przybliżenie gradientem i jest bardzo zgrubny
