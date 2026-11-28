@@ -1,1 +1,0 @@
-Kod: przygotowanie obrazów, zbiór danych, model, metryki, trening.

@@ -1,8 +1,3 @@
-"""Aplikacja do porównywania dwóch podpisów siecią syjamską.
-
-Uruchamianie z głównego folderu projektu:
-    streamlit run app/app.py
-"""
 import json
 import sys
 from pathlib import Path
@@ -16,9 +11,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src.dataset import DATA_DIR, SIGNATURES_DIR, image_path, to_tensor
+from src.explain import full_color, occlusion_map, overlay
 from src.model import SignatureNet
 from src.preprocessing import load_gray, normalize_ink, preprocess, remove_background
-from src.explain import full_color, occlusion_map, overlay
 
 INFO_FILE = ROOT / "app" / "model_aplikacji.json"
 MODELS_DIR = ROOT / "models"
@@ -54,6 +49,7 @@ def test_writers(fold):
     with open(DATA_DIR / "cv_folds.json") as f:
         return json.load(f)[fold]["test"]
 
+
 @st.cache_data(show_spinner=False)
 def occlusion_maps(_model, ref_input, test_input):
     ref, test = to_tensor(ref_input), to_tensor(test_input)
@@ -61,16 +57,6 @@ def occlusion_maps(_model, ref_input, test_input):
     test_map = occlusion_map(_model, fixed=ref, occluded=test)
     return ref_map, test_map
 
-
-def legend(left, right, note=""):
-    st.html(
-        '<div style="display:flex; align-items:center; gap:0.75rem; font-size:0.875rem">'
-        f'<span>{left}</span>'
-        f'<div style="width:240px; height:12px; border-radius:3px; '
-        f'background:linear-gradient(to right, {full_color(-1)}, #ffffff, {full_color(1)})"></div>'
-        f'<span>{right}</span>'
-        f'<span style="opacity:0.6">{note}</span></div>'
-    )
 
 def prep_settings(info):
     p = info["przygotowanie"]
@@ -98,8 +84,6 @@ def preparation_steps(source, prep):
 
 
 def display_image(img, size):
-    """Obraz tylko do pokazania na ekranie (nie trafia do sieci): stały rozmiar,
-    zachowane proporcje, wolne miejsce wypełnione kolorem tła obrazu."""
     target_h, target_w = size
     h, w = img.shape
     scale = min(target_h / h, target_w / w)
@@ -110,6 +94,17 @@ def display_image(img, size):
     top, left = (target_h - new_h) // 2, (target_w - new_w) // 2
     canvas[top:top + new_h, left:left + new_w] = resized
     return canvas
+
+
+def legend(left, right, note=""):
+    st.html(
+        '<div style="display:flex; align-items:center; gap:0.75rem; font-size:0.875rem">'
+        f'<span>{left}</span>'
+        f'<div style="width:240px; height:12px; border-radius:3px; '
+        f'background:linear-gradient(to right, {full_color(-1)}, #ffffff, {full_color(1)})"></div>'
+        f'<span>{right}</span>'
+        f'<span style="opacity:0.6">{note}</span></div>'
+    )
 
 
 @st.dialog("Podgląd podpisu", width="large")
@@ -158,14 +153,13 @@ with st.sidebar:
     st.write(f"- fałszerstwa wykwalifikowane: FAR {pct(t['far_wykwalifikowane'])}, "
              f"FRR {pct(t['frr_wykwalifikowane'])}")
     st.write(f"- fałszerstwa losowe: FAR {pct(t['far_losowe'])}, FRR {pct(t['frr_losowe'])}")
-    st.caption("Przykłady z CEDAR pochodzą od osób testowych, których podpisów sieć "
-               "nie widziała podczas treningu.")
+    st.caption("Przykłady z CEDAR pochodzą od osób testowych, których podpisy nie były "
+               "używane podczas treningu.")
 
 st.title("Weryfikacja autentyczności podpisu")
 st.write("Sieć syjamska porównuje podpis sprawdzany z podpisem wzorcowym i ocenia, "
          "czy oba złożyła ta sama osoba.")
 
-# 1. Wybór podpisów
 left, right = st.columns(2, gap="large")
 with left:
     ref_source, ref_name, ref_meta = choose_signature("Podpis wzorcowy", "wzor", writers, allow_forgery=False)
@@ -179,7 +173,6 @@ if ref_source is None or test_source is None:
 ref_steps, ref_input = preparation_steps(ref_source, prep)
 test_steps, test_input = preparation_steps(test_source, prep)
 
-# 2. Podglądy w osobnym rzędzie, zawsze tej samej wielkości
 left, right = st.columns(2, gap="large")
 with left:
     st.image(display_image(ref_steps[0][1], PREVIEW_SIZE), caption=ref_name)
@@ -190,7 +183,6 @@ with right:
     if st.button("Powiększ", key="zoom_test", icon=":material/zoom_in:"):
         show_signature(test_name, test_steps)
 
-# 3. Wynik
 with torch.no_grad():
     distance = model(to_tensor(ref_input).unsqueeze(0), to_tensor(test_input).unsqueeze(0)).item()
 accepted = distance <= threshold
@@ -214,14 +206,12 @@ st.caption("Wektory cech mają długość 1, więc odległość mieści się w p
            "Sieć trenowano na skanach podpisów ze zbioru CEDAR, dla innych obrazów "
            "(np. zdjęć z telefonu) wynik może być mniej wiarygodny.")
 
-# 4. Etapy przygotowania
 with st.expander("Etapy przygotowania obrazów"):
     for title, steps in [("Podpis wzorcowy", ref_steps), ("Podpis sprawdzany", test_steps)]:
         st.markdown(f"**{title}**")
         for col, (caption, img) in zip(st.columns(len(steps)), steps):
             col.image(display_image(img, STEP_SIZE), caption=caption)
 
-# 5. Mapa zasłaniania
 with st.expander("Mapa zasłaniania"):
     if st.toggle("Pokaż", key="occlusion"):
         with st.spinner("Obliczanie…"):

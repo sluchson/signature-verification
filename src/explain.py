@@ -7,14 +7,6 @@ import torch.nn.functional as F
 
 @torch.no_grad()
 def occlusion_map(model, fixed, occluded, patch=16, stride=8, batch_size=64):
-    """Mapa zasłaniania: zasłania kolejne kwadraty obrazu `occluded` tłem i mierzy,
-    jak zmienia się odległość od obrazu `fixed`.
-
-    fixed, occluded: tensory 1×H×W (wejście sieci: tusz > 0, tło = 0).
-    Zwraca mapę H×W: średnia zmiana odległości (zasłonięty − oryginał) ze wszystkich
-    kwadratów, które zakrywały dany piksel. Dodatnia = fragment upodabniał podpisy,
-    ujemna = fragment je odróżniał.
-    """
     model.eval()
     _, h, w = occluded.shape
     fixed_embedding = model.embed(fixed.unsqueeze(0))
@@ -37,8 +29,6 @@ def occlusion_map(model, fixed, occluded, patch=16, stride=8, batch_size=64):
 
 
 def overlay(gray, heat, limit, scale=3, max_alpha=0.75):
-    """Nakłada mapę na obraz w skali szarości: czerwony = wartości dodatnie,
-    niebieski = ujemne, siła koloru proporcjonalna do |wartość| / limit."""
     h, w = gray.shape
     size = (w * scale, h * scale)
     base = cv2.resize(gray, size, interpolation=cv2.INTER_NEAREST).astype(np.float32) / 255
@@ -49,29 +39,7 @@ def overlay(gray, heat, limit, scale=3, max_alpha=0.75):
     rgb = base[..., None] * (1 - alpha) + colors * alpha
     return (rgb * 255).astype(np.uint8)
 
+
 def full_color(value, max_alpha=0.75):
-    """Kolor, jakim overlay maluje białe tło przy najsilniejszej wartości (value = -1 lub 1)."""
     rgb = np.array(matplotlib.colormaps["RdBu_r"]((value + 1) / 2)[:3]) * max_alpha + (1 - max_alpha)
     return "#" + "".join(f"{round(c * 255):02x}" for c in rgb)
-
-def grad_cam(model, reference, checked):
-    """Grad-CAM ze znakiem dla pary obrazów (tensory 1×H×W).
-
-    Zwraca mapy 8×16 dla obu obrazów: dodatnie = fragment zwiększa podobieństwo
-    (minus odległość), ujemne = fragment zwiększa odległość.
-    """
-    model.eval()
-    a = model.features(reference.unsqueeze(0)).detach().requires_grad_(True)
-    b = model.features(checked.unsqueeze(0)).detach().requires_grad_(True)
-
-    def head(x):
-        x = model.pool(x).flatten(1)
-        return F.normalize(model.fc(model.dropout(x)), dim=1)
-
-    similarity = -F.pairwise_distance(head(a), head(b)).sum()
-    grad_a, grad_b = torch.autograd.grad(similarity, (a, b))
-    maps = []
-    for activations, gradients in ((a, grad_a), (b, grad_b)):
-        weights = gradients.mean(dim=(2, 3), keepdim=True)
-        maps.append((weights * activations).sum(dim=1)[0].detach().numpy())
-    return maps
