@@ -47,3 +47,4 @@ traitlets==5.16.1
 typing_extensions==4.16.0
 wcwidth==0.8.3
 streamlit==1.67.0
+scikit-learn==1.9.1
