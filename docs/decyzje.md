@@ -372,3 +372,11 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - źródło metody do dodania przy opisie w pracy: Zeiler, Fergus (2014)
 - sprawdzony też Grad-CAM (ze znakiem, ostatnia warstwa splotowa 8×16): na 3 parach zgodność z mapą zasłaniania częściowa, na 1 parze prawie odwrotnie
 - decyzja: w aplikacji tylko mapa zasłaniania (mierzy wprost zmianę odległości); Grad-CAM to przybliżenie gradientem i jest bardzo zgrubny
+
+## Listopad 2026 — Mapa t-SNE wektorów cech
+- model z aplikacji (cv50_fold4_seed1), 11 osób testowych części 4, 528 obrazów (24 prawdziwe + 24 fałszerstwa na osobę)
+- wektory cech (128 liczb) rzutowane t-SNE na płaszczyznę (perplexity 30, init PCA, random_state 0), rysunek praca/figures/tsne_wektory_cech.png
+- na rysunku: zwarte grupy podpisów prawdziwych większości osób; wiele fałszerstw różnych osób w jednym obszarze; część fałszerstw przy podpisach swojej osoby; 2–3 osoby bez zwartej grupy
+- sprawdzenie w 128 wymiarach (najbliższy sąsiad): prawdziwe → prawdziwy tej samej osoby 81,8%, fałszerstwo innej osoby 9,1%; fałszerstwa → fałszerstwo tej samej osoby 68,9%, fałszerstwo innej osoby 14,8%, prawdziwy tej samej osoby 6,8%
+- wniosek: fałszerstwa jednej osoby są do siebie bardziej podobne niż do podrabianego podpisu; możliwe wyjaśnienie (hipoteza): ok. 20 fałszerzy dla 55 osób (Kalera i in. 2004, s. 1341), więc wspólne cechy pisma fałszerza
+- t-SNE tylko poglądowo (znaczenie mają najbliżsi sąsiedzi, nie odległości między grupami); źródło metody do dodania: van der Maaten, Hinton (2008)
