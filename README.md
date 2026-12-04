@@ -45,8 +45,9 @@ Podział osób, części walidacji krzyżowej i pary podpisów są już w repozy
 Notebooki uruchamia się z folderu `notebooks/` (ścieżki są względne).
 
 - `01_eksploracja_danych.ipynb` – sprawdzenie zbioru, różnica jasności tła, podział osób, pary, metoda porównawcza.
-- `02_przygotowanie_obrazow.ipynb` – usuwanie tła, wyrównanie atramentu, wybór obszaru obrazu, rysunek do pracy.
-- `03_eksperymenty.ipynb` – wszystkie eksperymenty, walidacja krzyżowa, mapa t-SNE i rysunki do pracy.
+- `02_przygotowanie_obrazow.ipynb` – usuwanie tła, wyrównanie atramentu, wybór obszaru obrazu.
+- `03_eksperymenty.ipynb` – wszystkie eksperymenty i walidacja krzyżowa.
+- `04_rysunki.ipynb` – wszystkie rysunki do pracy, mapa t-SNE, wybór przykładu (osoba 15) i mapy zasłaniania. Potrzebuje modelu `models/cv50_fold4_seed1.pt`.
 
 W notebooku 03 treningi są wyłączone przełącznikiem `RUN_TRAINING = False` w pierwszej komórce, żeby przypadkowe „Run All” nie uruchomiło wielu godzin obliczeń. Komórki z podsumowaniami czytają gotowe wyniki z `results/`.
 
@@ -61,7 +62,7 @@ Każdy trening dopisuje wiersz do `results/experiments.csv` i zapisuje najlepszy
 
 ## Praca
 
-Tekst jest w `praca/weiiszablon.tex` (szablon WEII PRz). Kompilacja pdfLaTeX, np. rozszerzeniem LaTeX Workshop w VS Code. Rysunki w `praca/figures/` generują notebooki 01, 02 i 03, poza zrzutami ekranu aplikacji (`aplikacja_*.png`), które zrobiono ręcznie.
+Tekst jest w `praca/weiiszablon.tex` (szablon WEII PRz). Kompilacja pdfLaTeX, np. rozszerzeniem LaTeX Workshop w VS Code. Rysunki w `praca/figures/` generuje notebook 04, poza zrzutami ekranu aplikacji (`aplikacja_*.png`), które zrobiono ręcznie.
 
 ## Aplikacja
 

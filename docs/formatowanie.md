@@ -1,10 +1,10 @@
 # Zasady formatowania pracy
 
 Dwa źródła zasad:
-- szablon wydziałowy WEII (`docs/weiiszablon_oryginal.tex`, `praca/weiiszablon.sty`)
+- szablon wydziałowy WEII (`praca/weiiszablon.sty`)
 - uwagi od promotora (`literatura_pdf/Uwagi.docx`), ogólne, pisane pod Worda
 
-Promotor sam pisze, że trzeba uwzględnić wymagania wydziału, więc przy różnicach zostaję przy szablonie WEII.
+Najważniejsze są uwagi promotora. Punkty niżej oznaczone „zostaje WEII” trzeba sprawdzić z promotorem i poprawić po redakcji tekstu (pytania są na końcu pliku).
 
 ## Różnice między promotorem a szablonem WEII
 - marginesy: promotor góra/dół 2,5 cm, boki 2 cm; WEII lustrzane 2 cm + 1,5 cm na oprawę → zostaje WEII
@@ -31,7 +31,7 @@ Promotor sam pisze, że trzeba uwzględnić wymagania wydziału, więc przy ró�
 
 ## Znalezione błędy
 - październik 2026: tekst był w Latin Modern zamiast Times, bo szablon ładuje `lmodern` po `mathptmx`; poprawione w `weiiszablon.tex` (zmiana `\rmdefault` i czcionek matematycznych), `weiiszablon.sty` bez zmian
-- październik 2026: rysunki `cedar_przyklad.png` i `tlo_histogram.png` (notebook 01) nie były w Times, a podpisy osi na histogramie miały w pracy ok. 7,7 pkt; poprawione (Times New Roman, 8–9 pkt, rozmiar dopasowany do szerokości w pracy, 300 dpi)
+- październik 2026: rysunki `cedar_przyklad.png` i `tlo_histogram.png` (wtedy notebook 01, teraz 04) nie były w Times, a podpisy osi na histogramie miały w pracy ok. 7,7 pkt; poprawione (Times New Roman, 8–9 pkt, rozmiar dopasowany do szerokości w pracy, 300 dpi)
 
 ## Do zrobienia przed oddaniem każdej wersji
 - wydrukować, przeczytać na papierze

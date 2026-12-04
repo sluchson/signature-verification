@@ -380,3 +380,8 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - sprawdzenie w 128 wymiarach (najbliższy sąsiad): prawdziwe → prawdziwy tej samej osoby 81,8%, fałszerstwo innej osoby 9,1%; fałszerstwa → fałszerstwo tej samej osoby 68,9%, fałszerstwo innej osoby 14,8%, prawdziwy tej samej osoby 6,8%
 - wniosek: fałszerstwa jednej osoby są do siebie bardziej podobne niż do podrabianego podpisu; możliwe wyjaśnienie (hipoteza): ok. 20 fałszerzy dla 55 osób (Kalera i in. 2004, s. 1341), więc wspólne cechy pisma fałszerza
 - t-SNE tylko poglądowo (znaczenie mają najbliżsi sąsiedzi, nie odległości między grupami); źródło metody do dodania: van der Maaten, Hinton (2008)
+
+## Grudzień 2026 — Porządki w notebookach
+- nowy notebook `04_rysunki.ipynb`: wszystkie rysunki do pracy, wybór przykładu (osoba 15), mapa t-SNE ze sprawdzeniem najbliższych sąsiadów, mapy zasłaniania
+- w notebookach 01–03 zostały tylko komórki, które tworzą pliki albo dają wyniki opisane w pracy; usunięte obrazki poglądowe
+- przed każdą komórką z kodem jest krótki opis
