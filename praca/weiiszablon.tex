@@ -73,9 +73,9 @@
 \label{Sec:wprowadzenie}
 
 Podpis odręczny pozostaje jednym z~najczęściej stosowanych sposobów potwierdzania tożsamości, zarówno w~bankach, jak i~u~notariusza czy w~urzędach.
-Ocenę jego autentyczności przeprowadzają zwykle biegli grafolodzy, jednak jest ona czasochłonna i~w~pewnym stopniu zależy od doświadczenia osoby, która ją wykonuje.
-Automatyczną weryfikację podpisu bada się od kilkudziesięciu lat, a~mimo to nadal pozostaje ona problemem otwartym.
-Rozwój uczenia głębokiego sprawił przy tym, że sieci neuronowe mogą samodzielnie nauczyć się cech pozwalających odróżnić podpisy różnych osób, bez ich ręcznego projektowania \cite{hafemann2017review}.
+Ocena jego autentyczności wymaga jednak doświadczenia i~nie zawsze daje jednoznaczny wynik, dlatego od dawna podejmuje się próby jej automatyzacji.
+Według przeglądu Hafemanna i~in.~\cite{hafemann2017review} automatyczną weryfikację podpisu bada się od kilkudziesięciu lat, a~mimo to nadal pozostaje ona problemem otwartym.
+Autorzy przeglądu wskazują też, że w~ostatnich latach zaczęto stosować do niej uczenie głębokie, w~którym sieć neuronowa sama uczy się cech z~obrazów podpisów, bez ich ręcznego projektowania.
 
 Najprostszym rozwiązaniem byłoby nauczenie sieci rozpoznawania podpisów każdej osoby z~osobna, podobnie jak w~typowym zadaniu klasyfikacji.
 Od jednej osoby dostępnych jest jednak zwykle niewiele podpisów (w~zbiorze wykorzystanym w~niniejszej pracy są to 24 podpisy na osobę), a~dodanie do systemu każdej nowej osoby wymagałoby ponownego trenowania modelu.
@@ -89,7 +89,7 @@ Przeprowadzona w~ramach pracy wstępna analiza danych wykazała, że proste por�
 
 Kolejne rozdziały pracy odpowiadają etapom realizacji projektu.
 W~rozdziale~\ref{Sec:literatura} przedstawiono podstawowe pojęcia związane z~weryfikacją podpisu, miary oceny oraz metody opisane w~literaturze, ze szczególnym uwzględnieniem sieci syjamskich.
-Rozdział~\ref{Sec:dane} opisuje analizę zbioru CEDAR, jego podział na zbiory oraz budowę par podpisów.
+Rozdział~\ref{Sec:dane} opisuje analizę zbioru CEDAR (ang. \textit{Center of Excellence for Document Analysis and Recognition} -- ośrodek Uniwersytetu w~Buffalo, który przygotował zbiór), jego podział na zbiory oraz budowę par podpisów.
 W~rozdziale~\ref{Sec:model} omówiono przygotowanie obrazów, budowę sieci syjamskiej i~sposób jej treningu, natomiast rozdział~\ref{Sec:wyniki} zawiera wyniki badań, w~tym ocenę modelu walidacją krzyżową i~porównanie z~wynikami innych autorów.
 Wnioski z~pracy zebrano w~rozdziale~\ref{Sec:podsumowanie}.
 
@@ -172,7 +172,7 @@ W~pracy \cite{jain2004} te same błędy określono jako współczynniki fałszyw
 
 Oba współczynniki zależą od progu, ponieważ jego przesunięcie zmniejsza jeden z~nich kosztem wzrostu drugiego \cite{jain2004}.
 W~systemach o~wysokim poziomie bezpieczeństwa ważniejszy jest mały FAR, natomiast w~innych zastosowaniach można dopuścić więcej błędnych akceptacji w~zamian za mniejszą liczbę odrzuceń prawdziwych użytkowników \cite{jain2004}.
-Do porównywania systemów niezależnie od wybranego progu stosuje się równy współczynnik błędów EER, czyli wartość błędu w~punkcie, w~którym FAR i~FRR są sobie równe \cite{kalera2004}.
+Do porównywania systemów niezależnie od wybranego progu stosuje się równy współczynnik błędów EER (ang. \textit{equal error rate}), czyli wartość błędu w~punkcie, w~którym FAR i~FRR są sobie równe \cite{kalera2004}.
 W~pracach dotyczących podpisów podaje się również osobno odsetek zaakceptowanych fałszerstw wykwalifikowanych oraz średni błąd AER (ang. \textit{average error rate}), będący średnią z~FRR i~tego odsetka \cite{hafemann2017review}.
 
 Porównywanie wyników z~różnych prac jest jednak utrudnione, ponieważ wiele badań prowadzono na prywatnych zbiorach danych, a~nawet prace korzystające z~tego samego zbioru różnią się sposobem treningu, na przykład liczbą podpisów wzorcowych, oraz sposobem oceny, na przykład podawanymi miarami \cite{hafemann2017review}.
@@ -234,7 +234,7 @@ Warstwa splotowa składa się z~filtrów, czyli niewielkich macierzy wag, które
 Każde wyjście zależy zatem tylko od małego fragmentu wejścia, a~te same wagi są używane w~całym obrazie \cite{goodfellow2016,hafemann2017features}.
 Dzięki temu sieć ma znacznie mniej parametrów niż sieć w~pełni połączona, a~cecha nauczona w~jednym miejscu obrazu jest wykrywana także w~każdym innym \cite{goodfellow2016}.
 
-W~typowej warstwie sieci splotowej po splocie stosuje się nieliniową funkcję aktywacji, na przykład ReLU, a~następnie warstwę łączącą (ang. \textit{pooling}), która zastępuje wartości z~niewielkiego obszaru jedną liczbą, na przykład ich maksimum \cite{goodfellow2016}.
+W~typowej warstwie sieci splotowej po splocie stosuje się nieliniową funkcję aktywacji, na przykład ReLU (ang. \textit{rectified linear unit} -- funkcja zwracająca wartość wejścia dla wartości dodatnich i~zero dla ujemnych), a~następnie warstwę łączącą (ang. \textit{pooling}), która zastępuje wartości z~niewielkiego obszaru jedną liczbą, na przykład ich maksimum \cite{goodfellow2016}.
 Warstwa łącząca zmniejsza rozmiar map cech \cite{dey2017}, a~jednocześnie sprawia, że wynik tylko w~niewielkim stopniu zależy od małych przesunięć obrazu \cite{goodfellow2016}.
 Cała sieć składa się zwykle z~kilku takich bloków, po których następują warstwy w~pełni połączone, a~jej wagi dobiera się metodą spadku gradientu, obliczając gradient przez propagację wsteczną na kolejnych porcjach danych treningowych \cite{dey2017}.
 
@@ -303,7 +303,7 @@ Różnice wynikające ze sposobu zbierania danych, na przykład w~rodzaju długo
 W~niniejszej pracy takie różnice znaleziono w~zbiorze CEDAR, a~ich wpływ na wyniki zbadano w~rozdziale~\ref{Sec:wyniki}.
 
 
-\section{Zbiór danych i jego przygotowanie}
+\section{Zbiór danych i~jego przygotowanie}
 \label{Sec:dane}
 
 \subsection{Zbiór CEDAR}
@@ -638,7 +638,7 @@ Schemat działania sieci przedstawiono na rys.~\ref{Fig:schemat_sieci}.
 \end{figure}
 
 Gałąź sieci jest splotową siecią neuronową (ang. \textit{convolutional neural network}, CNN) złożoną z~czterech bloków.
-Każdy blok zawiera warstwę splotową, normalizację wsadową (ang. \textit{batch normalization}) \cite{ioffe2015}, funkcję aktywacji ReLU (ang. \textit{rectified linear unit} -- funkcja zwracająca wartość wejścia dla wartości dodatnich i~zero dla ujemnych) oraz warstwę łączącą (ang. \textit{max pooling}), która zmniejsza wysokość i~szerokość mapy cech dwukrotnie.
+Każdy blok zawiera warstwę splotową, normalizację wsadową (ang. \textit{batch normalization}) \cite{ioffe2015}, funkcję aktywacji ReLU oraz warstwę łączącą (ang. \textit{max pooling}), która zmniejsza wysokość i~szerokość mapy cech dwukrotnie.
 Pierwsza warstwa splotowa ma filtry o~rozmiarze 5~$\times$~5, a~pozostałe 3~$\times$~3.
 W~kodzie blok jest funkcją zwracającą cztery warstwy połączone kolejno w~obiekcie \texttt{nn.Sequential} biblioteki PyTorch.
 Dopełnienie \texttt{padding} równe połowie rozmiaru filtra sprawia, że splot nie zmienia wysokości i~szerokości mapy cech, a~zmniejsza je dopiero warstwa łącząca:
@@ -794,7 +794,7 @@ Wyniki podawane są jako średnia i~odchylenie standardowe z~trzech treningów.
 Sprawdzono, że ponowny trening z~tym samym ziarnem daje identyczny wynik.
 Sieć zaimplementowano w~bibliotece PyTorch i~trenowano na karcie graficznej NVIDIA GeForce RTX 4070 Laptop, a~jeden trening przez 30 epok trwał około 9 minut.
 
-\section{Badania eksperymentalne i wyniki}
+\section{Badania eksperymentalne i~wyniki}
 \label{Sec:wyniki}
 
 W~rozdziale przedstawiono wyniki badań przeprowadzonych z~użyciem sieci opisanej w~rozdziale~\ref{Sec:model}.
@@ -1016,7 +1016,7 @@ Model końcowy trenowano przez 50 epok.
 \begin{figure}[ht]
 	\centering
 	\includegraphics[width=\textwidth]{figures/krzywa_uczenia.png}
-	\caption{Przebieg treningu przez 50 epok ze stałym krokiem uczenia w~walidacji krzyżowej: a)~EER na zbiorze walidacyjnym, b)~strata na zbiorze treningowym; szare linie -- 15 pojedynczych treningów, czarna linia -- średnia}
+	\caption{Przebieg treningu przez 50 epok ze stałym krokiem uczenia w~walidacji krzyżowej: a)~EER na zbiorze walidacyjnym, b)~strata na zbiorze treningowym; szare linie przedstawiają 15 pojedynczych treningów, a~czarna linia ich średnią}
 	\label{Fig:krzywa_uczenia}
 \end{figure}
 
@@ -1044,7 +1044,7 @@ Ponieważ zmniejszanie kroku uczenia nie poprawiło wyniku, w~modelu końcowym p
 Wyniki dla poszczególnych części zestawiono w~tabeli~\ref{Tab:cv}.
 
 \begin{table}[ht]
-\caption{EER w~walidacji krzyżowej w~procentach (sieć: średnia z~trzech treningów w~części; wiersz ,,średnia'' -- średnia $\pm$ odchylenie standardowe z~15 treningów sieci i~z~5 części dla metody porównawczej)}
+\caption{EER w~walidacji krzyżowej w~procentach (sieć: średnia z~trzech treningów w~części; w~wierszu ,,średnia'' podano średnią $\pm$ odchylenie standardowe z~15 treningów sieci i~z~5 części dla metody porównawczej)}
 \centering
 	\begin{tabular}{|c|c|c|c|c|c|c|}
 		\hline
@@ -1103,7 +1103,7 @@ Wyniki z~literatury nie są więc bezpośrednio porównywalne z~wynikiem niniejs
 W~pracy zastosowano surowszy sposób oceny, w~którym osoby testowe nie występowały w~treningu, próg nie był dobierany na zbiorze testowym, wynik uśredniono z~15 treningów obejmujących wszystkie 55 osób, a~różnicę jasności tła usunięto przed treningiem.
 
 
-\section{Podsumowanie i wnioski końcowe}
+\section{Podsumowanie i~wnioski końcowe}
 \label{Sec:podsumowanie}
 
 % TODO: ostatni akapit musi zaczynać się od: ,,Autor za własny wkład pracy uważa: \ldots''
