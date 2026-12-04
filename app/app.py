@@ -4,6 +4,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pandas as pd
 import streamlit as st
 import torch
 
@@ -18,10 +19,11 @@ from src.preprocessing import load_gray, normalize_ink, preprocess, remove_backg
 INFO_FILE = ROOT / "app" / "model_aplikacji.json"
 MODELS_DIR = ROOT / "models"
 DEVICE = torch.device("cpu")
-UPLOAD = "Wgraj plik"
+UPLOADED = "Wgrane pliki"
 EXAMPLE = "Przykład z CEDAR"
 GENUINE = "prawdziwy"
 FORGERY = "fałszerstwo wykwalifikowane"
+IMAGE_TYPES = ["png", "jpg", "jpeg", "bmp", "tif", "tiff"]
 PREVIEW_SIZE = (180, 450)
 STEP_SIZE = (130, 325)
 
@@ -58,29 +60,41 @@ def occlusion_maps(_model, ref_input, test_input):
     return ref_map, test_map
 
 
+@st.cache_data(show_spinner=False)
+def distance_matrix(_model, inputs):
+    batch = torch.stack([to_tensor(img) for img in inputs])
+    with torch.no_grad():
+        embeddings = _model.embed(batch)
+    distances = torch.cdist(embeddings, embeddings).numpy()
+    np.fill_diagonal(distances, np.nan)
+    return distances
+
+
 def prep_settings(info):
     p = info["przygotowanie"]
     return {"background": p["background"], "ink": p["ink"], "crop": p["crop"], "size": tuple(p["size"])}
 
 
-def open_gray(source):
+def rewind(source):
     if hasattr(source, "seek"):
         source.seek(0)
-    return load_gray(source)
+    return source
+
+
+def network_input(source, prep):
+    return preprocess(rewind(source), **prep)
 
 
 def preparation_steps(source, prep):
-    original = open_gray(source)
-    if hasattr(source, "seek"):
-        source.seek(0)
-    network_input = preprocess(source, **prep)
+    original = load_gray(rewind(source))
+    result = network_input(source, prep)
     clean, _ = remove_background(original)
     steps = [("Oryginał", original), ("Po usunięciu tła", clean)]
     if prep["ink"]:
         steps.append(("Po wyrównaniu atramentu", normalize_ink(clean)))
     h, w = prep["size"]
-    steps.append((f"Wejście sieci {h}×{w}", network_input))
-    return steps, network_input
+    steps.append((f"Wejście sieci {h}×{w}", result))
+    return steps, result
 
 
 def display_image(img, size):
@@ -114,15 +128,18 @@ def show_signature(name, steps):
         col.image(display_image(img, (160, 400)), caption=caption)
 
 
-def choose_signature(title, key, writers, allow_forgery):
+def choose_signature(title, key, writers, allow_forgery, uploads, default_index):
     st.subheader(title)
-    sources = [UPLOAD, EXAMPLE] if (SIGNATURES_DIR / "full_org").exists() else [UPLOAD]
+    sources = [UPLOADED, EXAMPLE] if (SIGNATURES_DIR / "full_org").exists() else [UPLOADED]
     source = st.radio("Źródło", sources, key=f"{key}_source", horizontal=True)
 
-    if source == UPLOAD:
-        file = st.file_uploader("Obraz podpisu", type=["png", "jpg", "jpeg", "bmp", "tif", "tiff"],
-                                key=f"{key}_file")
-        return (file, file.name, None) if file else (None, None, None)
+    if source == UPLOADED:
+        if not uploads:
+            st.caption("Najpierw wgraj podpisy w polu powyżej.")
+            return None, None, None
+        index = st.selectbox("Plik", range(len(uploads)), index=min(default_index, len(uploads) - 1),
+                             format_func=lambda i: uploads[i].name, key=f"{key}_upload")
+        return uploads[index], uploads[index].name, None
 
     col_writer, col_kind, col_number = st.columns([1, 2, 1])
     writer = col_writer.selectbox("Osoba", writers, key=f"{key}_writer")
@@ -160,11 +177,25 @@ st.title("Weryfikacja autentyczności podpisu")
 st.write("Sieć syjamska porównuje podpis sprawdzany z podpisem wzorcowym i ocenia, "
          "czy oba złożyła ta sama osoba.")
 
+uploads = st.file_uploader("Wgraj podpisy (można kilka naraz)", type=IMAGE_TYPES,
+                           accept_multiple_files=True, key="uploads") or []
+
+if len(uploads) >= 2:
+    with st.expander("Odległości między wszystkimi wgranymi podpisami"):
+        names = [f.name for f in uploads]
+        matrix = distance_matrix(model, [network_input(f, prep) for f in uploads])
+        text = pd.DataFrame([["–" if np.isnan(v) else num(v) for v in row] for row in matrix],
+                            index=names, columns=names)
+        colors = pd.DataFrame(np.where(matrix <= threshold, "background-color: rgba(46, 160, 67, 0.3)", ""),
+                              index=names, columns=names)
+        st.dataframe(text.style.apply(lambda _: colors, axis=None))
+        st.caption(f"Na zielono: odległość nie przekracza progu {num(threshold)}.")
+
 left, right = st.columns(2, gap="large")
 with left:
-    ref_source, ref_name, ref_meta = choose_signature("Podpis wzorcowy", "wzor", writers, allow_forgery=False)
+    ref_source, ref_name, ref_meta = choose_signature("Podpis wzorcowy", "wzor", writers, False, uploads, 0)
 with right:
-    test_source, test_name, test_meta = choose_signature("Podpis sprawdzany", "test", writers, allow_forgery=True)
+    test_source, test_name, test_meta = choose_signature("Podpis sprawdzany", "test", writers, True, uploads, 1)
 
 if ref_source is None or test_source is None:
     st.info("Wybierz oba podpisy, żeby je porównać.")

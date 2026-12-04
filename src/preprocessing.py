@@ -13,7 +13,8 @@ def load_gray(path):
 
 
 def remove_background(img):
-    threshold, _ = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    threshold, _ = cv2.threshold(img, 0, 255,
+                                 cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     result = img.copy()
     result[img > threshold] = 255
     return result, threshold

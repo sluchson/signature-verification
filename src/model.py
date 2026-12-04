@@ -4,7 +4,8 @@ import torch.nn.functional as F
 
 def conv_block(in_channels, out_channels, kernel_size):
     return nn.Sequential(
-        nn.Conv2d(in_channels, out_channels, kernel_size, padding=kernel_size // 2),
+        nn.Conv2d(in_channels, out_channels, kernel_size,
+                  padding=kernel_size // 2),
         nn.BatchNorm2d(out_channels),
         nn.ReLU(),
         nn.MaxPool2d(2),
