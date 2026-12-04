@@ -72,25 +72,28 @@
 \section{Wprowadzenie}
 \label{Sec:wprowadzenie}
 
-Podpis odręczny jest jednym z~najczęściej używanych sposobów potwierdzania tożsamości, na przykład w~bankach, u~notariusza czy w~urzędach.
-Sprawdzaniem, czy podpis jest prawdziwy, zajmują się zwykle biegli grafolodzy, jednak taka ocena zajmuje dużo czasu i~w~pewnym stopniu zależy od doświadczenia osoby, która ją wykonuje.
-Automatyczna weryfikacja podpisu jest badana od kilkudziesięciu lat, ale nadal pozostaje problemem otwartym.
-Rozwój uczenia głębokiego sprawił, że sieci neuronowe potrafią same nauczyć się cech, po których można odróżnić podpisy różnych osób, bez ręcznego projektowania tych cech \cite{hafemann2017review}.
+Podpis odręczny pozostaje jednym z~najczęściej stosowanych sposobów potwierdzania tożsamości, zarówno w~bankach, jak i~u~notariusza czy w~urzędach.
+Ocenę jego autentyczności przeprowadzają zwykle biegli grafolodzy, jednak jest ona czasochłonna i~w~pewnym stopniu zależy od doświadczenia osoby, która ją wykonuje.
+Automatyczną weryfikację podpisu bada się od kilkudziesięciu lat, a~mimo to nadal pozostaje ona problemem otwartym.
+Rozwój uczenia głębokiego sprawił przy tym, że sieci neuronowe mogą samodzielnie nauczyć się cech pozwalających odróżnić podpisy różnych osób, bez ich ręcznego projektowania \cite{hafemann2017review}.
 
-Najprostszym pomysłem byłoby nauczenie sieci rozpoznawania podpisów każdej osoby osobno, tak jak w~zwykłym zadaniu klasyfikacji.
-Takie podejście ma jednak dwie wady.
-Po pierwsze, od jednej osoby dostępnych jest zwykle niewiele podpisów --- w~zbiorze użytym w~tej pracy są to 24 podpisy na osobę.
-Po drugie, dodanie do systemu każdej nowej osoby wymagałoby ponownego trenowania modelu.
-Rozwiązaniem jest sieć syjamska, która składa się z~dwóch jednakowych podsieci i~zamiast odpowiadać na pytanie, do kogo należy podpis, porównuje ze sobą dwa podpisy i~mierzy, jak bardzo są do siebie podobne \cite{bromley1993}.
-Dzięki temu sieć może być stosowana także do osób, których podpisów nie widziała podczas treningu \cite{dey2017}.
+Najprostszym rozwiązaniem byłoby nauczenie sieci rozpoznawania podpisów każdej osoby z~osobna, podobnie jak w~typowym zadaniu klasyfikacji.
+Takie podejście ma jednak dwa ograniczenia: od jednej osoby dostępnych jest zwykle niewiele podpisów (w~zbiorze wykorzystanym w~niniejszej pracy są to 24 podpisy na osobę), a~dodanie do systemu każdej nowej osoby wymagałoby ponownego trenowania modelu.
+Oba problemy rozwiązuje sieć syjamska, złożona z~dwóch jednakowych podsieci, która zamiast przypisywać podpis do konkretnej osoby porównuje ze sobą dwa podpisy i~mierzy stopień ich podobieństwa \cite{bromley1993}.
+Dzięki temu sieć można stosować również do osób, których podpisy nie były używane podczas treningu \cite{dey2017}.
 
 W~pracy wykorzystano podpisy w~postaci zeskanowanych obrazów.
-Taki wariant nazywa się weryfikacją statyczną (ang. \textit{offline}), w~odróżnieniu od weryfikacji dynamicznej (ang. \textit{online}), w~której podpis składany jest na tablecie rejestrującym na przykład prędkość ruchu pióra.
-Na obrazie tych informacji nie ma, widoczny jest tylko kształt podpisu.
-Najtrudniejsze do wykrycia są fałszerstwa wykwalifikowane, czyli podpisy podrobione przez osobę, która wcześniej ćwiczyła naśladowanie oryginału \cite{hafemann2017review}.
-Wstępna analiza danych wykonana w~ramach pracy pokazała, że proste porównanie obrazów piksel po pikselu myli się w~około jednej trzeciej przypadków, dlatego potrzebna jest bardziej zaawansowana metoda.
+Taki wariant nazywa się weryfikacją statyczną (ang. \textit{offline}), w~odróżnieniu od weryfikacji dynamicznej (ang. \textit{online}), w~której podpis składany jest na tablecie rejestrującym na przykład prędkość ruchu pióra, natomiast na obrazie widoczny jest wyłącznie kształt podpisu.
+Największą trudność sprawiają fałszerstwa wykwalifikowane, czyli podpisy podrobione przez osobę, która wcześniej ćwiczyła naśladowanie oryginału \cite{hafemann2017review}.
+Przeprowadzona w~ramach pracy wstępna analiza danych wykazała, że proste porównanie obrazów piksel po pikselu myli się w~około jednej trzeciej przypadków, co uzasadnia zastosowanie bardziej zaawansowanej metody.
 
-Celem pracy było opracowanie systemu, który na podstawie zeskanowanego obrazu sprawdza, czy podpis jest autentyczny, oraz ocena jego skuteczności.
+Kolejne rozdziały pracy odpowiadają etapom realizacji projektu.
+W~rozdziale~\ref{Sec:literatura} przedstawiono podstawowe pojęcia związane z~weryfikacją podpisu, miary oceny oraz metody opisane w~literaturze, ze szczególnym uwzględnieniem sieci syjamskich.
+Rozdział~\ref{Sec:dane} dotyczy zbioru CEDAR: jego analizy, podziału na zbiory oraz budowy par podpisów.
+W~rozdziale~\ref{Sec:model} omówiono przygotowanie obrazów, budowę sieci syjamskiej i~sposób jej treningu, natomiast rozdział~\ref{Sec:wyniki} zawiera wyniki badań, w~tym ocenę modelu walidacją krzyżową i~porównanie z~wynikami innych autorów.
+Wnioski z~pracy zebrano w~rozdziale~\ref{Sec:podsumowanie}.
+
+Celem pracy było opracowanie systemu, który na podstawie zeskanowanego obrazu sprawdza autentyczność podpisu, oraz ocena jego skuteczności.
 System oparto na sieci syjamskiej i~zaprojektowano tak, aby działał również dla osób, których podpisy nie były używane podczas treningu.
 Zakres pracy obejmował:
 \begin{itemize}[label={--},leftmargin=1.25cm]
@@ -109,9 +112,9 @@ Zakres pracy obejmował:
 \section{Metody weryfikacji podpisu -- przegląd literatury}
 \label{Sec:literatura}
 
-W~rozdziale przedstawiono podstawowe pojęcia związane z~weryfikacją podpisu oraz metody opisane w~literaturze.
-Najpierw omówiono samo zadanie weryfikacji i~miary używane do oceny systemów, a~następnie klasyczne metody oparte na ręcznie projektowanych cechach oraz metody wykorzystujące sieci neuronowe.
-Osobno opisano sieci splotowe i~sieci syjamskie, na których oparto rozwiązanie zaproponowane w~pracy, a~na końcu zjawisko uczenia na skróty, które okazało się ważne przy interpretacji wyników.
+Rozdział przedstawia podstawowe pojęcia związane z~weryfikacją podpisu oraz metody opisane w~literaturze.
+Omówiono w~nim zadanie weryfikacji i~miary stosowane do oceny systemów, a~następnie metody klasyczne, oparte na ręcznie projektowanych cechach, oraz metody wykorzystujące sieci neuronowe.
+Więcej miejsca poświęcono sieciom splotowym i~syjamskim, na których opiera się rozwiązanie zaproponowane w~pracy, a~rozdział zamyka opis zjawiska uczenia na skróty, które okazało się ważne przy interpretacji uzyskanych wyników.
 
 \subsection{Weryfikacja podpisu odręcznego}
 \label{Subsec:weryfikacja}
@@ -119,63 +122,61 @@ Osobno opisano sieci splotowe i~sieci syjamskie, na których oparto rozwiązanie
 \subsubsection*{Podpis jako cecha biometryczna}
 
 Biometria to automatyczne rozpoznawanie osób na podstawie ich cech fizjologicznych lub behawioralnych \cite{jain2004}.
-Do cech fizjologicznych należą na przykład odcisk palca, twarz czy tęczówka oka, a~do behawioralnych głos i~podpis odręczny \cite{hafemann2017review}.
-Podpis jest powszechnie akceptowanym sposobem potwierdzania tożsamości w~sprawach urzędowych, prawnych i~handlowych \cite{jain2004}.
-Jako cecha behawioralna zmienia się jednak w~czasie i~zależy od stanu fizycznego i~emocjonalnego osoby, a~u~niektórych osób nawet kolejne podpisy wyraźnie się od siebie różnią \cite{jain2004}.
+Do pierwszej grupy należą na przykład odcisk palca, twarz czy tęczówka oka, natomiast do drugiej głos i~podpis odręczny \cite{hafemann2017review}.
+Podpis jest powszechnie akceptowanym sposobem potwierdzania tożsamości w~sprawach urzędowych, prawnych i~handlowych, jednak jako cecha behawioralna zmienia się w~czasie i~zależy od stanu fizycznego i~emocjonalnego osoby, a~u~niektórych osób nawet kolejne podpisy wyraźnie się od siebie różnią \cite{jain2004}.
 
-System biometryczny może działać w~jednym z~dwóch trybów \cite{jain2004}.
-W~trybie weryfikacji użytkownik podaje swoją tożsamość, a~system porównuje jego próbkę tylko z~wzorcem tej jednej osoby i~sprawdza, czy podana tożsamość jest prawdziwa.
-W~trybie identyfikacji tożsamość nie jest podawana, a~system porównuje próbkę z~wzorcami wszystkich zapisanych osób, aby ustalić, do kogo należy.
-Niniejsza praca dotyczy weryfikacji: dla dwóch podpisów należy rozstrzygnąć, czy pochodzą od tej samej osoby.
+System biometryczny może działać w~trybie weryfikacji albo identyfikacji \cite{jain2004}.
+W~trybie weryfikacji użytkownik podaje swoją tożsamość, a~system porównuje jego próbkę wyłącznie z~wzorcem tej jednej osoby, sprawdzając, czy podana tożsamość jest prawdziwa.
+W~trybie identyfikacji tożsamość nie jest podawana, dlatego próbkę porównuje się z~wzorcami wszystkich zapisanych osób, aby ustalić, do kogo należy.
+Niniejsza praca dotyczy weryfikacji, czyli rozstrzygnięcia, czy dwa podpisy pochodzą od tej samej osoby.
 
 \subsubsection*{Weryfikacja dynamiczna i~statyczna}
 
-W~zależności od sposobu pozyskania podpisu wyróżnia się weryfikację dynamiczną (ang. \textit{online}) i~statyczną (ang. \textit{offline}) \cite{hafemann2017review}.
-W~weryfikacji dynamicznej podpis składany jest na urządzeniu, takim jak tablet, które zapisuje położenie pióra w~kolejnych chwilach czasu, a~czasem także jego nacisk i~nachylenie.
-W~weryfikacji statycznej podpis jest pozyskiwany po zakończeniu pisania, zwykle przez zeskanowanie dokumentu, i~ma postać obrazu \cite{hafemann2017review}.
-Na obrazie brakuje informacji dynamicznej o~przebiegu pisania \cite{kalera2004}.
-Systemy dynamiczne osiągają dzięki tej informacji zwykle lepsze wyniki, ale wymagają specjalnego sprzętu, a~w~wielu sytuacjach, na przykład przy sprawdzaniu czeków i~dokumentów, dostępny jest wyłącznie obraz podpisu \cite{dey2017}.
+W~zależności od sposobu pozyskania podpisu rozróżnia się weryfikację dynamiczną (ang. \textit{online}) i~statyczną (ang. \textit{offline}) \cite{hafemann2017review}.
+W~weryfikacji dynamicznej podpis składany jest na urządzeniu, takim jak tablet, które zapisuje położenie pióra w~kolejnych chwilach czasu, a~niekiedy także jego nacisk i~nachylenie.
+W~weryfikacji statycznej podpis pozyskuje się dopiero po zakończeniu pisania, zwykle przez zeskanowanie dokumentu, przez co ma on postać obrazu \cite{hafemann2017review}, pozbawionego informacji dynamicznej o~przebiegu pisania \cite{kalera2004}.
+Dzięki tej informacji systemy dynamiczne osiągają zwykle lepsze wyniki, wymagają jednak specjalnego sprzętu, a~w~wielu sytuacjach, na przykład przy sprawdzaniu czeków i~dokumentów, dostępny jest wyłącznie obraz podpisu \cite{dey2017}.
 
 \subsubsection*{Rodzaje fałszerstw}
 
 Fałszerstwa podpisów dzieli się zwykle na trzy rodzaje \cite{hafemann2017review}.
-W~fałszerstwie losowym fałszerz nie ma żadnych informacji o~osobie ani o~jej podpisie i~składa własny podpis, który ma zupełnie inny kształt niż podpis prawdziwy.
-W~fałszerstwie prostym fałszerz zna imię i~nazwisko osoby, ale nie zna jej podpisu.
-W~fałszerstwie wykwalifikowanym fałszerz ma dostęp do prawdziwego podpisu i~często ćwiczy jego naśladowanie, dlatego takie fałszerstwa są najbardziej podobne do podpisów prawdziwych i~najtrudniejsze do wykrycia \cite{hafemann2017review}.
+W~fałszerstwie losowym fałszerz nie ma żadnych informacji o~osobie ani o~jej podpisie i~składa własny podpis, o~zupełnie innym kształcie niż podpis prawdziwy.
+Fałszerz przygotowujący fałszerstwo proste zna natomiast imię i~nazwisko osoby, ale nie zna jej podpisu.
+Najbardziej podobne do podpisów prawdziwych, a~przez to najtrudniejsze do wykrycia, są fałszerstwa wykwalifikowane, w~których fałszerz ma dostęp do prawdziwego podpisu i~często ćwiczy jego naśladowanie \cite{hafemann2017review}.
 
 \subsubsection*{Trudności i~podejścia do weryfikacji}
 
 Jedną z~głównych trudności jest duża zmienność podpisów jednej osoby, większa niż w~przypadku cech fizjologicznych, takich jak odcisk palca \cite{hafemann2017review}.
-Jednocześnie fałszerstwa wykwalifikowane są bardzo podobne do podpisów prawdziwych, więc różnice między klasami są małe.
-Dodatkowo w~rzeczywistym zastosowaniu dla osób zapisanych w~systemie dostępne są tylko ich podpisy prawdziwe, i~to zwykle w~niewielkiej liczbie, a~system musi mimo to odrzucać fałszerstwa \cite{hafemann2017review}.
+Fałszerstwa wykwalifikowane są przy tym bardzo podobne do podpisów prawdziwych, przez co różnice między klasami pozostają niewielkie.
+W~rzeczywistym zastosowaniu sytuację utrudnia również to, że dla osób zapisanych w~systemie dostępne są wyłącznie ich podpisy prawdziwe, zwykle w~niewielkiej liczbie, a~system mimo to musi odrzucać fałszerstwa \cite{hafemann2017review}.
 
 Systemy weryfikacji dzieli się na zależne i~niezależne od autora \cite{hafemann2017review}.
-W~podejściu zależnym od autora (ang. \textit{writer-dependent}) dla każdej osoby trenowany jest osobny model, uczony na jej podpisach prawdziwych i~na podpisach prawdziwych innych osób, które pełnią rolę fałszerstw losowych.
-W~podejściu niezależnym od autora (ang. \textit{writer-independent}) jeden model służy do weryfikacji podpisów wszystkich osób: uczy się porównywać podpis badany z~podpisem wzorcowym, a~do treningu i~testu używa się rozłącznych grup osób \cite{hafemann2017review}.
+W~podejściu zależnym od autora (ang. \textit{writer-dependent}) dla każdej osoby trenowany jest osobny model, uczony na jej podpisach prawdziwych oraz na podpisach prawdziwych innych osób, które pełnią rolę fałszerstw losowych.
+W~podejściu niezależnym od autora (ang. \textit{writer-independent}) jeden model służy natomiast do weryfikacji podpisów wszystkich osób: uczy się porównywać podpis badany z~podpisem wzorcowym, a~do treningu i~testu używa się rozłącznych grup osób \cite{hafemann2017review}.
 Podejście zależne od autora jest częściej spotykane w~literaturze i~zwykle daje lepsze wyniki, ale jego złożoność rośnie wraz z~liczbą osób w~systemie \cite{hafemann2017features}.
-Podejście niezależne od autora nie wymaga ponownego trenowania modelu po dodaniu nowej osoby, co ma znaczenie na przykład w~banku, w~którym nowi klienci pojawiają się codziennie \cite{dey2017}.
+Zaletą podejścia niezależnego od autora jest z~kolei brak konieczności ponownego trenowania modelu po dodaniu nowej osoby, co ma znaczenie na przykład w~banku, w~którym nowi klienci pojawiają się codziennie \cite{dey2017}.
+W~niniejszej pracy zastosowano podejście niezależne od autora, a~sposób podziału osób na zbiory opisano w~podrozdziale~\ref{Subsec:podzial}.
 
 \subsection{Miary oceny systemów weryfikacji}
 \label{Subsec:miary}
 
-System weryfikacji porównuje wynik dopasowania dwóch próbek z~progiem decyzyjnym i~na tej podstawie uznaje je za pochodzące od tej samej osoby albo od różnych osób \cite{jain2004}.
-Może przy tym popełnić dwa rodzaje błędów: zaakceptować próbki różnych osób albo odrzucić próbki tej samej osoby \cite{jain2004}.
-Opisują je współczynnik błędnych akceptacji FAR (ang. \textit{false acceptance rate}) i~współczynnik błędnych odrzuceń FRR (ang. \textit{false rejection rate}) \cite{kalera2004}:
+System weryfikacji porównuje wynik dopasowania dwóch próbek z~progiem decyzyjnym i~na tej podstawie uznaje, że pochodzą one od tej samej osoby albo od różnych osób, przy czym może popełnić dwa rodzaje błędów: zaakceptować próbki różnych osób albo odrzucić próbki tej samej osoby \cite{jain2004}.
+Błędy te opisują współczynnik błędnych akceptacji FAR (ang. \textit{false acceptance rate}) i~współczynnik błędnych odrzuceń FRR (ang. \textit{false rejection rate}) \cite{kalera2004}:
 \begin{equation}
 	\mathrm{FAR}(t) = \frac{N_{\mathrm{FA}}(t)}{N_{\mathrm{neg}}}, \qquad
 	\mathrm{FRR}(t) = \frac{N_{\mathrm{FR}}(t)}{N_{\mathrm{poz}}},
 	\label{Eq:far_frr}
 \end{equation}
 gdzie $t$ oznacza próg, $N_{\mathrm{FA}}(t)$ liczbę błędnie zaakceptowanych par próbek różnych osób, $N_{\mathrm{FR}}(t)$ liczbę błędnie odrzuconych par próbek tej samej osoby, a~$N_{\mathrm{neg}}$ i~$N_{\mathrm{poz}}$ liczbę wszystkich par obu rodzajów.
-W~pracy \cite{jain2004} te same błędy nazwano współczynnikami fałszywego dopasowania i~fałszywego niedopasowania.
+W~pracy \cite{jain2004} te same błędy określono jako współczynniki fałszywego dopasowania i~fałszywego niedopasowania.
 
-Oba współczynniki zależą od progu: przesunięcie progu zmniejsza jeden z~nich, ale zwiększa drugi \cite{jain2004}.
-W~systemach o~wysokim poziomie bezpieczeństwa ważniejszy jest mały FAR, a~w~innych zastosowaniach można dopuścić więcej błędnych akceptacji w~zamian za mniej odrzuceń prawdziwych użytkowników \cite{jain2004}.
-Do porównywania systemów niezależnie od wybranego progu używa się równego współczynnika błędów EER, czyli wartości błędu w~punkcie, w~którym FAR i~FRR są sobie równe \cite{kalera2004}.
-W~pracach dotyczących podpisów podaje się też osobno odsetek zaakceptowanych fałszerstw wykwalifikowanych oraz średni błąd AER (ang. \textit{average error rate}), czyli średnią z~FRR i~tego odsetka \cite{hafemann2017review}.
+Oba współczynniki zależą od progu, ponieważ jego przesunięcie zmniejsza jeden z~nich kosztem wzrostu drugiego \cite{jain2004}.
+W~systemach o~wysokim poziomie bezpieczeństwa ważniejszy jest mały FAR, natomiast w~innych zastosowaniach można dopuścić więcej błędnych akceptacji w~zamian za mniejszą liczbę odrzuceń prawdziwych użytkowników \cite{jain2004}.
+Do porównywania systemów niezależnie od wybranego progu stosuje się równy współczynnik błędów EER, czyli wartość błędu w~punkcie, w~którym FAR i~FRR są sobie równe \cite{kalera2004}.
+W~pracach dotyczących podpisów podaje się również osobno odsetek zaakceptowanych fałszerstw wykwalifikowanych oraz średni błąd AER (ang. \textit{average error rate}), będący średnią z~FRR i~tego odsetka \cite{hafemann2017review}.
 
-Porównywanie wyników z~różnych prac jest utrudnione.
-Wiele badań prowadzono na prywatnych zbiorach danych, a~nawet przy użyciu tego samego zbioru prace różnią się sposobem treningu, na przykład liczbą podpisów wzorcowych, oraz sposobem oceny, na przykład podawanymi miarami \cite{hafemann2017review}.
+Porównywanie wyników z~różnych prac jest jednak utrudnione, ponieważ wiele badań prowadzono na prywatnych zbiorach danych, a~nawet prace korzystające z~tego samego zbioru różnią się sposobem treningu, na przykład liczbą podpisów wzorcowych, oraz sposobem oceny, na przykład podawanymi miarami \cite{hafemann2017review}.
+Z~tego powodu przy porównaniu wyników niniejszej pracy z~literaturą (podrozdział~\ref{Subsec:porownanie}) uwzględniono warunki, w~jakich zostały one uzyskane.
 
 \subsection{Metody weryfikacji podpisów statycznych}
 \label{Subsec:metody}
@@ -183,30 +184,29 @@ Wiele badań prowadzono na prywatnych zbiorach danych, a~nawet przy użyciu tego
 \subsubsection*{Metody oparte na cechach projektowanych ręcznie}
 
 Klasyczny system weryfikacji podpisu składa się z~trzech etapów: przygotowania obrazu, wyznaczenia cech i~klasyfikacji \cite{hafemann2017review}.
-Przygotowanie obrazu obejmuje między innymi usuwanie szumu oraz normalizację rozmiaru, na przykład przez przycięcie obrazu do prostokąta zawierającego podpis albo umieszczenie podpisu w~środku ramki o~stałym rozmiarze \cite{hafemann2017review}.
+Pierwszy z~nich obejmuje między innymi usuwanie szumu oraz normalizację rozmiaru, na przykład przez przycięcie obrazu do prostokąta zawierającego podpis albo umieszczenie podpisu w~środku ramki o~stałym rozmiarze \cite{hafemann2017review}.
 
-Przez wiele lat główny wysiłek badaczy skupiał się na projektowaniu cech, które dobrze opisują podpis \cite{hafemann2017review}.
-Stosowano między innymi cechy geometryczne (wysokość, szerokość, pole podpisu), cechy kierunkowe opisujące kierunek kresek, przekształcenia matematyczne obrazu, cechy teksturowe, w~tym lokalne wzorce binarne (ang. \textit{local binary patterns}), oraz cechy pseudodynamiczne, które próbują odtworzyć z~obrazu informację o~przebiegu pisania \cite{hafemann2017review}.
-Cechy mogą opisywać cały podpis albo jego fragmenty, wyznaczane najczęściej przez podział obrazu na siatkę.
-Mimo wielu propozycji żaden sposób wyznaczania cech nie okazał się wyraźnie najlepszy dla weryfikacji podpisu \cite{hafemann2017features}.
-Do klasyfikacji używano głównie ukrytych modeli Markowa, maszyn wektorów nośnych (ang. \textit{support vector machine}, SVM) oraz sieci neuronowych \cite{hafemann2017review}.
+Przez wiele lat wysiłek badaczy koncentrował się głównie na projektowaniu cech dobrze opisujących podpis \cite{hafemann2017review}.
+Stosowano między innymi cechy geometryczne (wysokość, szerokość, pole podpisu), cechy kierunkowe opisujące kierunek kresek, przekształcenia matematyczne obrazu, cechy teksturowe, w~tym lokalne wzorce binarne (ang. \textit{local binary patterns}), oraz cechy pseudodynamiczne, za pomocą których próbuje się odtworzyć z~obrazu informację o~przebiegu pisania \cite{hafemann2017review}.
+Cechy te mogą opisywać cały podpis albo jego fragmenty, wyznaczane najczęściej przez podział obrazu na siatkę.
+Mimo wielu propozycji żaden sposób wyznaczania cech nie okazał się wyraźnie najlepszy w~weryfikacji podpisu \cite{hafemann2017features}, a~do klasyfikacji używano głównie ukrytych modeli Markowa, maszyn wektorów nośnych (ang. \textit{support vector machine}, SVM) oraz sieci neuronowych \cite{hafemann2017review}.
 
-Przykładem metody klasycznej jest praca \cite{kalera2004}, w~której przedstawiono zbiór CEDAR.
-Z~obrazów zbinaryzowanych wyznaczano tam cechy gradientowe, strukturalne i~opisujące wklęsłości podpisu, tworząc wektor 1024 bitów.
-Podobieństwo dwóch podpisów obliczano miarą korelacji, a~decyzję podejmowano na podstawie rozkładów podobieństwa par podpisów tej samej osoby i~par z~fałszerstwem.
-Na zbiorze CEDAR uzyskano EER równy 21,9\%, przy czym do treningu i~testu użyto różnych podpisów tych samych osób \cite{kalera2004}.
+Przykładem metody klasycznej jest praca \cite{kalera2004}, w~której przedstawiono również zbiór CEDAR.
+Autorzy wyznaczali z~obrazów zbinaryzowanych cechy gradientowe, strukturalne i~opisujące wklęsłości podpisu, łącząc je w~wektor 1024 bitów.
+Podobieństwo dwóch podpisów obliczano miarą korelacji, natomiast decyzję podejmowano na podstawie rozkładów podobieństwa par podpisów tej samej osoby i~par z~fałszerstwem.
+W~ten sposób uzyskano na zbiorze CEDAR EER równy 21,9\%, jednak do treningu i~testu użyto różnych podpisów tych samych osób \cite{kalera2004}, przez co wynik ten nie odpowiada sytuacji, w~której system weryfikuje podpisy nowych osób.
 
 \subsubsection*{Metody oparte na uczeniu cech}
 
 W~ostatnich latach coraz częściej stosuje się metody, które nie wymagają projektowania cech, ponieważ uczą się ich bezpośrednio z~pikseli obrazu \cite{hafemann2017review}.
-W~pracy \cite{hafemann2017features} sieć splotową wytrenowano na podpisach jednej grupy osób, ucząc ją rozpoznawać, do kogo należy podpis, a~w~jednym z~wariantów także odróżniać podpisy prawdziwe od fałszerstw.
+W~pracy \cite{hafemann2017features} sieć splotową wytrenowano na podpisach jednej grupy osób, ucząc ją rozpoznawania autora podpisu, a~w~jednym z~wariantów także odróżniania podpisów prawdziwych od fałszerstw.
 Wytrenowana sieć służyła następnie do wyznaczania cech podpisów innych osób, a~dla każdej z~nich trenowano osobny klasyfikator SVM.
-Cechy uczone są więc niezależnie od autora, a~klasyfikacja zależnie od autora.
+Cechy są więc uczone niezależnie od autora, natomiast klasyfikacja odbywa się zależnie od autora.
 Przed podaniem do sieci podpis umieszczano w~środku dużego obrazu według środka masy, usuwano tło metodą Otsu, odwracano jasność i~zmniejszano obraz do rozmiaru wejścia sieci \cite{hafemann2017features}.
-Metoda ta osiągnęła najlepsze wówczas wyniki na kilku zbiorach podpisów, w~tym na zbiorze CEDAR, na którym EER wyniósł 4,63\% przy 12 podpisach wzorcowych każdej osoby \cite{hafemann2017features}.
+Metoda ta osiągnęła najlepsze w~tamtym czasie wyniki na kilku zbiorach podpisów, w~tym na zbiorze CEDAR, na którym przy 12 podpisach wzorcowych każdej osoby EER wyniósł 4,63\% \cite{hafemann2017features}.
 
-Wyniki wybranych metod na zbiorze CEDAR zestawiono w~tabeli~\ref{Tab:cedar_literatura}, opracowanej na podstawie przeglądu \cite{hafemann2017review}.
-Wszystkie wymienione metody poza metodą z~uczeniem cech opierają się na cechach projektowanych ręcznie.
+Wyniki wybranych metod na zbiorze CEDAR, zestawione na podstawie przeglądu \cite{hafemann2017review}, przedstawiono w~tabeli~\ref{Tab:cedar_literatura}.
+Z~wyjątkiem metody z~uczeniem cech wszystkie wymienione metody opierają się na cechach projektowanych ręcznie.
 
 \begin{table}[ht]
 \caption{Wyniki wybranych metod na zbiorze CEDAR według \cite{hafemann2017review} (błąd AER, a~dla uczenia cech EER, w~procentach)}
@@ -229,81 +229,78 @@ Wszystkie wymienione metody poza metodą z~uczeniem cech opierają się na cecha
 \subsection{Sieci splotowe}
 \label{Subsec:cnn}
 
-Sieci splotowe (ang. \textit{convolutional neural network}, CNN) są rodzajem sieci neuronowych przeznaczonym do przetwarzania danych o~strukturze siatki, takich jak obrazy, w~których co najmniej jedna warstwa zamiast zwykłego mnożenia macierzy wykonuje operację splotu \cite{goodfellow2016}.
-Warstwa splotowa składa się z~filtrów, czyli niewielkich macierzy wag, które są przesuwane po obrazie.
-W~każdym położeniu filtr oblicza sumę iloczynów swoich wag i~wartości pikseli, a~wyniki dla wszystkich położeń tworzą mapę cech.
-Każde wyjście zależy więc tylko od małego fragmentu wejścia, a~te same wagi są używane w~całym obrazie \cite{goodfellow2016,hafemann2017features}.
-Dzięki temu sieć ma znacznie mniej parametrów niż sieć w~pełni połączona, a~cecha nauczona w~jednym miejscu obrazu jest wykrywana również w~każdym innym \cite{goodfellow2016}.
+Sieci splotowe (ang. \textit{convolutional neural network}, CNN) są rodzajem sieci neuronowych przeznaczonym do przetwarzania danych o~strukturze siatki, takich jak obrazy, w~których przynajmniej jedna warstwa wykonuje operację splotu zamiast zwykłego mnożenia macierzy \cite{goodfellow2016}.
+Warstwa splotowa składa się z~filtrów, czyli niewielkich macierzy wag, które przesuwa się po obrazie i~w~każdym położeniu oblicza sumę iloczynów wag i~wartości pikseli, a~wyniki ze wszystkich położeń tworzą mapę cech.
+Każde wyjście zależy zatem tylko od małego fragmentu wejścia, a~te same wagi są używane w~całym obrazie \cite{goodfellow2016,hafemann2017features}.
+Dzięki temu sieć ma znacznie mniej parametrów niż sieć w~pełni połączona, a~cecha nauczona w~jednym miejscu obrazu jest wykrywana także w~każdym innym \cite{goodfellow2016}.
 
-Typowa warstwa sieci splotowej składa się z~trzech etapów: splotu, nieliniowej funkcji aktywacji, na przykład ReLU, oraz warstwy łączącej (ang. \textit{pooling}), która zastępuje wartości z~niewielkiego obszaru jedną liczbą, na przykład ich maksimum \cite{goodfellow2016}.
-Warstwa łącząca zmniejsza rozmiar map cech \cite{dey2017} i~sprawia, że wynik w~niewielkim stopniu zależy od małych przesunięć obrazu \cite{goodfellow2016}.
-Cała sieć składa się zwykle z~kilku takich bloków, po których następują warstwy w~pełni połączone \cite{dey2017}.
-Wagi sieci są dobierane metodą spadku gradientu, z~gradientem obliczanym przez propagację wsteczną na kolejnych porcjach danych treningowych \cite{dey2017}.
+Typowa warstwa sieci splotowej obejmuje trzy etapy: splot, nieliniową funkcję aktywacji, na przykład ReLU, oraz warstwę łączącą (ang. \textit{pooling}), zastępującą wartości z~niewielkiego obszaru jedną liczbą, na przykład ich maksimum \cite{goodfellow2016}.
+Warstwa łącząca zmniejsza rozmiar map cech \cite{dey2017}, a~jednocześnie sprawia, że wynik tylko w~niewielkim stopniu zależy od małych przesunięć obrazu \cite{goodfellow2016}.
+Cała sieć składa się zwykle z~kilku takich bloków, po których następują warstwy w~pełni połączone, a~jej wagi dobiera się metodą spadku gradientu, obliczając gradient przez propagację wsteczną na kolejnych porcjach danych treningowych \cite{dey2017}.
 
-Kolejne warstwy sieci splotowej uczą się coraz bardziej złożonych cech: od prostych cech niskiego poziomu w~pierwszych warstwach do bardziej ogólnych reprezentacji w~warstwach dalszych \cite{hadsell2006}.
-W~przypadku podpisów sieć splotowa, podobnie jak ręcznie projektowane metody, wyznacza cechy lokalnie, w~nakładających się fragmentach obrazu, ale sposób ich wyznaczania nie jest z~góry ustalony, tylko uczony z~danych \cite{hafemann2017features}.
-Duże sieci uczone na niewielkich zbiorach danych łatwo jednak dopasowują się do danych treningowych zamiast uczyć się ogólnych zależności, co nazywa się przeuczeniem \cite{shorten2019}.
-Metody ograniczania przeuczenia użyte w~pracy, takie jak porzucanie, normalizacja wsadowa i~augmentacja danych, opisano w~rozdziale~\ref{Sec:model}.
+Kolejne warstwy sieci splotowej uczą się coraz bardziej złożonych cech, od prostych cech niskiego poziomu w~pierwszych warstwach do bardziej ogólnych reprezentacji w~warstwach dalszych \cite{hadsell2006}.
+W~przypadku podpisów sieć splotowa, podobnie jak metody z~ręcznie projektowanymi cechami, wyznacza cechy lokalnie, w~nakładających się fragmentach obrazu, przy czym sposób ich wyznaczania nie jest ustalony z~góry, lecz uczony z~danych \cite{hafemann2017features}.
+Duże sieci uczone na niewielkich zbiorach danych łatwo jednak dopasowują się do danych treningowych, zamiast uczyć się ogólnych zależności, co nazywa się przeuczeniem \cite{shorten2019}.
+Zastosowane w~pracy metody ograniczania przeuczenia, takie jak porzucanie, normalizacja wsadowa i~augmentacja danych, opisano w~rozdziale~\ref{Sec:model}.
 
 \subsection{Sieci syjamskie i~funkcja straty kontrastowej}
 \label{Subsec:syjamskie}
 
 \subsubsection*{Sieć syjamska}
 
-Sieć syjamską zaproponowano w~pracy \cite{bromley1993} właśnie do weryfikacji podpisu \cite{li2022}.
-Składała się ona z~dwóch jednakowych podsieci, które wyznaczały cechy dwóch podpisów, oraz neuronu wyjściowego mierzącego odległość między otrzymanymi wektorami cech \cite{bromley1993}.
-Obie podsieci miały identyczne wagi, a~jako miarę odległości użyto cosinusa kąta między wektorami.
-Podpisy pochodziły z~tabletu, więc była to weryfikacja dynamiczna.
-Sieć trenowano na parach podpisów: w~połowie były to pary dwóch podpisów prawdziwych, w~40\% pary z~fałszerstwem, a~w~10\% pary z~fałszerstwem losowym, którego rolę pełnił prawdziwy podpis innej osoby \cite{bromley1993}.
-Podczas weryfikacji wektor cech podpisu porównywano z~zapisanym modelem podpisu danej osoby i~akceptowano podpisy, których odległość była mniejsza od progu.
+Sieć syjamską zaproponowano w~pracy \cite{bromley1993} właśnie z~myślą o~weryfikacji podpisu \cite{li2022}.
+Składała się ona z~dwóch jednakowych podsieci, wyznaczających cechy dwóch podpisów, oraz neuronu wyjściowego, który mierzył odległość między otrzymanymi wektorami cech \cite{bromley1993}.
+Obie podsieci miały identyczne wagi, a~jako miarę odległości przyjęto cosinus kąta między wektorami.
+Podpisy pochodziły z~tabletu, była to więc weryfikacja dynamiczna.
+Sieć trenowano na parach podpisów, wśród których połowę stanowiły pary dwóch podpisów prawdziwych, 40\% pary z~fałszerstwem, a~10\% pary z~fałszerstwem losowym, którego rolę pełnił prawdziwy podpis innej osoby \cite{bromley1993}.
+Podczas weryfikacji wektor cech podpisu porównywano z~zapisanym modelem podpisu danej osoby, akceptując podpisy o~odległości mniejszej od progu.
 Przy progu wykrywającym 80\% fałszerstw system akceptował 95,5\% podpisów prawdziwych \cite{bromley1993}.
 
 W~ogólnym ujęciu sieć syjamska składa się z~trzech części: wyznaczania cech przez dwie gałęzie o~tej samej budowie i~tych samych wagach, porównania otrzymanych cech oraz podjęcia decyzji, na przykład przez porównanie z~progiem \cite{li2022}.
-Odmianą jest sieć pseudosyjamska, w~której gałęzie nie mają wspólnych wag, stosowana na przykład dla danych różnego rodzaju \cite{li2022}.
-Zaproponowano też sieci z~większą liczbą gałęzi, na przykład sieć trójkową (ang. \textit{triplet network}), która porównuje próbkę wzorcową jednocześnie z~próbką tej samej klasy i~próbką innej klasy \cite{li2022}.
+Jej odmianą jest sieć pseudosyjamska, w~której gałęzie nie mają wspólnych wag, stosowana na przykład dla danych różnego rodzaju \cite{li2022}.
+Zaproponowano również sieci z~większą liczbą gałęzi, takie jak sieć trójkowa (ang. \textit{triplet network}), porównująca próbkę wzorcową jednocześnie z~próbką tej samej klasy i~próbką innej klasy \cite{li2022}.
 Sieć syjamska uczy się przez porównywanie próbek, dlatego dobrze sprawdza się przy małej liczbie danych: z~$N$ próbek można utworzyć $N(N-1)/2$ par \cite{li2022}.
 Dla 24 podpisów jednej osoby ze zbioru CEDAR daje to 276 par podpisów prawdziwych.
 
 \subsubsection*{Funkcja straty kontrastowej}
 
-Do trenowania sieci syjamskich często używa się funkcji straty kontrastowej, opisanej w~pracy \cite{hadsell2006}.
-Strata jest obliczana dla par próbek: dla par podobnych rośnie wraz z~odległością między ich wektorami cech, a~dla par niepodobnych jest dodatnia tylko wtedy, gdy odległość jest mniejsza od ustalonego marginesu.
-Sieć uczy się więc przyciągać do siebie wektory próbek podobnych i~odpychać wektory próbek niepodobnych, ale nie dalej niż na odległość marginesu \cite{hadsell2006}.
-Składnik dla par niepodobnych jest niezbędny, ponieważ bez niego najmniejszą stratę dałoby przypisanie wszystkim próbkom tego samego wektora \cite{hadsell2006}.
-Nauczone odwzorowanie można stosować także do nowych próbek, których nie było w~zbiorze treningowym \cite{hadsell2006}.
+Do trenowania sieci syjamskich często stosuje się funkcję straty kontrastowej, opisaną w~pracy \cite{hadsell2006}.
+Strata obliczana jest dla par próbek: w~przypadku par podobnych rośnie wraz z~odległością między ich wektorami cech, natomiast dla par niepodobnych jest dodatnia tylko wtedy, gdy odległość jest mniejsza od ustalonego marginesu.
+W~efekcie sieć uczy się przyciągać do siebie wektory próbek podobnych i~odpychać wektory próbek niepodobnych, ale nie dalej niż na odległość marginesu \cite{hadsell2006}.
+Składnik dla par niepodobnych jest niezbędny, ponieważ bez niego najmniejszą stratę dawałoby przypisanie wszystkim próbkom tego samego wektora \cite{hadsell2006}.
+Nauczone odwzorowanie można przy tym stosować także do nowych próbek, których nie było w~zbiorze treningowym \cite{hadsell2006}, co jest podstawą weryfikacji niezależnej od autora.
+Wyniki sieci syjamskich są wrażliwe na wartość marginesu, dobieraną zwykle na podstawie doświadczenia \cite{li2022}.
 Wzór funkcji straty w~postaci użytej w~niniejszej pracy podano w~podrozdziale~\ref{Subsec:trening}.
-Wyniki sieci syjamskich są wrażliwe na wartość marginesu, którą zwykle dobiera się na podstawie doświadczenia \cite{li2022}.
 
 \subsubsection*{Sieć SigNet}
 
-Najbliższą niniejszej pracy jest sieć SigNet \cite{dey2017}, czyli splotowa sieć syjamska do niezależnej od autora weryfikacji podpisów statycznych.
-Obrazy podpisów skalowano w~niej do rozmiaru 155~$\times$~220 pikseli bez zachowania proporcji, odwracano jasność i~dzielono przez odchylenie standardowe wartości pikseli w~zbiorze.
+Najbliższa niniejszej pracy jest sieć SigNet \cite{dey2017}, czyli splotowa sieć syjamska przeznaczona do niezależnej od autora weryfikacji podpisów statycznych.
+Obrazy podpisów skalowano w~niej do rozmiaru 155~$\times$~220 pikseli bez zachowania proporcji, odwracano ich jasność i~dzielono przez odchylenie standardowe wartości pikseli w~zbiorze.
 Każda gałąź sieci miała cztery warstwy splotowe z~filtrami od 11~$\times$~11 do 3~$\times$~3 oraz dwie warstwy w~pełni połączone, z~których ostatnia zwracała wektor cech o~długości 128.
-Sieć trenowano funkcją straty kontrastowej z~marginesem równym 1 i~odległością euklidesową, algorytmem RMSprop przez 20 epok \cite{dey2017}.
-Na zbiorze CEDAR do treningu użyto 50 osób, a~do testu 5, a~dla każdej osoby wylosowano tyle samo par pozytywnych i~negatywnych.
-Jako wynik podawano największą dokładność spośród wszystkich progów sprawdzonych na zbiorze testowym.
-Na zbiorze CEDAR uzyskano w~ten sposób dokładność 100\% \cite{dey2017}.
+Sieć trenowano przez 20 epok algorytmem RMSprop, z~funkcją straty kontrastowej o~marginesie równym 1 i~odległością euklidesową \cite{dey2017}.
+W~przypadku zbioru CEDAR do treningu użyto 50 osób, a~do testu 5, przy czym dla każdej osoby wylosowano tyle samo par pozytywnych i~negatywnych.
+Jako wynik podawano największą dokładność spośród wszystkich progów sprawdzonych na zbiorze testowym, co dało na zbiorze CEDAR dokładność 100\% \cite{dey2017}.
 
-W~tej samej pracy sprawdzono również, jak sieć działa na innym zbiorze niż ten, na którym ją trenowano.
+Autorzy sprawdzili również działanie sieci na zbiorach innych niż ten, na którym ją trenowano.
 Model wytrenowany na zbiorze CEDAR osiągał na pozostałych zbiorach dokładność od około 54\% do 64\%, co wskazuje, że każdy zbiór ma pewne charakterystyczne cechy \cite{dey2017}.
-Na zbiorze GPDS300 sprawdzono też trening bez fałszerstw wykwalifikowanych, w~którym ich rolę pełniły podpisy prawdziwe innych osób, co obniżyło dokładność z~76,83\% do 65,36\% \cite{dey2017}.
+Na zbiorze GPDS300 przetestowano z~kolei trening bez fałszerstw wykwalifikowanych, w~którym ich rolę pełniły podpisy prawdziwe innych osób, przez co dokładność spadła z~76,83\% do 65,36\% \cite{dey2017}.
 
 \subsection{Uczenie na skróty}
 \label{Subsec:skroty}
 
 Głębokie sieci neuronowe często osiągają bardzo dobre wyniki na zbiorze testowym, mimo że nie nauczyły się zamierzonego zadania.
-Zjawisko to nazwano uczeniem na skróty (ang. \textit{shortcut learning}), a~skrót zdefiniowano jako regułę decyzyjną, która działa dobrze na standardowych zbiorach testowych, ale zawodzi w~trudniejszych warunkach, na przykład w~rzeczywistym zastosowaniu \cite{geirhos2020}.
-Przykładem jest sieć rozpoznająca krowy, która myliła się, gdy krowa stała w~nietypowym otoczeniu, ponieważ zamiast zwierzęcia rozpoznawała trawę w~tle.
-Innym przykładem jest sieć wykrywająca zapalenie płuc na zdjęciach rentgenowskich, która zamiast płuc rozpoznawała znacznik charakterystyczny dla szpitala, w~którym wykonano zdjęcie, i~zawodziła na zdjęciach z~nowych szpitali \cite{geirhos2020}.
+Zjawisko to określono jako uczenie na skróty (ang. \textit{shortcut learning}), a~skrót zdefiniowano jako regułę decyzyjną, która sprawdza się na standardowych zbiorach testowych, ale zawodzi w~trudniejszych warunkach, na przykład w~rzeczywistym zastosowaniu \cite{geirhos2020}.
+Przykładem jest sieć rozpoznająca krowy, która myliła się, gdy zwierzę stało w~nietypowym otoczeniu, ponieważ zamiast krowy rozpoznawała trawę w~tle.
+Podobnie sieć wykrywająca zapalenie płuc na zdjęciach rentgenowskich zamiast płuc rozpoznawała znacznik charakterystyczny dla szpitala, w~którym wykonano zdjęcie, i~zawodziła na zdjęciach z~nowych szpitali \cite{geirhos2020}.
 
-Skróty biorą się z~systematycznych zależności w~danych, na przykład między obiektem a~tłem, nazywanych obciążeniem zbioru danych (ang. \textit{dataset bias}) \cite{geirhos2020}.
-Sieć wykorzystuje dowolną cechę, która wystarcza do rozróżnienia klas w~danym zbiorze, a~na to, której cechy się nauczy, wpływają także budowa sieci, funkcja straty i~sposób optymalizacji \cite{geirhos2020}.
-Ponieważ zbiór testowy zwykle pochodzi z~tego samego źródła co treningowy, skrót daje dobre wyniki również na teście i~łatwo go przeoczyć.
-Autorzy pracy \cite{geirhos2020} zalecają ostrożną interpretację wyników oraz sprawdzanie, czy prosta metoda, która nie korzysta z~zamierzonych cech, nie osiąga zaskakująco dobrego wyniku.
+Skróty wynikają z~systematycznych zależności w~danych, na przykład między obiektem a~tłem, określanych jako obciążenie zbioru danych (ang. \textit{dataset bias}) \cite{geirhos2020}.
+Sieć wykorzystuje dowolną cechę wystarczającą do rozróżnienia klas w~danym zbiorze, a~na to, której cechy się nauczy, wpływają także jej budowa, funkcja straty i~sposób optymalizacji \cite{geirhos2020}.
+Zbiór testowy pochodzi zwykle z~tego samego źródła co treningowy, dlatego skrót daje dobre wyniki również na teście i~łatwo go przeoczyć.
+Autorzy pracy \cite{geirhos2020} zalecają ostrożną interpretację wyników oraz sprawdzanie, czy prosta metoda, niekorzystająca z~zamierzonych cech, nie osiąga zaskakująco dobrego wyniku.
 
-W~zbiorach podpisów podpisy prawdziwe i~fałszerstwa zbiera się w~różny sposób: osoby składają swoje podpisy w~jednej lub kilku sesjach, a~fałszerstwa powstają w~osobnym procesie, w~którym inne osoby naśladują pokazane im podpisy \cite{hafemann2017review}.
-Różnice wynikające ze sposobu zbierania danych, na przykład w~rodzaju długopisu czy warunkach skanowania, mogą więc stać się dla sieci skrótem pozwalającym odróżnić fałszerstwa bez analizy kształtu podpisu.
-Takie różnice znaleziono w~zbiorze CEDAR w~ramach niniejszej pracy, a~ich wpływ na wyniki zbadano w~rozdziale~\ref{Sec:wyniki}.
+W~zbiorach podpisów podpisy prawdziwe i~fałszerstwa zbiera się w~różny sposób: osoby składają swoje podpisy w~jednej lub kilku sesjach, natomiast fałszerstwa powstają w~osobnym procesie, w~którym inne osoby naśladują pokazane im podpisy \cite{hafemann2017review}.
+Różnice wynikające ze sposobu zbierania danych, na przykład w~rodzaju długopisu czy warunkach skanowania, mogą zatem stać się dla sieci skrótem, pozwalającym odróżnić fałszerstwa bez analizy kształtu podpisu.
+W~niniejszej pracy takie różnice znaleziono w~zbiorze CEDAR, a~ich wpływ na wyniki zbadano w~rozdziale~\ref{Sec:wyniki}.
 
 
 \section{Zbiór danych i jego przygotowanie}
@@ -523,6 +520,16 @@ Wybierany jest próg, dla którego wartość $\sigma_B^2$ jest największa, czyl
 
 Piksele jaśniejsze od wyznaczonego progu otrzymują wartość 255 (kolor biały), a~piksele podpisu zachowują swoją jasność, tak jak w~pracy \cite{hafemann2017features}.
 Obraz nie jest więc binaryzowany, a~sieć dostaje informację o~odcieniach kresek.
+W~kodzie próg wyznacza funkcja \texttt{cv2.threshold} z~biblioteki OpenCV z~opcją \texttt{THRESH\_OTSU}, a~wszystkie piksele jaśniejsze od progu otrzymują wartość 255:
+\begin{lstlisting}[language=Python, numbers=none]
+def remove_background(img):
+    threshold, _ = cv2.threshold(img, 0, 255,
+                                 cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    result = img.copy()
+    result[img > threshold] = 255
+    return result, threshold
+\end{lstlisting}
+Funkcja zwraca również wartość progu, którą wykorzystano w~analizie progów opisanej poniżej.
 Wyznaczone progi wynosiły od 170 do 210 dla podpisów prawdziwych i~od 174 do 226 dla fałszerstw.
 Po tym kroku mediana jasności każdego z~2640 obrazów wynosi 255, więc różnica jasności tła opisana w~podrozdziale \ref{Subsec:eksploracja} zostaje usunięta.
 Wpływ tego kroku na wyniki sieci zbadano w~rozdziale~\ref{Sec:wyniki}.
@@ -551,6 +558,21 @@ Po przeskalowaniu mediana jasności pikseli podpisu wynosi 100.
 Kształt kresek i~różnice odcieni w~obrębie podpisu zostają zachowane.
 Po tej zmianie EER uzyskany na podstawie samej ciemności atramentu wzrósł do 36,7\%.
 Różnica nie zniknęła całkowicie, co prawdopodobnie wynika z~różnej grubości kresek przy użyciu innego długopisu.
+
+Przeskalowanie wykonuje poniższa funkcja.
+Maska \texttt{mask} wskazuje piksele podpisu, czyli piksele ciemniejsze od białego tła, a~ciemność wszystkich pikseli jest mnożona przez taki współczynnik, aby jej mediana wyniosła $255 - 100 = 155$:
+\begin{lstlisting}[language=Python, numbers=none]
+def normalize_ink(img, target=INK_TARGET):
+    mask = img < 255
+    if not mask.any():
+        return img
+    darkness = 255.0 - img.astype(np.float32)
+    current = np.median(darkness[mask])
+    darkness = darkness * ((255.0 - target) / current)
+    result = 255.0 - darkness
+    return np.clip(result, 0, 255).astype(np.uint8)
+\end{lstlisting}
+Jeśli na obrazie nie ma żadnego piksela podpisu, obraz jest zwracany bez zmian.
 
 \subsubsection*{Dopasowanie do rozmiaru wejścia}
 
@@ -618,9 +640,36 @@ Schemat działania sieci przedstawiono na rys.~\ref{Fig:schemat_sieci}.
 Gałąź sieci jest splotową siecią neuronową (ang. \textit{convolutional neural network}, CNN) złożoną z~czterech bloków.
 Każdy blok zawiera warstwę splotową, normalizację wsadową (ang. \textit{batch normalization}) \cite{ioffe2015}, funkcję aktywacji ReLU (ang. \textit{rectified linear unit} -- funkcja zwracająca wartość wejścia dla wartości dodatnich i~zero dla ujemnych) oraz warstwę łączącą (ang. \textit{max pooling}), która zmniejsza wysokość i~szerokość mapy cech dwukrotnie.
 Pierwsza warstwa splotowa ma filtry o~rozmiarze 5~$\times$~5, a~pozostałe 3~$\times$~3.
+W~kodzie blok jest funkcją zwracającą cztery warstwy połączone kolejno w~obiekcie \texttt{nn.Sequential} biblioteki PyTorch.
+Dopełnienie \texttt{padding} równe połowie rozmiaru filtra sprawia, że splot nie zmienia wysokości i~szerokości mapy cech, a~zmniejsza je dopiero warstwa łącząca:
+\begin{lstlisting}[language=Python, numbers=none]
+def conv_block(in_channels, out_channels, kernel_size):
+    return nn.Sequential(
+        nn.Conv2d(in_channels, out_channels, kernel_size,
+                  padding=kernel_size // 2),
+        nn.BatchNorm2d(out_channels),
+        nn.ReLU(),
+        nn.MaxPool2d(2),
+    )
+\end{lstlisting}
 Po czterech blokach mapy cech są uśredniane do siatki 2~$\times$~4, a~otrzymane 1024 wartości przechodzą przez warstwę porzucania (ang. \textit{dropout}) \cite{srivastava2014} i~warstwę w~pełni połączoną, która zwraca wektor cech o~długości 128.
 Wektor jest na końcu normalizowany do długości 1, dzięki czemu odległość między dwoma wektorami zawsze mieści się w~przedziale od 0 do 2.
 Budowę jednej gałęzi przedstawiono w~tabeli~\ref{Tab:siec}.
+W~kodzie gałąź sieci jest klasą, która w~konstruktorze tworzy cztery bloki splotowe, warstwę uśredniającą, warstwę porzucania i~warstwę w~pełni połączoną, w~tej samej kolejności co w~tabeli:
+\begin{lstlisting}[language=Python, numbers=none]
+class SignatureNet(nn.Module):
+    def __init__(self, embedding_dim=128, dropout=0.3):
+        super().__init__()
+        self.features = nn.Sequential(
+            conv_block(1, 32, 5),
+            conv_block(32, 64, 3),
+            conv_block(64, 128, 3),
+            conv_block(128, 128, 3),
+        )
+        self.pool = nn.AdaptiveAvgPool2d((2, 4))
+        self.dropout = nn.Dropout(dropout)
+        self.fc = nn.Linear(128 * 2 * 4, embedding_dim)
+\end{lstlisting}
 
 \begin{table}[ht]
 \caption{Budowa jednej gałęzi sieci syjamskiej dla wejścia o~rozmiarze 128~$\times$~256}
@@ -658,6 +707,21 @@ Dla pary obrazów $x_1$ i~$x_2$ sieć zwraca odległość euklidesową między i
 gdzie $f$ oznacza gałąź sieci.
 Mała odległość oznacza, że podpisy są podobne, a~duża, że się różnią.
 
+Obliczanie wektora cech i~odległości wykonują dwie metody tej klasy.
+Metoda \texttt{embed} odpowiada gałęzi $f$: przetwarza obraz przez bloki splotowe, uśrednia mapy cech, spłaszcza je do 1024 wartości i~po warstwie w~pełni połączonej normalizuje wektor do długości 1.
+Metoda \texttt{forward} zwraca odległość ze wzoru (\ref{Eq:odleglosc}) dla wszystkich par w~porcji naraz:
+\begin{lstlisting}[language=Python, numbers=none]
+    def embed(self, x):
+        x = self.features(x)
+        x = self.pool(x).flatten(1)
+        x = self.fc(self.dropout(x))
+        return F.normalize(x, dim=1)
+
+    def forward(self, a, b):
+        return F.pairwise_distance(self.embed(a), self.embed(b))
+\end{lstlisting}
+Oba obrazy pary przechodzą przez tę samą metodę \texttt{embed}, co w~kodzie odpowiada wspólnym wagom obu gałęzi.
+
 \subsection{Funkcja straty i~trening}
 \label{Subsec:trening}
 
@@ -676,6 +740,17 @@ Bez składnika dla par negatywnych sieć mogłaby przypisać wszystkim obrazom t
 Przyjęto margines $m = 1$, tak jak w~pracy \cite{dey2017}.
 W~porównaniu z~pracą \cite{hadsell2006} zamieniono oznaczenie etykiet i~pominięto czynnik $\frac{1}{2}$ przed oboma składnikami, co nie zmienia położenia minimum funkcji straty.
 
+Funkcja straty ze wzoru (\ref{Eq:strata}) zajmuje w~kodzie kilka linii.
+Składnik dla par pozytywnych jest kwadratem odległości, a~składnik dla par negatywnych kwadratem różnicy między marginesem a~odległością, w~której wartości ujemne zamieniane są na zero funkcją \texttt{relu}:
+\begin{lstlisting}[language=Python, numbers=none]
+def contrastive_loss(distance, label, margin=1.0):
+    positive = label * distance.pow(2)
+    negative = (1 - label) * F.relu(margin - distance).pow(2)
+    return (positive + negative).mean()
+\end{lstlisting}
+Etykieta \texttt{label} jest równa 1 dla par pozytywnych i~0 dla negatywnych, więc dla każdej pary liczy się tylko jeden ze składników.
+Strata jest na końcu uśredniana po wszystkich parach w~porcji.
+
 \subsubsection*{Przebieg treningu}
 
 Do optymalizacji wag użyto algorytmu Adam \cite{kingma2015} z~krokiem uczenia 0,001, czyli wartością zalecaną przez autorów metody, oraz z~karą za duże wartości wag (ang. \textit{weight decay}) równą $10^{-4}$.
@@ -684,6 +759,23 @@ W~eksperymentach porównujących warianty modelu trening trwał 30 epok, a~model
 Na początku każdej epoki losowano nowe pary treningowe: dla każdej osoby 48 par pozytywnych, 24 pary z~fałszerstwem wykwalifikowanym i~24 pary losowe, w~taki sam sposób jak w~podrozdziale~\ref{Subsec:pary}.
 Dzięki temu w~kolejnych epokach sieć widzi różne połączenia podpisów, a~klasy pozostają równoliczne.
 Pary walidacyjne i~testowe były stałe.
+
+Jedną epokę treningu wykonuje funkcja \texttt{train\_one\_epoch}.
+Dla każdej porcji par zerowane są gradienty z~poprzedniego kroku, obliczana jest strata, następnie gradienty (metoda \texttt{backward}) i~zmiana wag przez optymalizator (metoda \texttt{step}):
+\begin{lstlisting}[language=Python, numbers=none]
+def train_one_epoch(model, loader, optimizer, margin):
+    model.train()
+    total = 0.0
+    for a, b, y in loader:
+        a, b, y = a.to(DEVICE), b.to(DEVICE), y.to(DEVICE)
+        optimizer.zero_grad()
+        loss = contrastive_loss(model(a, b), y, margin)
+        loss.backward()
+        optimizer.step()
+        total += loss.item() * len(y)
+    return total / len(loader.dataset)
+\end{lstlisting}
+Funkcja zwraca średnią stratę ze wszystkich par epoki, którą zapisywano w~historii treningu (rys.~\ref{Fig:krzywa_uczenia}).
 
 W~czasie treningu stosowano augmentację danych, czyli niewielkie losowe zmiany obrazów, które zwiększają różnorodność danych treningowych \cite{shorten2019}.
 Każdy obraz pary był niezależnie obracany o~kąt do $\pm5^\circ$, przesuwany o~maksymalnie 5\% szerokości i~wysokości oraz zmniejszany do 85--100\% rozmiaru, a~puste miejsca wypełniano wartością tła.

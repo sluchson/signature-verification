@@ -6,11 +6,13 @@ import torch.nn.functional as F
 
 
 @torch.no_grad()
-def occlusion_map(model, fixed, occluded, patch=16, stride=8, batch_size=64):
+def occlusion_map(model, fixed, occluded, patch=16, stride=8,
+                  batch_size=64):
     model.eval()
     _, h, w = occluded.shape
     fixed_embedding = model.embed(fixed.unsqueeze(0))
-    base = F.pairwise_distance(fixed_embedding, model.embed(occluded.unsqueeze(0))).item()
+    base = F.pairwise_distance(fixed_embedding,
+                               model.embed(occluded.unsqueeze(0))).item()
 
     positions = [(y, x) for y in range(0, h - patch + 1, stride)
                  for x in range(0, w - patch + 1, stride)]
@@ -21,7 +23,8 @@ def occlusion_map(model, fixed, occluded, patch=16, stride=8, batch_size=64):
         batch = occluded.unsqueeze(0).repeat(len(chunk), 1, 1, 1)
         for i, (y, x) in enumerate(chunk):
             batch[i, :, y:y + patch, x:x + patch] = 0
-        distances = F.pairwise_distance(fixed_embedding.expand(len(chunk), -1), model.embed(batch))
+        distances = F.pairwise_distance(
+            fixed_embedding.expand(len(chunk), -1), model.embed(batch))
         for i, (y, x) in enumerate(chunk):
             total[y:y + patch, x:x + patch] += distances[i] - base
             count[y:y + patch, x:x + patch] += 1
