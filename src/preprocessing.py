@@ -6,10 +6,13 @@ INPUT_SIZE = (128, 256)
 INK_TARGET = 100
 CANVAS_SIZE = (730, 1460)
 CROP_MODES = ("bbox", "none", "center")
+EXTRACT_MARGIN = 0.145
 
 
-def load_gray(path):
-    return np.array(Image.open(path).convert("L"))
+def load_gray(source):
+    if isinstance(source, np.ndarray):
+        return source
+    return np.array(Image.open(source).convert("L"))
 
 
 def remove_background(img):
@@ -91,3 +94,76 @@ def preprocess(path, size=INPUT_SIZE, background=True, ink=True, crop="none"):
     if crop == "center":
         img = place_by_center_of_mass(img)
     return fit_to_size(img, size)
+
+
+def is_straight(mask, tolerance=3.0):
+    ys, xs = np.nonzero(mask)
+    points = np.column_stack([xs, ys]).astype(np.float32)
+    vx, vy, x0, y0 = cv2.fitLine(points, cv2.DIST_L2, 0, 0.01, 0.01).ravel()
+    distances = np.abs((points[:, 0] - x0) * vy - (points[:, 1] - y0) * vx)
+    return np.percentile(distances, 95) <= tolerance
+
+
+def extract_signature(img, margin=EXTRACT_MARGIN):
+    _, ink = cv2.threshold(img, 0, 255,
+                           cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    h, w = ink.shape
+    lines = np.zeros_like(ink)
+    for grow, size in (((9, 1), (int(w * 0.6), 1)), ((1, 9), (1, int(h * 0.9)))):
+        thick = cv2.dilate(ink, np.ones(grow, np.uint8))
+        kernel = cv2.getStructuringElement(cv2.MORPH_RECT, size)
+        lines |= cv2.morphologyEx(thick, cv2.MORPH_OPEN, kernel)
+    lines = (cv2.dilate(lines, np.ones((5, 5), np.uint8)) > 0) & (ink > 0)
+    rest = (ink > 0) & ~lines
+    above, below = np.zeros_like(rest), np.zeros_like(rest)
+    for k in range(1, 16):
+        above |= np.roll(rest, k, axis=0)
+        below |= np.roll(rest, -k, axis=0)
+    ink = ((rest | (lines & above & below)) * 255).astype(np.uint8)
+
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(ink, connectivity=8)
+    areas = stats[1:, cv2.CC_STAT_AREA]
+    if not len(areas) or areas.sum() < 20:
+        return None
+    total = areas.sum()
+    candidates, big = [], []
+    for i in range(1, n):
+        x, y, bw, bh, area = stats[i]
+        touches = x == 0 or y == 0 or x + bw == w or y + bh == h
+        thin = max(bw, bh) >= 6 * min(bw, bh) and min(bw, bh) < 0.05 * max(h, w)
+        line = (bw >= 0.5 * w and bh <= 0.08 * h) or (bh >= 0.9 * h and bw <= 0.08 * w)
+        line = line or (max(bw, bh) >= 0.25 * w and is_straight(labels == i))
+        large = area >= 0.03 * total
+        if area < 4 or line or (touches and not large) or (thin and not large):
+            continue
+        candidates.append(i)
+        if large and not thin:
+            big.append(i)
+    if not big:
+        big = [i for i in candidates if stats[i, cv2.CC_STAT_AREA] >= 0.03 * total]
+    if not big:
+        return None
+    x0, y0 = stats[big, 0].min(), stats[big, 1].min()
+    x1 = (stats[big, 0] + stats[big, 2]).max()
+    y1 = (stats[big, 1] + stats[big, 3]).max()
+    reach = 0.05 * np.hypot(h, w)
+    keep = []
+    for i in candidates:
+        x, y, bw, bh, _ = stats[i]
+        dx = max(x0 - (x + bw), x - x1, 0)
+        dy = max(y0 - (y + bh), y - y1, 0)
+        thin = max(bw, bh) >= 6 * min(bw, bh)
+        if i in big or (max(dx, dy) <= reach and not (thin and max(dx, dy) > 0)):
+            keep.append(i)
+
+    mask = np.isin(labels, keep)
+    rows = np.where(mask.any(axis=1))[0]
+    cols = np.where(mask.any(axis=0))[0]
+    top, bottom, left, right = rows[0], rows[-1] + 1, cols[0], cols[-1] + 1
+    pad_y = round((bottom - top) * margin)
+    pad_x = round((right - left) * margin)
+    mask = cv2.dilate(mask.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    clean = np.where(mask, img, 255).astype(np.uint8)
+    crop = clean[top:bottom, left:right]
+    return cv2.copyMakeBorder(crop, pad_y, pad_y, pad_x, pad_x,
+                              cv2.BORDER_CONSTANT, value=255)

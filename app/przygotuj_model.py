@@ -17,6 +17,7 @@ from src.train import DEVICE, EVAL_PAIRS_SEED, FOLDS_FILE, MODELS_DIR, RESULTS_F
 SERIES = "cv50"
 OUTPUT_FILE = ROOT / "app" / "model_aplikacji.json"
 PAIR_TYPES = ("genuine", "skilled")
+TARGET_ERROR = 0.05
 
 
 def distance_to_mean(row, mean_skilled, mean_random):
@@ -49,15 +50,32 @@ model.eval()
 with open(FOLDS_FILE) as f:
     fold_writers = json.load(f)[fold]
 val_pairs = ResampledPairs(writers=fold_writers["val"], seed=EVAL_PAIRS_SEED, **prep).only(PAIR_TYPES)
-val_eer, score_threshold = eer(*scores(model, val_pairs))
+val_pos, val_neg = scores(model, val_pairs)
+val_eer, score_threshold = eer(val_pos, val_neg)
 distance_threshold = float(-score_threshold)
 print(f"Próg odległości: {distance_threshold:.4f} (EER walidacja {val_eer:.1%})")
 
-test_pairs = ResampledPairs(writers=fold_writers["test"], seed=EVAL_PAIRS_SEED, **prep).only(PAIR_TYPES)
-far, frr = far_frr(*scores(model, test_pairs), score_threshold)
+test_all = ResampledPairs(writers=fold_writers["test"], seed=EVAL_PAIRS_SEED, **prep)
+test_pos, test_neg = scores(model, test_all.only(PAIR_TYPES))
+_, test_random = scores(model, test_all.only(("genuine", "random")))
+far, frr = far_frr(test_pos, test_neg, score_threshold)
 print(f"Test teraz:           FAR {far:.4f}, FRR {frr:.4f}")
 print(f"Test experiments.csv: FAR {float(best['far_wykwalifikowane']):.4f}, "
       f"FRR {float(best['frr_wykwalifikowane']):.4f}")
+
+level_thresholds = {
+    "lagodny": float(np.quantile(-val_pos, 1 - TARGET_ERROR)),
+    "zrownowazony": distance_threshold,
+    "ostrozny": float(np.quantile(-val_neg, TARGET_ERROR)),
+}
+levels = {}
+for name, threshold in level_thresholds.items():
+    level_far, level_frr = far_frr(test_pos, test_neg, -threshold)
+    random_far, _ = far_frr(test_pos, test_random, -threshold)
+    levels[name] = {"prog": threshold, "far_wykwalifikowane": round(float(level_far), 4),
+                    "frr": round(float(level_frr), 4), "far_losowe": round(float(random_far), 4)}
+    print(f"Poziom {name}: próg {threshold:.4f}, test FAR {level_far:.4f}, FRR {level_frr:.4f}, "
+          f"FAR losowe {random_far:.4f}")
 
 info = {
     "model": model_file,
@@ -65,6 +83,7 @@ info = {
     "czesc": fold,
     "ziarno": seed,
     "prog_odleglosci": distance_threshold,
+    "poziomy": levels,
     "przygotowanie": prep,
     "embedding_dim": config["embedding_dim"],
     "dropout": config["dropout"],

@@ -4,15 +4,18 @@ Dwa źródła zasad:
 - szablon wydziałowy WEII (`praca/weiiszablon.sty`)
 - uwagi od promotora (`literatura_pdf/Uwagi.docx`), ogólne, pisane pod Worda
 
-Najważniejsze są uwagi promotora. Punkty niżej oznaczone „zostaje WEII” trzeba sprawdzić z promotorem i poprawić po redakcji tekstu (pytania są na końcu pliku).
+Najważniejsze są uwagi promotora. Tam, gdzie sam promotor odsyła do wymagań wydziału (marginesy, wcięcie), zostaje szablon WEII.
 
-## Różnice między promotorem a szablonem WEII
-- marginesy: promotor góra/dół 2,5 cm, boki 2 cm; WEII lustrzane 2 cm + 1,5 cm na oprawę → zostaje WEII
-- wcięcie akapitu: promotor ok. 8 mm; WEII 1,25 cm → zostaje WEII
-- podpisy rysunków i tabel: promotor kursywa 10 pkt; WEII prosto 9 pkt → zostaje WEII, zapytać promotora
-- odwołania do rysunków w tekście: promotor kursywą; WEII zwykłą czcionką → zostaje WEII
-- numer przy Wprowadzeniu i Podsumowaniu: promotor „zwykle nie”; WEII numerowane → zostaje WEII, zapytać promotora
-- format literatury: promotor tytuł kursywą w cudzysłowie i „s.”; WEII tytuł zwykłą czcionką i „str.” → zostaje WEII
+## Różnice między promotorem a szablonem WEII (stan: grudzień 2026)
+- marginesy: promotor góra/dół 2,5 cm, boki 2 cm; WEII lustrzane 2 cm + 1,5 cm na oprawę → zostaje WEII (promotor: „należy uwzględnić wymagania narzucone na wydziale”)
+- wcięcie akapitu: promotor ok. 8 mm; WEII 1,25 cm → zostaje WEII (jak wyżej)
+- podpisy rysunków, tabel i listingów → według promotora: kursywa 10 pkt (zmienione w preambule `weiiszablon.tex`)
+- odwołania do rysunków, tabel i listingów w tekście → według promotora: kursywą (`\textit{rys.~\ref{...}}`)
+- Wprowadzenie i Podsumowanie → według promotora: bez numeru (`\section*` i `\addcontentsline`); pozostałe rozdziały mają numery 1–5
+- format literatury → według promotora: tytuł w cudzysłowie ,,…'', „s.” zamiast „str.”
+- tytuły rozdziałów → według promotora: czcionka bezszeryfowa (Helvetica, odpowiednik Ariala), pogrubiona
+- najwyżej dwa kroje czcionek → według promotora: Times w tekście, Helvetica w tytułach, nazwach własnych (`\texttt`) i kodzie, zmniejszona do ok. 11 pkt (`helvet` ze `scaled=0.92`); Courier usunięty
+- `weiiszablon.sty` bez zmian, wszystkie zmiany są w preambule `weiiszablon.tex`
 
 ## Zasady promotora, które stosuję (zgodne z WEII)
 - Times 12 pkt, interlinia 1,5, rozdziały od prawej strony
@@ -22,7 +25,7 @@ Najważniejsze są uwagi promotora. Punkty niżej oznaczone „zostaje WEII” t
 - skrót przy pierwszym użyciu z rozwinięciem: SKRÓT (ang. *rozwinięcie* -- tłumaczenie), do tego wykaz skrótów na początku pracy
 - nie robić numerowanych podrozdziałów z 1–2 akapitów, zamiast tego `\subsubsection*{}` (pogrubiony tytuł bez numeru i bez spisu treści)
 - nie robić pojedynczego podrozdziału na danym poziomie (np. samo 4.1 bez 4.2)
-- nazwy własne (pliki, zmienne, funkcje) w `\texttt{}`
+- nazwy własne (pliki, zmienne, funkcje) w `\texttt{}` (składane Helvetiką)
 - jednoliterowe spójniki z tyldą (`w~`, `i~`, `z~`, `a~`, `o~`, `u~`)
 - polskie cudzysłowy ,,…'', przecinek w liczbach dziesiętnych
 - w wypunktowaniu: punkty z przecinkiem zaczynam małą literą, ostatni kończę kropką
@@ -36,7 +39,3 @@ Najważniejsze są uwagi promotora. Punkty niżej oznaczone „zostaje WEII” t
 ## Do zrobienia przed oddaniem każdej wersji
 - wydrukować, przeczytać na papierze
 - dać komuś do sprawdzenia pod kątem językowym
-
-## Pytania do promotora
-- czy Wprowadzenie i Podsumowanie mają mieć numer (szablon WEII numeruje)
-- czy podpisy rysunków i tabel kursywą, czy jak w szablonie WEII

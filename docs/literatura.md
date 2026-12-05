@@ -3,12 +3,14 @@
 PDF-y w folderze `literatura_pdf/` (nie trafiają do gita).
 Strony podane wg numeracji w PDF-ie, jeśli nie zaznaczono inaczej.
 „Cytowane w” = podrozdziały pracy, w których jest `\cite` (stan na październik 2026).
+Uwaga: od grudnia 2026 Wprowadzenie i Podsumowanie nie mają numerów, więc rozdziały pracy mają numery o jeden mniejsze niż w tym pliku (np. „2.1” tutaj = 1.1 w pracy, „1” = Wprowadzenie, „6.3” = 5.3).
 Wszystkie cytaty w pracy sprawdzone ze źródłami w październiku 2026 (tabela zdań i stron: rozdz. 2 w pliku z czatu `rozdz2_zrodla.md`).
 
 ## Weryfikacja podpisu (rozdz. 1, 2)
 
 ### Hafemann, Sabourin, Oliveira 2017 — Offline Handwritten Signature Verification: Literature Review
 - plik: hafemann2017review.pdf (arXiv v4, 8 stron)
+- plik wersji opublikowanej: hafemann2017review_ipta.pdf (wersja końcowa IPTA zatwierdzona w IEEE PDF eXpress, 8 stron, bez nagłówków i numerów stron z IEEE Xplore); układ stron jak w arXiv v4 (sprawdzone: abstrakt str. 1, rozdz. VI.E str. 6)
 - IPTA 2017, DOI 10.1109/IPTA.2017.8310112, strony w wersji IPTA do sprawdzenia
 - cytowane w: 1, 2.1, 2.2, 2.3, 2.6, 3.4, 5.3
 - abstrakt: dziedzina badana od dekad, nadal problem otwarty; uczenie głębokie uczy się cech z obrazów (Wstęp)
@@ -125,6 +127,7 @@ Wszystkie cytaty w pracy sprawdzone ze źródłami w październiku 2026 (tabela 
 
 ### Hafemann, Sabourin, Oliveira 2017 — Learning Features for Offline Handwritten Signature Verification using Deep CNNs
 - plik: hafemann2017features.pdf (arXiv v1, 35 stron)
+- plik wersji po recenzji: hafemann2017features_am.pdf (Accepted Manuscript z Elsevier, strona tytułowa i 38 stron, bez numerów stron czasopisma); tab. 9 (EER 4,63%) na str. 29–30 tego pliku
 - Pattern Recognition, vol. 70, str. 163–176, DOI 10.1016/j.patcog.2017.05.012
 - strony poniżej wg arXiv, w czasopiśmie inne
 - cytowane w: 2.1, 2.3, 2.4, 3.1, 4.1, 5.5
@@ -226,6 +229,21 @@ Wszystkie cytaty w pracy sprawdzone ze źródłami w październiku 2026 (tabela 
 - rozdz. 4.1 (str. 7): obciążenie zbioru danych (dataset bias)
 - rozdz. 4.2 (str. 8) i 6.3 (str. 14–15): sieć bierze dowolną wystarczającą cechę; wpływ budowy sieci, straty, optymalizacji
 - rozdz. 6.1 (str. 11–12): ostrożna interpretacja, sprawdzanie prostych metod bez zamierzonych cech
+
+## Aplikacja (rozdz. 6)
+
+### Zeiler, Fergus 2014 — Visualizing and Understanding Convolutional Networks
+- plik: zeiler2014_eccv.pdf (wersja opublikowana, Springer, 16 stron z numerami 818–833); fergus2014.pdf to ta sama praca w wersji arXiv v3
+- ECCV 2014, Part I, LNCS vol. 8689, str. 818–833, DOI 10.1007/978-3-319-10590-1_53; strony wg wydania (str. 1 w PDF = str. 818)
+- cytowane w: 6.3
+- rozdz. 4.2 „Occlusion Sensitivity” (str. 823): fragmenty obrazu zasłaniane szarym kwadratem, obserwowane wyjście klasyfikatora; prawdopodobieństwo poprawnej klasy wyraźnie spada po zasłonięciu obiektu (6.3)
+- moje zmiany względem metody: odległość między podpisami zamiast wyniku klasyfikatora, wypełnianie tłem zamiast szarego kwadratu, kwadrat 16×16 co 8 pikseli
+
+### Streamlit — dokumentacja biblioteki
+- https://docs.streamlit.io, dostęp 4.12.2026, wersja biblioteki 1.67.0
+- cytowane w: 6.1
+- skrypt aplikacji wykonywany od początku przy każdej zmianie elementu interfejsu; zapamiętywanie wyników kosztownych operacji (`st.cache_resource`, `st.cache_data`) (6.1)
+- do sprawdzenia przy weryfikacji źródeł: konkretne strony dokumentacji, na których to opisano
 
 ## Nie pobrane (opcjonalne)
 - Pal i in. 2016, zbiór BHSig260, tylko jeśli użyję drugiego zbioru

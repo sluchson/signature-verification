@@ -14,17 +14,23 @@ sys.path.insert(0, str(ROOT))
 from src.dataset import DATA_DIR, SIGNATURES_DIR, image_path, to_tensor
 from src.explain import full_color, occlusion_map, overlay
 from src.model import SignatureNet
-from src.preprocessing import load_gray, normalize_ink, preprocess, remove_background
+from src.preprocessing import extract_signature, load_gray, normalize_ink, preprocess, remove_background
 
 INFO_FILE = ROOT / "app" / "model_aplikacji.json"
 MODELS_DIR = ROOT / "models"
 DEVICE = torch.device("cpu")
-UPLOADED = "Wgrane pliki"
-EXAMPLE = "Przykład z CEDAR"
+MY_FILES = "Moje pliki"
+EXAMPLE = "Przykład ze zbioru CEDAR"
 GENUINE = "prawdziwy"
-FORGERY = "fałszerstwo wykwalifikowane"
+FORGERY = "fałszerstwo"
 IMAGE_TYPES = ["png", "jpg", "jpeg", "bmp", "tif", "tiff"]
-PREVIEW_SIZE = (180, 450)
+LEVELS = {
+    "lagodny": ("Łagodna", "Rzadziej odrzuca prawdziwe podpisy, ale częściej przepuszcza podróbki."),
+    "zrownowazony": ("Zrównoważona", "Równowaga między odrzucaniem prawdziwych podpisów a przepuszczaniem podróbek."),
+    "ostrozny": ("Ostrożna", "Rzadziej przepuszcza podróbki, ale częściej odrzuca prawdziwe podpisy."),
+}
+MIN_PERSONAL = 3
+THUMB_SIZE = (110, 275)
 STEP_SIZE = (130, 325)
 
 
@@ -53,6 +59,13 @@ def test_writers(fold):
 
 
 @st.cache_data(show_spinner=False)
+def embeddings(_model, inputs):
+    batch = torch.stack([to_tensor(img) for img in inputs])
+    with torch.no_grad():
+        return _model.embed(batch).numpy()
+
+
+@st.cache_data(show_spinner=False)
 def occlusion_maps(_model, ref_input, test_input):
     ref, test = to_tensor(ref_input), to_tensor(test_input)
     ref_map = occlusion_map(_model, fixed=test, occluded=ref)
@@ -60,14 +73,12 @@ def occlusion_maps(_model, ref_input, test_input):
     return ref_map, test_map
 
 
-@st.cache_data(show_spinner=False)
-def distance_matrix(_model, inputs):
-    batch = torch.stack([to_tensor(img) for img in inputs])
-    with torch.no_grad():
-        embeddings = _model.embed(batch)
-    distances = torch.cdist(embeddings, embeddings).numpy()
-    np.fill_diagonal(distances, np.nan)
-    return distances
+def levels_of(info):
+    if "poziomy" in info:
+        return {key: info["poziomy"][key] for key in LEVELS if key in info["poziomy"]}
+    t = info["test"]
+    return {"zrownowazony": {"prog": info["prog_odleglosci"], "far_wykwalifikowane": t["far_wykwalifikowane"],
+                             "frr": t["frr_wykwalifikowane"], "far_losowe": t["far_losowe"]}}
 
 
 def prep_settings(info):
@@ -75,26 +86,49 @@ def prep_settings(info):
     return {"background": p["background"], "ink": p["ink"], "crop": p["crop"], "size": tuple(p["size"])}
 
 
-def rewind(source):
+def read_image(source):
     if hasattr(source, "seek"):
         source.seek(0)
-    return source
+    return load_gray(source)
 
 
-def network_input(source, prep):
-    return preprocess(rewind(source), **prep)
+def quality_warnings(img):
+    warnings = []
+    h, w = img.shape
+    if min(h, w) < 100:
+        warnings.append(f"obraz ma małą rozdzielczość ({w}×{h} pikseli), więc szczegóły podpisu mogą być nieczytelne")
+    threshold, _ = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    background = img[img > threshold]
+    if background.size and np.median(background) < 170:
+        warnings.append("tło jest ciemne albo nierówno oświetlone")
+    ink_share = np.mean(img <= threshold)
+    if ink_share < 0.002:
+        warnings.append("na obrazie prawie nie ma atramentu")
+    elif ink_share > 0.4:
+        warnings.append("duża część obrazu jest ciemna, możliwe, że oprócz podpisu widać cień albo inne obiekty")
+    return warnings
 
 
-def preparation_steps(source, prep):
-    original = load_gray(rewind(source))
-    result = network_input(source, prep)
-    clean, _ = remove_background(original)
-    steps = [("Oryginał", original), ("Po usunięciu tła", clean)]
+def load_signature(source, name, prep, extract):
+    original = read_image(source)
+    warnings = quality_warnings(original)
+    image = original
+    steps = [("Oryginał", original)]
+    if extract:
+        cut = extract_signature(original)
+        if cut is None:
+            warnings.append("nie udało się automatycznie wyciąć podpisu, użyto całego obrazu")
+        else:
+            image = cut
+            steps.append(("Wycięty podpis", cut))
+    clean, _ = remove_background(image)
+    steps.append(("Po usunięciu tła", clean))
     if prep["ink"]:
         steps.append(("Po wyrównaniu atramentu", normalize_ink(clean)))
+    network_input = preprocess(image, **prep)
     h, w = prep["size"]
-    steps.append((f"Wejście sieci {h}×{w}", result))
-    return steps, result
+    steps.append((f"Wejście sieci {h}×{w}", network_input))
+    return {"name": name, "input": network_input, "steps": steps, "warnings": warnings, "preview": image}
 
 
 def display_image(img, size):
@@ -110,6 +144,48 @@ def display_image(img, size):
     return canvas
 
 
+def show_thumbnails(signatures, columns=4):
+    for start in range(0, len(signatures), columns):
+        cols = st.columns(columns)
+        for col, sig in zip(cols, signatures[start:start + columns]):
+            col.image(display_image(sig["preview"], THUMB_SIZE), caption=sig["name"])
+
+
+def show_warnings(signatures):
+    lines = [f"- {sig['name']}: {warning}" for sig in signatures for warning in sig["warnings"]]
+    if lines:
+        st.warning("Uwagi do wgranych obrazów:\n" + "\n".join(lines))
+
+
+def similarity_label(distance, threshold):
+    ratio = distance / threshold
+    if ratio < 0.6:
+        return "bardzo podobny do wzorców"
+    if ratio < 0.9:
+        return "podobny do wzorców"
+    if ratio <= 1.1:
+        return "na granicy, warto porównać podpisy samodzielnie"
+    if ratio <= 1.5:
+        return "wyraźnie różny od wzorców"
+    return "bardzo różny od wzorców"
+
+
+def distance_bar(distance, threshold):
+    scale = max(2 * threshold, distance * 1.1)
+    marker = min(distance / scale, 1) * 100
+    limit = threshold / scale * 100
+    st.html(
+        '<div style="position:relative; height:18px; border-radius:9px; margin:0.5rem 0 0.25rem 0; '
+        f'background:linear-gradient(to right, #2ea043 0%, #2ea043 {limit:.1f}%, #d1242f {limit:.1f}%, #d1242f 100%); '
+        'opacity:0.85">'
+        f'<div style="position:absolute; left:{limit:.1f}%; top:-4px; width:2px; height:26px; background:#555"></div>'
+        f'<div style="position:absolute; left:calc({marker:.1f}% - 8px); top:-3px; width:16px; height:24px; '
+        'border-radius:4px; background:#fff; border:2px solid #222"></div></div>'
+        '<div style="display:flex; justify-content:space-between; font-size:0.8rem; opacity:0.7">'
+        '<span>podpisy podobne</span><span>granica decyzji</span><span>podpisy różne</span></div>'
+    )
+
+
 def legend(left, right, note=""):
     st.html(
         '<div style="display:flex; align-items:center; gap:0.75rem; font-size:0.875rem">'
@@ -121,134 +197,163 @@ def legend(left, right, note=""):
     )
 
 
-@st.dialog("Podgląd podpisu", width="large")
-def show_signature(name, steps):
-    st.image(steps[0][1], caption=f"{name} – oryginał")
-    for col, (caption, img) in zip(st.columns(len(steps) - 1), steps[1:]):
-        col.image(display_image(img, (160, 400)), caption=caption)
-
-
-def choose_signature(title, key, writers, allow_forgery, uploads, default_index):
-    st.subheader(title)
-    sources = [UPLOADED, EXAMPLE] if (SIGNATURES_DIR / "full_org").exists() else [UPLOADED]
-    source = st.radio("Źródło", sources, key=f"{key}_source", horizontal=True)
-
-    if source == UPLOADED:
-        if not uploads:
-            st.caption("Najpierw wgraj podpisy w polu powyżej.")
-            return None, None, None
-        index = st.selectbox("Plik", range(len(uploads)), index=min(default_index, len(uploads) - 1),
-                             format_func=lambda i: uploads[i].name, key=f"{key}_upload")
-        return uploads[index], uploads[index].name, None
-
-    col_writer, col_kind, col_number = st.columns([1, 2, 1])
-    writer = col_writer.selectbox("Osoba", writers, key=f"{key}_writer")
-    if allow_forgery:
-        kind = col_kind.selectbox("Rodzaj", [GENUINE, FORGERY], key=f"{key}_kind")
-    else:
-        kind = col_kind.selectbox("Rodzaj", [GENUINE], key=f"{key}_kind", disabled=True,
-                                  help="Podpis wzorcowy jest zawsze prawdziwy.")
-    number = col_number.number_input("Numer", 1, 24, 1, key=f"{key}_number")
-    prefix = "original" if kind == GENUINE else "forgeries"
-    name = f"{prefix}_{writer}_{number}.png"
-    return image_path(name), name, {"writer": writer, "kind": kind}
+def choose_examples(writers):
+    col_writer, col_count = st.columns(2)
+    writer = col_writer.selectbox("Osoba", writers)
+    count = col_count.slider("Liczba podpisów wzorcowych", 1, 10, 5)
+    col_kind, col_number = st.columns(2)
+    kind = col_kind.selectbox("Podpis do sprawdzenia", [GENUINE, FORGERY])
+    first = count + 1 if kind == GENUINE else 1
+    number = col_number.number_input("Numer podpisu do sprawdzenia", first, 24, max(first, 12))
+    references = [f"original_{writer}_{i}.png" for i in range(1, count + 1)]
+    checked = f"{'original' if kind == GENUINE else 'forgeries'}_{writer}_{number}.png"
+    return [(image_path(n), n) for n in references], (image_path(checked), checked), kind == GENUINE
 
 
 st.set_page_config(page_title="Weryfikacja podpisu", layout="wide")
 st.html('<style>[data-testid="stElementToolbar"] { display: none !important; }</style>')
 model, info = load_model()
 prep = prep_settings(info)
-threshold = info["prog_odleglosci"]
+levels = levels_of(info)
 writers = test_writers(info["czesc"])
 
 with st.sidebar:
-    st.header("Model")
-    st.write(f"Plik: `{info['model']}`")
-    st.write(f"Próg odległości: **{num(threshold)}**")
-    t = info["test"]
-    st.write("Skuteczność na zbiorze testowym:")
-    st.write(f"- fałszerstwa wykwalifikowane: FAR {pct(t['far_wykwalifikowane'])}, "
-             f"FRR {pct(t['frr_wykwalifikowane'])}")
-    st.write(f"- fałszerstwa losowe: FAR {pct(t['far_losowe'])}, FRR {pct(t['frr_losowe'])}")
-    st.caption("Przykłady z CEDAR pochodzą od osób testowych, których podpisy nie były "
-               "używane podczas treningu.")
+    st.header("Jak przygotować zdjęcie")
+    st.markdown(
+        "- podpis na czystej, białej kartce, najlepiej bez linii i kratki,\n"
+        "- zdjęcie z góry, przy dobrym świetle i bez cienia,\n"
+        "- na jednym zdjęciu tylko jeden podpis,\n"
+        "- kilka podpisów wzorcowych daje pewniejszy wynik niż jeden."
+    )
+    st.header("Ustawienia")
+    level = st.radio("Czułość", list(levels), index=list(levels).index("zrownowazony") if "zrownowazony" in levels else 0,
+                     format_func=lambda key: LEVELS[key][0])
+    st.caption(LEVELS[level][1])
+    personal = st.toggle("Dobierz próg do moich wzorców",
+                         help=f"Wymaga co najmniej {MIN_PERSONAL} podpisów wzorcowych. Granica decyzji jest wtedy "
+                              "ustalana na podstawie tego, jak bardzo różnią się między sobą Twoje wzorce.")
+    extract = st.toggle("Automatycznie wycinaj podpis ze zdjęcia", value=True,
+                        help="Usuwa linie formularza i puste tło wokół podpisu. Dotyczy tylko wgranych plików.")
+    st.divider()
+    st.caption("Wynik jest pomocą przy ocenie podpisu i nie zastępuje opinii biegłego z zakresu badania pisma. "
+               "Sieć trenowano na skanach podpisów ze zbioru CEDAR, dla zdjęć z telefonu wynik może być mniej pewny.")
 
 st.title("Weryfikacja autentyczności podpisu")
-st.write("Sieć syjamska porównuje podpis sprawdzany z podpisem wzorcowym i ocenia, "
-         "czy oba złożyła ta sama osoba.")
+st.write("Aplikacja porównuje podpis sprawdzany z podpisami wzorcowymi i ocenia, czy złożyła go ta sama osoba. "
+         "Najlepiej dodać kilka prawdziwych podpisów jako wzorce.")
 
-uploads = st.file_uploader("Wgraj podpisy (można kilka naraz)", type=IMAGE_TYPES,
-                           accept_multiple_files=True, key="uploads") or []
+sources = [MY_FILES, EXAMPLE] if (SIGNATURES_DIR / "full_org").exists() else [MY_FILES]
+source = st.radio("Źródło podpisów", sources, horizontal=True, label_visibility="collapsed")
 
-if len(uploads) >= 2:
-    with st.expander("Odległości między wszystkimi wgranymi podpisami"):
-        names = [f.name for f in uploads]
-        matrix = distance_matrix(model, [network_input(f, prep) for f in uploads])
-        text = pd.DataFrame([["–" if np.isnan(v) else num(v) for v in row] for row in matrix],
-                            index=names, columns=names)
-        colors = pd.DataFrame(np.where(matrix <= threshold, "background-color: rgba(46, 160, 67, 0.3)", ""),
-                              index=names, columns=names)
-        st.dataframe(text.style.apply(lambda _: colors, axis=None))
-        st.caption(f"Na zielono: odległość nie przekracza progu {num(threshold)}.")
+truth = None
+if source == MY_FILES:
+    col_ref, col_test = st.columns(2, gap="large")
+    with col_ref:
+        st.subheader("1. Podpisy wzorcowe")
+        ref_files = st.file_uploader("Twoje prawdziwe podpisy (można kilka naraz)", type=IMAGE_TYPES,
+                                     accept_multiple_files=True, key="refs") or []
+    with col_test:
+        st.subheader("2. Podpis do sprawdzenia")
+        test_file = st.file_uploader("Podpis, który chcesz sprawdzić", type=IMAGE_TYPES, key="test")
+    references = [load_signature(f, f.name, prep, extract) for f in ref_files]
+    checked = load_signature(test_file, test_file.name, prep, extract) if test_file else None
+else:
+    st.caption("Przykłady pochodzą od osób testowych, których podpisy nie były używane podczas treningu sieci.")
+    ref_sources, test_source, truth = choose_examples(writers)
+    references = [load_signature(path, name, prep, False) for path, name in ref_sources]
+    checked = load_signature(test_source[0], test_source[1], prep, False)
 
-left, right = st.columns(2, gap="large")
-with left:
-    ref_source, ref_name, ref_meta = choose_signature("Podpis wzorcowy", "wzor", writers, False, uploads, 0)
-with right:
-    test_source, test_name, test_meta = choose_signature("Podpis sprawdzany", "test", writers, True, uploads, 1)
+col_ref, col_test = st.columns(2, gap="large")
+with col_ref:
+    if references:
+        show_thumbnails(references, columns=3)
+with col_test:
+    if checked:
+        show_thumbnails([checked], columns=2)
+show_warnings(references + ([checked] if checked else []))
 
-if ref_source is None or test_source is None:
-    st.info("Wybierz oba podpisy, żeby je porównać.")
+if not references or checked is None:
+    st.info("Dodaj co najmniej jeden podpis wzorcowy i podpis do sprawdzenia.")
     st.stop()
 
-ref_steps, ref_input = preparation_steps(ref_source, prep)
-test_steps, test_input = preparation_steps(test_source, prep)
+vectors = embeddings(model, tuple(sig["input"] for sig in references + [checked]))
+ref_vectors, test_vector = vectors[:-1], vectors[-1]
+distances = np.linalg.norm(ref_vectors - test_vector, axis=1)
+distance = float(distances.mean())
 
-left, right = st.columns(2, gap="large")
-with left:
-    st.image(display_image(ref_steps[0][1], PREVIEW_SIZE), caption=ref_name)
-    if st.button("Powiększ", key="zoom_ref", icon=":material/zoom_in:"):
-        show_signature(ref_name, ref_steps)
-with right:
-    st.image(display_image(test_steps[0][1], PREVIEW_SIZE), caption=test_name)
-    if st.button("Powiększ", key="zoom_test", icon=":material/zoom_in:"):
-        show_signature(test_name, test_steps)
-
-with torch.no_grad():
-    distance = model(to_tensor(ref_input).unsqueeze(0), to_tensor(test_input).unsqueeze(0)).item()
+threshold = levels[level]["prog"]
+threshold_note = f"czułość: {LEVELS[level][0].lower()}"
+if personal:
+    if len(references) < MIN_PERSONAL:
+        st.warning(f"Do dobrania progu potrzeba co najmniej {MIN_PERSONAL} podpisów wzorcowych, "
+                   f"użyto progu dla czułości „{LEVELS[level][0].lower()}”.")
+    else:
+        pairwise = np.linalg.norm(ref_vectors[:, None] - ref_vectors[None], axis=2)
+        leave_one_out = pairwise.sum(axis=1) / (len(references) - 1)
+        threshold = float(leave_one_out.max())
+        threshold_note = "próg dobrany do Twoich wzorców"
 accepted = distance <= threshold
 
 st.divider()
-col_distance, col_threshold, col_verdict = st.columns([1, 1, 2], gap="large")
-col_distance.metric("Odległość między podpisami", num(distance))
-col_threshold.metric("Próg", num(threshold))
-with col_verdict:
+col_result, col_numbers = st.columns([3, 2], gap="large")
+with col_result:
     if accepted:
-        st.success("Podpis uznany za **prawdziwy** – odległość nie przekracza progu.")
+        st.success(f"### Podpis zgodny ze wzorcami\nPodpis jest {similarity_label(distance, threshold)}.")
     else:
-        st.error("Podpis uznany za **fałszerstwo** – odległość jest większa od progu.")
-    if ref_meta and test_meta:
-        same_person = ref_meta["writer"] == test_meta["writer"] and test_meta["kind"] == GENUINE
-        truth = "podpis prawdziwy" if same_person else "fałszerstwo"
-        verdict = "zgodna z rzeczywistością" if same_person == accepted else "błędna"
-        st.write(f"Rzeczywistość (według zbioru CEDAR): **{truth}** – decyzja sieci jest {verdict}.")
+        st.error(f"### Podpis niezgodny ze wzorcami\nPodpis jest {similarity_label(distance, threshold)}.")
+    distance_bar(distance, threshold)
+    if truth is not None:
+        correct = truth == accepted
+        st.write(f"W zbiorze CEDAR jest to **{'podpis prawdziwy' if truth else 'fałszerstwo'}**, "
+                 f"więc decyzja aplikacji jest **{'poprawna' if correct else 'błędna'}**.")
+with col_numbers:
+    st.metric("Średnia odległość od wzorców", num(distance))
+    st.metric("Granica decyzji", num(threshold), help=threshold_note, delta=None)
+    st.caption(f"Porównano z {len(references)} {'wzorcem' if len(references) == 1 else 'wzorcami'}, {threshold_note}.")
 
-st.caption("Wektory cech mają długość 1, więc odległość mieści się w przedziale od 0 do 2. "
-           "Sieć trenowano na skanach podpisów ze zbioru CEDAR, dla innych obrazów "
-           "(np. zdjęć z telefonu) wynik może być mniej wiarygodny.")
-
-with st.expander("Etapy przygotowania obrazów"):
-    for title, steps in [("Podpis wzorcowy", ref_steps), ("Podpis sprawdzany", test_steps)]:
-        st.markdown(f"**{title}**")
-        for col, (caption, img) in zip(st.columns(len(steps)), steps):
+with st.expander("Szczegóły dla zaawansowanych"):
+    tab_refs, tab_steps, tab_map, tab_model = st.tabs(
+        ["Odległości", "Przygotowanie obrazów", "Mapa zasłaniania", "Model"])
+    with tab_refs:
+        table = pd.DataFrame({"podpis wzorcowy": [sig["name"] for sig in references],
+                              "odległość": [num(d) for d in distances],
+                              "decyzja dla tej pary": ["zgodny" if d <= threshold else "niezgodny" for d in distances]})
+        st.dataframe(table, hide_index=True)
+        st.caption("Decyzja zależy od średniej odległości od wszystkich wzorców. Wektory cech mają długość 1, "
+                   "więc odległość mieści się w przedziale od 0 do 2.")
+        if len(references) >= 2:
+            pairwise = np.linalg.norm(ref_vectors[:, None] - ref_vectors[None], axis=2)
+            np.fill_diagonal(pairwise, np.nan)
+            names = [sig["name"] for sig in references]
+            st.write("Odległości między podpisami wzorcowymi:")
+            st.dataframe(pd.DataFrame([["–" if np.isnan(v) else num(v) for v in row] for row in pairwise],
+                                      index=names, columns=names))
+    with tab_steps:
+        options = [sig["name"] for sig in references + [checked]]
+        chosen = st.selectbox("Podpis", options, index=len(options) - 1)
+        sig = (references + [checked])[options.index(chosen)]
+        for col, (caption, img) in zip(st.columns(len(sig["steps"])), sig["steps"]):
             col.image(display_image(img, STEP_SIZE), caption=caption)
-
-with st.expander("Mapa zasłaniania"):
-    if st.toggle("Pokaż", key="occlusion"):
-        with st.spinner("Obliczanie…"):
-            ref_map, test_map = occlusion_maps(model, ref_input, test_input)
-        limit = max(np.abs(ref_map).max(), np.abs(test_map).max(), 1e-6)
-        col_ref, col_test = st.columns(2, gap="large")
-        col_ref.image(overlay(ref_input, ref_map, limit), caption="Podpis wzorcowy")
-        col_test.image(overlay(test_input, test_map, limit), caption="Podpis sprawdzany")
-        legend(f"−{num(limit)}", f"+{num(limit)}", "zmiana odległości po zasłonięciu fragmentu")
+    with tab_map:
+        st.caption("Mapa pokazuje, jak zmienia się odległość po zasłonięciu kolejnych fragmentów obrazu. "
+                   "Kolor czerwony oznacza, że po zasłonięciu fragmentu odległość rośnie, a niebieski, że maleje.")
+        nearest = int(np.argmin(distances))
+        ref_name = st.selectbox("Podpis wzorcowy do porównania", [sig["name"] for sig in references], index=nearest)
+        reference = references[[sig["name"] for sig in references].index(ref_name)]
+        if st.toggle("Oblicz mapę", key="occlusion"):
+            with st.spinner("Obliczanie…"):
+                ref_map, test_map = occlusion_maps(model, reference["input"], checked["input"])
+            limit = max(np.abs(ref_map).max(), np.abs(test_map).max(), 1e-6)
+            col_a, col_b = st.columns(2, gap="large")
+            col_a.image(overlay(reference["input"], ref_map, limit), caption="Podpis wzorcowy")
+            col_b.image(overlay(checked["input"], test_map, limit), caption="Podpis sprawdzany")
+            legend(f"−{num(limit)}", f"+{num(limit)}", "zmiana odległości po zasłonięciu fragmentu")
+    with tab_model:
+        st.write(f"Plik modelu: `{info['model']}` (część {info['czesc'] + 1} walidacji krzyżowej, ziarno {info['ziarno']})")
+        rows = [{"czułość": LEVELS[key][0], "próg": num(v["prog"]),
+                 "przepuszczone fałszerstwa wykwalifikowane (FAR)": pct(v["far_wykwalifikowane"]),
+                 "odrzucone podpisy prawdziwe (FRR)": pct(v["frr"]),
+                 "przepuszczone podpisy innych osób": pct(v["far_losowe"])} for key, v in levels.items()]
+        st.dataframe(pd.DataFrame(rows), hide_index=True)
+        st.caption("Wartości zmierzone na zbiorze testowym CEDAR dla par z jednym podpisem wzorcowym. "
+                   "Progi wyznaczono na zbiorze walidacyjnym.")

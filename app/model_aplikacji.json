@@ -4,6 +4,26 @@
   "czesc": 4,
   "ziarno": 1,
   "prog_odleglosci": 0.5044052004814148,
+  "poziomy": {
+    "lagodny": {
+      "prog": 0.6571174263954163,
+      "far_wykwalifikowane": 0.3182,
+      "frr": 0.0606,
+      "far_losowe": 0.2008
+    },
+    "zrownowazony": {
+      "prog": 0.5044052004814148,
+      "far_wykwalifikowane": 0.178,
+      "frr": 0.1875,
+      "far_losowe": 0.0871
+    },
+    "ostrozny": {
+      "prog": 0.3648339509963989,
+      "far_wykwalifikowane": 0.0909,
+      "frr": 0.3996,
+      "far_losowe": 0.0152
+    }
+  },
   "przygotowanie": {
     "background": true,
     "ink": true,
