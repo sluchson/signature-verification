@@ -231,7 +231,9 @@ with st.sidebar:
     st.caption(LEVELS[level][1])
     personal = st.toggle("Dobierz próg do moich wzorców",
                          help=f"Wymaga co najmniej {MIN_PERSONAL} podpisów wzorcowych. Granica decyzji jest wtedy "
-                              "ustalana na podstawie tego, jak bardzo różnią się między sobą Twoje wzorce.")
+                              "ustalana na podstawie tego, jak bardzo różnią się między sobą Twoje wzorce. "
+                              "Przydaje się dla zdjęć i skanów z innego źródła niż zbiór CEDAR, na którym "
+                              "trenowano sieć. Dla podobnych skanów lepiej działa stały próg.")
     extract = st.toggle("Automatycznie wycinaj podpis ze zdjęcia", value=True,
                         help="Usuwa linie formularza i puste tło wokół podpisu. Dotyczy tylko wgranych plików.")
     st.divider()
