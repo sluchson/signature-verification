@@ -42,11 +42,10 @@
 \supervisor{dr inż. Paweł Górka}
 \supervisorEN{Paweł Górka, PhD, Eng.}
 
-% TODO: uzupełnić na końcu pisania pracy
-\abstract{Treść streszczenia po polsku}
-\abstractEN{Treść streszczenia po angielsku}
-\keywords{max. 5 słów kluczowych w 2 wierszach, oddzielanych przecinkami}
-\keywordsEN{max. five keywords in English}
+\abstract{Praca dotyczy statycznej weryfikacji podpisu odręcznego w~podejściu niezależnym od autora. Zbudowano splotową sieć syjamską trenowaną funkcją straty kontrastowej na parach podpisów ze zbioru CEDAR. Wykazano, że fałszerstwa w~tym zbiorze mają jaśniejsze tło niż podpisy prawdziwe, a~sieć trenowana bez usuwania tła wykorzystuje tę różnicę zamiast kształtu podpisu. Po usunięciu tła sieć uzyskała w~walidacji krzyżowej EER równy 19,4\% dla fałszerstw wykwalifikowanych, czyli około połowę błędu metody porównawczej. Przygotowano też aplikację z~graficznym interfejsem użytkownika i~sprawdzono model na zdjęciach podpisów, dla których próg wyznaczony na zbiorze CEDAR okazał się zbyt łagodny.}
+\abstractEN{The thesis addresses writer-independent offline handwritten signature verification. A convolutional Siamese network was trained with the contrastive loss on signature pairs from the CEDAR dataset. It was shown that forgeries in this dataset have a brighter background than genuine signatures and that a network trained without background removal uses this difference instead of the signature shape. After background removal, the network achieved an EER of 19.4\% for skilled forgeries in cross-validation, about half the error of a baseline method. An application with a graphical user interface was also developed, and the model was tested on photographs of signatures, for which the threshold chosen on CEDAR proved too lenient.}
+\keywords{weryfikacja podpisu, sieć syjamska, sieci splotowe, uczenie głębokie, zbiór CEDAR}
+\keywordsEN{signature verification, Siamese network, convolutional neural networks, deep learning, CEDAR dataset}
 
 
 \begin{document}
@@ -534,8 +533,10 @@ Wybierany jest próg, dla którego wartość $\sigma_B^2$ jest największa, czyl
 
 Piksele jaśniejsze od wyznaczonego progu otrzymują wartość 255 (kolor biały), a~piksele podpisu zachowują swoją jasność, tak jak w~pracy \cite{hafemann2017features}.
 Obraz nie jest przy tym binaryzowany, dzięki czemu sieć otrzymuje informację o~odcieniach kresek.
-W~kodzie próg wyznacza funkcja \texttt{cv2.threshold} z~biblioteki OpenCV z~opcją \texttt{THRESH\_OTSU}, a~wszystkie piksele jaśniejsze od progu otrzymują wartość 255:
-\begin{lstlisting}[language=Python, numbers=none]
+W~kodzie próg wyznacza funkcja \texttt{cv2.threshold} z~biblioteki OpenCV z~opcją \texttt{THRESH\_OTSU}.
+Kod funkcji usuwającej tło przedstawiono na \textit{listingu~\ref{Lst:tlo}}.
+
+\begin{lstlisting}[language=Python, float=htb, caption={Funkcja usuwająca tło obrazu metodą Otsu}, label={Lst:tlo}]
 def remove_background(img):
     threshold, _ = cv2.threshold(img, 0, 255,
                                  cv2.THRESH_BINARY + cv2.THRESH_OTSU)
@@ -543,7 +544,9 @@ def remove_background(img):
     result[img > threshold] = 255
     return result, threshold
 \end{lstlisting}
-Funkcja zwraca również wartość progu, którą wykorzystano w~analizie progów opisanej poniżej.
+
+Próg wyznaczany jest w~liniach 2--3, a~w~linii 5 wszystkie piksele jaśniejsze od progu otrzymują wartość 255.
+Funkcja zwraca również wartość progu (linia 6), którą wykorzystano w~analizie progów opisanej poniżej.
 Wyznaczone progi wynosiły od 170 do 210 dla podpisów prawdziwych i~od 174 do 226 dla fałszerstw.
 Po tym kroku mediana jasności każdego z~2640 obrazów wynosi 255, co usuwa różnicę jasności tła opisaną w~podrozdziale~\ref{Subsec:eksploracja}.
 Wpływ tego kroku na wyniki sieci zbadano w~rozdziale~\ref{Sec:wyniki}.
@@ -573,9 +576,9 @@ Kształt kresek i~różnice odcieni w~obrębie podpisu zostają zachowane.
 Po tej zmianie EER uzyskany na podstawie samej ciemności atramentu wzrósł do 36,7\%.
 Różnica nie zniknęła całkowicie, co prawdopodobnie wynika z~różnej grubości kresek przy użyciu innego długopisu.
 
-Przeskalowanie wykonuje poniższa funkcja.
-Maska \texttt{mask} wskazuje piksele podpisu, czyli piksele ciemniejsze od białego tła, a~ciemność wszystkich pikseli jest mnożona przez taki współczynnik, aby jej mediana wyniosła $255 - 100 = 155$:
-\begin{lstlisting}[language=Python, numbers=none]
+Przeskalowanie wykonuje funkcja przedstawiona na \textit{listingu~\ref{Lst:atrament}}.
+
+\begin{lstlisting}[language=Python, float=htb, caption={Funkcja wyrównująca ciemność atramentu}, label={Lst:atrament}]
 def normalize_ink(img, target=INK_TARGET):
     mask = img < 255
     if not mask.any():
@@ -586,7 +589,12 @@ def normalize_ink(img, target=INK_TARGET):
     result = 255.0 - darkness
     return np.clip(result, 0, 255).astype(np.uint8)
 \end{lstlisting}
-Jeśli na obrazie nie ma żadnego piksela podpisu, obraz jest zwracany bez zmian.
+
+Maska \texttt{mask} wskazuje piksele podpisu, czyli piksele ciemniejsze od białego tła (linia 2).
+Jeśli na obrazie nie ma żadnego piksela podpisu, obraz jest zwracany bez zmian (linie 3--4).
+W~linii 5 obliczana jest ciemność pikseli, a~w~linii 6 jej mediana dla pikseli podpisu.
+Ciemność wszystkich pikseli jest mnożona przez taki współczynnik, aby jej mediana wyniosła $255 - 100 = 155$ (linia 7), po czym jest z~powrotem zamieniana na jasność (linia 8).
+Na końcu wartości są ograniczane do przedziału od 0 do 255 (linia 9).
 
 \subsubsection*{Dopasowanie do rozmiaru wejścia}
 
@@ -654,9 +662,9 @@ Schemat działania sieci przedstawiono na \textit{rys.~\ref{Fig:schemat_sieci}}.
 Gałąź sieci jest splotową siecią neuronową (ang. \textit{convolutional neural network}, CNN) złożoną z~czterech bloków.
 Każdy blok zawiera warstwę splotową, normalizację wsadową (ang. \textit{batch normalization}) \cite{ioffe2015}, funkcję aktywacji ReLU oraz warstwę łączącą (ang. \textit{max pooling}), która zmniejsza wysokość i~szerokość mapy cech dwukrotnie.
 Pierwsza warstwa splotowa ma filtry o~rozmiarze 5~$\times$~5, a~pozostałe 3~$\times$~3.
-W~kodzie blok jest funkcją zwracającą cztery warstwy połączone kolejno w~obiekcie \texttt{nn.Sequential} biblioteki PyTorch.
-Dopełnienie \texttt{padding} równe połowie rozmiaru filtra sprawia, że splot nie zmienia wysokości i~szerokości mapy cech, a~zmniejsza je dopiero warstwa łącząca:
-\begin{lstlisting}[language=Python, numbers=none]
+W~kodzie blok jest funkcją zwracającą cztery warstwy połączone kolejno w~obiekcie \texttt{nn.Sequential} biblioteki PyTorch, co przedstawiono na \textit{listingu~\ref{Lst:blok}}.
+
+\begin{lstlisting}[language=Python, float=htb, caption={Funkcja tworząca blok splotowy}, label={Lst:blok}]
 def conv_block(in_channels, out_channels, kernel_size):
     return nn.Sequential(
         nn.Conv2d(in_channels, out_channels, kernel_size,
@@ -666,24 +674,13 @@ def conv_block(in_channels, out_channels, kernel_size):
         nn.MaxPool2d(2),
     )
 \end{lstlisting}
+
+Warstwa splotowa (linie 3--4) ma dopełnienie \texttt{padding} równe połowie rozmiaru filtra, dzięki czemu splot nie zmienia wysokości i~szerokości mapy cech.
+Zmniejsza je dopiero warstwa łącząca w~linii 7, a~między nimi znajdują się normalizacja wsadowa i~funkcja ReLU (linie 5--6).
+
 Po czterech blokach mapy cech są uśredniane do siatki 2~$\times$~4, a~otrzymane 1024 wartości przechodzą przez warstwę porzucania (ang. \textit{dropout}) \cite{srivastava2014} i~warstwę w~pełni połączoną, która zwraca wektor cech o~długości 128.
 Wektor jest na końcu normalizowany do długości 1, dzięki czemu odległość między dwoma wektorami zawsze mieści się w~przedziale od 0 do 2.
 Budowę jednej gałęzi przedstawiono w~\textit{tabeli~\ref{Tab:siec}}.
-W~kodzie gałąź sieci jest klasą, która w~konstruktorze tworzy cztery bloki splotowe, warstwę uśredniającą, warstwę porzucania i~warstwę w~pełni połączoną, w~tej samej kolejności co w~tabeli:
-\begin{lstlisting}[language=Python, numbers=none]
-class SignatureNet(nn.Module):
-    def __init__(self, embedding_dim=128, dropout=0.3):
-        super().__init__()
-        self.features = nn.Sequential(
-            conv_block(1, 32, 5),
-            conv_block(32, 64, 3),
-            conv_block(64, 128, 3),
-            conv_block(128, 128, 3),
-        )
-        self.pool = nn.AdaptiveAvgPool2d((2, 4))
-        self.dropout = nn.Dropout(dropout)
-        self.fc = nn.Linear(128 * 2 * 4, embedding_dim)
-\end{lstlisting}
 
 \begin{table}[ht]
 \caption{Budowa jednej gałęzi sieci syjamskiej dla wejścia o~rozmiarze 128~$\times$~256}
@@ -721,10 +718,22 @@ Dla pary obrazów $x_1$ i~$x_2$ sieć zwraca odległość euklidesową między i
 gdzie $f$ oznacza gałąź sieci.
 Mała odległość oznacza, że podpisy są podobne, a~duża, że się różnią.
 
-Obliczanie wektora cech i~odległości wykonują dwie metody tej klasy.
-Metoda \texttt{embed} odpowiada gałęzi $f$ i~przetwarza obraz przez bloki splotowe, uśrednia mapy cech, spłaszcza je do 1024 wartości, a~po warstwie w~pełni połączonej normalizuje wektor do długości 1.
-Metoda \texttt{forward} zwraca odległość ze wzoru (\ref{Eq:odleglosc}) dla wszystkich par w~porcji naraz:
-\begin{lstlisting}[language=Python, numbers=none]
+W~kodzie gałąź sieci jest klasą \texttt{SignatureNet}, którą przedstawiono na \textit{listingu~\ref{Lst:siec}}.
+
+\begin{lstlisting}[language=Python, float=htb, caption={Klasa gałęzi sieci syjamskiej}, label={Lst:siec}]
+class SignatureNet(nn.Module):
+    def __init__(self, embedding_dim=128, dropout=0.3):
+        super().__init__()
+        self.features = nn.Sequential(
+            conv_block(1, 32, 5),
+            conv_block(32, 64, 3),
+            conv_block(64, 128, 3),
+            conv_block(128, 128, 3),
+        )
+        self.pool = nn.AdaptiveAvgPool2d((2, 4))
+        self.dropout = nn.Dropout(dropout)
+        self.fc = nn.Linear(128 * 2 * 4, embedding_dim)
+
     def embed(self, x):
         x = self.features(x)
         x = self.pool(x).flatten(1)
@@ -734,6 +743,11 @@ Metoda \texttt{forward} zwraca odległość ze wzoru (\ref{Eq:odleglosc}) dla ws
     def forward(self, a, b):
         return F.pairwise_distance(self.embed(a), self.embed(b))
 \end{lstlisting}
+
+W~konstruktorze klasy (linie 2--12) tworzone są cztery bloki splotowe, warstwa uśredniająca, warstwa porzucania i~warstwa w~pełni połączona, w~tej samej kolejności co w~\textit{tabeli~\ref{Tab:siec}}.
+Metoda \texttt{embed} (linie 14--18) odpowiada gałęzi $f$.
+Przetwarza ona obraz przez bloki splotowe, uśrednia mapy cech i~spłaszcza je do 1024 wartości (linie 15--16), a~po warstwie porzucania i~warstwie w~pełni połączonej (linia 17) normalizuje wektor do długości 1 (linia 18).
+Metoda \texttt{forward} zwraca odległość ze wzoru (\ref{Eq:odleglosc}) dla wszystkich par w~porcji naraz (linia 21).
 Oba obrazy pary przechodzą przez tę samą metodę \texttt{embed}, co w~kodzie odpowiada wspólnym wagom obu gałęzi.
 
 \subsection{Funkcja straty i~trening}
@@ -754,16 +768,18 @@ Bez składnika dla par negatywnych sieć mogłaby przypisać wszystkim obrazom t
 Przyjęto margines $m = 1$, tak jak w~pracy \cite{dey2017}.
 W~porównaniu z~pracą \cite{hadsell2006} zamieniono oznaczenie etykiet i~pominięto czynnik $\frac{1}{2}$ przed oboma składnikami, co nie zmienia położenia minimum funkcji straty.
 
-Funkcja straty ze wzoru (\ref{Eq:strata}) zajmuje w~kodzie kilka linii.
-Składnik dla par pozytywnych jest kwadratem odległości, a~składnik dla par negatywnych kwadratem różnicy między marginesem a~odległością, w~której wartości ujemne zamieniane są na zero funkcją \texttt{relu}:
-\begin{lstlisting}[language=Python, numbers=none]
+Funkcję straty ze wzoru (\ref{Eq:strata}) przedstawiono na \textit{listingu~\ref{Lst:strata}}.
+
+\begin{lstlisting}[language=Python, float=htb, caption={Funkcja straty kontrastowej}, label={Lst:strata}]
 def contrastive_loss(distance, label, margin=1.0):
     positive = label * distance.pow(2)
     negative = (1 - label) * F.relu(margin - distance).pow(2)
     return (positive + negative).mean()
 \end{lstlisting}
+
+Składnik dla par pozytywnych jest kwadratem odległości (linia 2), a~składnik dla par negatywnych kwadratem różnicy między marginesem a~odległością, w~której wartości ujemne zamieniane są na zero funkcją \texttt{relu} (linia 3).
 Etykieta \texttt{label} jest równa 1 dla par pozytywnych i~0 dla negatywnych, dzięki czemu dla każdej pary liczy się tylko jeden ze składników.
-Strata jest na końcu uśredniana po wszystkich parach w~porcji.
+Strata jest na końcu uśredniana po wszystkich parach w~porcji (linia 4).
 
 \subsubsection*{Przebieg treningu}
 
@@ -774,9 +790,9 @@ Na początku każdej epoki losowano w~taki sam sposób jak w~podrozdziale~\ref{S
 Dzięki temu w~kolejnych epokach sieć otrzymuje różne połączenia podpisów, a~klasy pozostają równoliczne.
 Pary walidacyjne i~testowe były stałe.
 
-Jedną epokę treningu wykonuje funkcja \texttt{train\_one\_epoch}.
-Dla każdej porcji par zerowane są gradienty z~poprzedniego kroku, obliczana jest strata, następnie gradienty (metoda \texttt{backward}) i~zmiana wag przez optymalizator (metoda \texttt{step}):
-\begin{lstlisting}[language=Python, numbers=none]
+Jedną epokę treningu wykonuje funkcja \texttt{train\_one\_epoch} przedstawiona na \textit{listingu~\ref{Lst:epoka}}.
+
+\begin{lstlisting}[language=Python, float=htb, caption={Funkcja wykonująca jedną epokę treningu}, label={Lst:epoka}]
 def train_one_epoch(model, loader, optimizer, margin):
     model.train()
     total = 0.0
@@ -789,7 +805,10 @@ def train_one_epoch(model, loader, optimizer, margin):
         total += loss.item() * len(y)
     return total / len(loader.dataset)
 \end{lstlisting}
-Funkcja zwraca średnią stratę ze wszystkich par epoki, którą zapisywano w~historii treningu (\textit{rys.~\ref{Fig:krzywa_uczenia}}).
+
+Metoda \texttt{train} w~linii 2 włącza tryb treningu, w~którym aktywna jest warstwa porzucania, a~normalizacja wsadowa korzysta z~bieżącej porcji danych.
+Dla każdej porcji par (linia 4) zerowane są gradienty z~poprzedniego kroku (linia 6), obliczana jest strata (linia 7), następnie gradienty (metoda \texttt{backward}, linia 8) i~zmiana wag przez optymalizator (metoda \texttt{step}, linia 9).
+Funkcja zwraca średnią stratę ze wszystkich par epoki (linie 10--11), którą zapisywano w~historii treningu (\textit{rys.~\ref{Fig:krzywa_uczenia}}).
 
 W~czasie treningu stosowano augmentację danych, czyli niewielkie losowe zmiany obrazów, które zwiększają różnorodność danych treningowych \cite{shorten2019}.
 Każdy obraz pary był niezależnie obracany o~kąt do $\pm5^\circ$, przesuwany o~maksymalnie 5\% szerokości i~wysokości oraz zmniejszany do 85--100\% rozmiaru, a~puste miejsca wypełniano wartością tła.
@@ -1370,7 +1389,47 @@ Wniosek dotyczący podpisów zebranych w~ramach pracy opiera się na podpisach j
 \phantomsection
 \addcontentsline{toc}{section}{Podsumowanie i~wnioski końcowe}
 
-% TODO: ostatni akapit musi zaczynać się od: ,,Autor za własny wkład pracy uważa: \ldots''
+Celem pracy było opracowanie systemu, który na podstawie zeskanowanego obrazu sprawdza autentyczność podpisu, oraz ocena jego skuteczności dla osób, których podpisy nie były używane podczas treningu.
+Cel ten zrealizowano, budując splotową sieć syjamską o~372\,672 parametrach, trenowaną funkcją straty kontrastowej na parach podpisów ze zbioru CEDAR, oraz aplikację z~graficznym interfejsem użytkownika, która korzysta z~wytrenowanej sieci.
+Wszystkie badania przeprowadzono w~podejściu niezależnym od autora, w~którym osoby testowe nie występowały w~zbiorze treningowym ani walidacyjnym.
+
+W~walidacji krzyżowej obejmującej wszystkie 55 osób zbioru sieć uzyskała EER równy 19,4\% $\pm$ 3,5 dla fałszerstw wykwalifikowanych i~12,0\% $\pm$ 1,8 dla fałszerstw losowych.
+Prosta metoda porównawcza, oparta na korelacji pikseli, osiągnęła na tych samych parach 39,0\% i~32,7\%, co oznacza, że sieć zmniejszyła błąd mniej więcej o~połowę.
+Wynik jest wyraźnie gorszy od wyników podawanych dla zbioru CEDAR w~literaturze, jednak w~niniejszej pracy zastosowano surowszy sposób oceny, w~którym próg nie był dobierany na zbiorze testowym, wynik uśredniono z~15 treningów, a~z~obrazów usunięto różnicę jasności tła.
+Najlepsze wyniki dało podawanie na wejście sieci całego obrazu o~rozmiarze 128~$\times$~256 pikseli, augmentacja geometryczna oraz trening przez 50 epok, natomiast losowanie nowych par w~każdej epoce i~zmniejszanie kroku uczenia nie przyniosły wyraźnej poprawy.
+
+Najważniejszy wniosek z~pracy dotyczy samego zbioru danych.
+W~zbiorze CEDAR tło fałszerstw jest jaśniejsze od tła podpisów prawdziwych, a~pojedynczy próg jasności równy 247 pozwala bezbłędnie oddzielić obie grupy bez analizowania podpisu.
+Sieć trenowana bez usuwania tła osiągnęła EER równy 1,8\%, ponieważ nauczyła się porównywać przede wszystkim tło, a~nie kształt podpisu.
+Jest to przykład uczenia na skróty, które może tłumaczyć część bardzo dobrych wyników opisanych w~literaturze, i~pokazuje, że przed oceną modelu warto sprawdzić, czy dane nie zawierają prostszych wskazówek niż te, których model ma się nauczyć.
+Usunięcie tła i~wyrównanie ciemności atramentu wyeliminowały wykryte różnice, choć nie da się wykluczyć, że sieć nadal korzysta z~innych cech związanych ze sposobem zbierania danych, takich jak grubość kresek.
+
+Test na podpisach zebranych w~ramach pracy pokazał, że próg wyznaczony na zbiorze CEDAR nie przenosi się na zdjęcia podpisów wykonane innym długopisem.
+Przy stałym progu model przyjmował prawie wszystkie fałszerstwa, natomiast próg dobierany do podpisów wzorcowych zmniejszył FAR do 34,5\% kosztem odrzucenia 20,4\% podpisów prawdziwych.
+Na zbiorze CEDAR porównanie z~pięcioma wzorcami zamiast jednego zmniejszyło oba rodzaje błędów, a~próg dobierany do wzorców sprawdził się gorzej od stałego.
+W~praktycznym zastosowaniu system wymagałby więc kilku podpisów wzorcowych i~progu wyznaczonego na podpisach zebranych w~docelowych warunkach.
+
+Wyniki pracy mają kilka ograniczeń.
+Wszystkie badania przeprowadzono na jednym zbiorze, w~którym podpisy prawdziwe i~fałszerstwa zebrano w~różny sposób, a~zbiór walidacyjny obejmował tylko 10 osób, przez co FAR przy progu z~walidacji wahał się w~poszczególnych treningach od 9,1\% do 32,6\%.
+Test na podpisach spoza zbioru CEDAR objął podpisy jednej osoby i~11 fałszerzy, dlatego jego wyniki mają charakter przykładu, a~nie oceny skuteczności.
+Ustawienia modelu wybrano na stałym podziale osób, którego osoby testowe występują również w~jednej z~części walidacji krzyżowej, przez co wynik końcowy może być nieznacznie optymistyczny.
+
+W~dalszych pracach model warto sprawdzić na innych zbiorach podpisów oraz na podpisach prawdziwych i~fałszerstwach zebranych w~ten sam sposób, co pozwoliłoby ocenić, w~jakim stopniu sieć rozpoznaje sam kształt podpisu.
+Lepsze przenoszenie modelu na zdjęcia mogłoby dać dotrenowanie sieci na zdjęciach albo augmentacja naśladująca różne warunki zbierania podpisów, na przykład różne długopisy i~oświetlenie.
+Można też sprawdzić inne funkcje straty, takie jak strata dla sieci trójkowej (podrozdział~\ref{Subsec:syjamskie}), oraz sposoby wyznaczania progu dla nowej osoby na podstawie większej liczby jej podpisów.
+
+Autor za własny wkład pracy uważa:
+\begin{itemize}[label={--},leftmargin=1.25cm]
+	\item przegląd literatury dotyczącej weryfikacji podpisu, sieci syjamskich i~uczenia na skróty,
+	\item analizę zbioru CEDAR, w~tym wykrycie różnicy jasności tła między podpisami prawdziwymi a~fałszerstwami oraz związku rozmiaru obrazu z~osobą,
+	\item opracowanie przygotowania obrazów, obejmującego usunięcie tła, wyrównanie ciemności atramentu i~dopasowanie do rozmiaru wejścia sieci,
+	\item podział osób na zbiory niezależne od autora i~przygotowanie par podpisów,
+	\item implementację sieci syjamskiej i~jej treningu w~języku Python z~użyciem biblioteki PyTorch,
+	\item zaplanowanie i~przeprowadzenie badań porównujących warianty modelu oraz oceny walidacją krzyżową,
+	\item zbadanie wpływu różnic niezwiązanych z~kształtem podpisu na wyniki sieci,
+	\item przygotowanie aplikacji z~graficznym interfejsem użytkownika, w~tym mapy zasłaniania, trzech poziomów czułości, porównania z~kilkoma wzorcami i~automatycznego wycinania podpisu ze zdjęcia,
+	\item zebranie podpisów poza zbiorem CEDAR i~sprawdzenie na nich modelu.
+\end{itemize}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1409,4 +1468,4 @@ Wniosek dotyczący podpisów zebranych w~ramach pracy opiera się na podpisach j
 \clearpage
 \makesummary
 
-\end{document}
+\end{document}
