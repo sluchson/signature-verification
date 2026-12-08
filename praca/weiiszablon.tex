@@ -62,6 +62,32 @@
 \addcontentsline{toc}{section}{Wykaz symboli, oznaczeń i skrótów}
 
 \begin{description}[leftmargin=2.5cm, labelwidth=2cm, labelsep=0.5cm, font=\normalfont]
+	\item[$D$] odległość euklidesowa między wektorami cech dwóch podpisów
+	\item[$E$] liczba epok treningu
+	\item[$e$] numer epoki treningu
+	\item[$f$] gałąź sieci syjamskiej, zamieniająca obraz podpisu na wektor cech
+	\item[$k$] próg jasności w~metodzie Otsu
+	\item[$L$] wartość funkcji straty kontrastowej dla jednej pary podpisów
+	\item[$m$] margines funkcji straty kontrastowej
+	\item[$N$] liczba próbek
+	\item[$N_{\mathrm{FA}}(t)$] liczba błędnie zaakceptowanych par przy progu $t$
+	\item[$N_{\mathrm{FR}}(t)$] liczba błędnie odrzuconych par przy progu $t$
+	\item[$N_{\mathrm{neg}}$] liczba par negatywnych
+	\item[$N_{\mathrm{poz}}$] liczba par pozytywnych
+	\item[$p$] jasność piksela
+	\item[$t$] próg decyzyjny
+	\item[$x_1$, $x_2$] obrazy podpisu wzorcowego i~podpisu sprawdzanego
+	\item[$y$] etykieta pary podpisów (1 dla pary pozytywnej, 0 dla negatywnej)
+	\item[$\eta_e$] krok uczenia w~epoce $e$
+	\item[$\eta_0$] początkowy krok uczenia
+	\item[$\mu_0$, $\mu_1$] średnia jasność pikseli w~grupach wyznaczonych przez próg Otsu
+	\item[$\omega_0$, $\omega_1$] udział pikseli w~grupach wyznaczonych przez próg Otsu
+	\item[$\sigma_B^2$] wariancja międzyklasowa w~metodzie Otsu
+\end{description}
+
+\medskip
+
+\begin{description}[leftmargin=2.5cm, labelwidth=2cm, labelsep=0.5cm, font=\normalfont]
 	\item[AER] ang. \textit{average error rate} -- średni współczynnik błędów
 	\item[CEDAR] Center of Excellence for Document Analysis and Recognition -- ośrodek Uniwersytetu w~Buffalo, autor zbioru podpisów
 	\item[CNN] ang. \textit{convolutional neural network} -- splotowa sieć neuronowa	
@@ -694,7 +720,7 @@ Budowę jednej gałęzi przedstawiono w~\textit{tabeli~\ref{Tab:siec}}.
 		blok 3 & splot 3~$\times$~3, 128 filtrów & 128~$\times$~16~$\times$~32 & 74\,112 \\
 		blok 4 & splot 3~$\times$~3, 128 filtrów & 128~$\times$~8~$\times$~16 & 147\,840 \\
 		uśrednianie & siatka 2~$\times$~4 & 1024 & -- \\
-		porzucanie & $p = 0{,}3$ & 1024 & -- \\
+		porzucanie & prawdopodobieństwo 0,3 & 1024 & -- \\
 		w~pełni połączona & 1024 $\rightarrow$ 128 & 128 & 131\,200 \\
 		normalizacja & długość wektora 1 & 128 & -- \\
 		\hline
