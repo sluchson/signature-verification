@@ -28,6 +28,28 @@
 \captionsetup[lstlisting]{labelfont=promotor,textfont=promotor}
 \usepackage[section]{placeins}
 \usepackage{multirow}
+\definecolor{splot}{RGB}{198,219,239}
+\definecolor{splotk}{RGB}{66,113,168}
+\definecolor{pul}{RGB}{253,208,162}
+\definecolor{pulk}{RGB}{200,110,40}
+\definecolor{wek}{RGB}{199,233,192}
+\definecolor{wekk}{RGB}{60,140,70}
+
+% \kostka{x}{grubosc}{wysokosc}{glebokosc}{wypelnienie}{kontur}{nazwa}
+\newcommand{\kostka}[7]{%
+  \pgfmathsetmacro{\dx}{0.5*#4}
+  \pgfmathsetmacro{\dy}{0.35*#4}
+  \coordinate (#7-a) at (#1, -#3/2);
+  \fill[#5!70!white] (#1+#2, -#3/2) -- ++(\dx, \dy) -- ++(0, #3) -- ++(-\dx, -\dy) -- cycle;
+  \fill[#5!40!white] (#1, #3/2) -- ++(#2, 0) -- ++(\dx, \dy) -- ++(-#2, 0) -- cycle;
+  \fill[#5] (#1, -#3/2) rectangle ++(#2, #3);
+  \draw[#6, line width=0.5pt] (#1, -#3/2) rectangle ++(#2, #3);
+  \draw[#6, line width=0.5pt] (#1, #3/2) -- ++(\dx, \dy) -- ++(#2, 0) -- ++(0, -#3) -- ++(-\dx, -\dy);
+  \draw[#6, line width=0.5pt] (#1+#2, #3/2) -- ++(\dx, \dy);
+  \coordinate (#7-dol) at (#1+#2/2+\dx/2, -#3/2-0.15);
+  \coordinate (#7-l) at (#1, 0);
+  \coordinate (#7-p) at (#1+#2+\dx, \dy/2);
+}
 \setlength{\emergencystretch}{3em}
 
 \author{Maciej Pereślucha}
@@ -173,7 +195,7 @@ Niniejsza praca dotyczy weryfikacji, której zadaniem jest rozstrzygnięcie, czy
 
 W~zależności od sposobu pozyskania podpisu rozróżnia się weryfikację dynamiczną (ang. \textit{online}) i~statyczną (ang. \textit{offline}) \cite{hafemann2017review}.
 W~weryfikacji dynamicznej podpis składany jest na urządzeniu, takim jak tablet, które zapisuje położenie pióra w~kolejnych chwilach czasu, a~niekiedy także jego nacisk i~nachylenie.
-W~weryfikacji statycznej podpis pozyskuje się dopiero po zakończeniu pisania, zwykle przez zeskanowanie dokumentu, przez co ma on postać obrazu, pozbawionego informacji dynamicznej o~przebiegu pisania \cite{kalera2004}.
+W~weryfikacji statycznej podpis pozyskuje się dopiero po zakończeniu pisania, zwykle przez zeskanowanie dokumentu, przez co ma on postać obrazu \cite{hafemann2017review}, pozbawionego informacji dynamicznej o~przebiegu pisania \cite{kalera2004}.
 Dzięki tej informacji systemy dynamiczne osiągają zwykle lepsze wyniki, wymagają jednak specjalnego sprzętu, a~w~wielu sytuacjach, na przykład przy sprawdzaniu czeków i~dokumentów, dostępny jest wyłącznie obraz podpisu \cite{dey2017}.
 
 \subsubsection*{Rodzaje fałszerstw}
@@ -242,7 +264,7 @@ W~pracy \cite{hafemann2017features} sieć splotową wytrenowano na podpisach jed
 Wytrenowana sieć służyła następnie do wyznaczania cech podpisów innych osób, a~dla każdej z~nich trenowano osobny klasyfikator SVM.
 Cechy uczone są zatem niezależnie od autora, natomiast klasyfikacja odbywa się zależnie od autora.
 Przed podaniem do sieci podpis umieszczano w~środku dużego obrazu według środka masy, usuwano tło metodą Otsu, odwracano jasność i~zmniejszano obraz do rozmiaru wejścia sieci.
-Metoda ta osiągnęła najlepsze w~tamtym czasie wyniki na kilku zbiorach podpisów, w~tym na zbiorze CEDAR, na którym przy 12 podpisach wzorcowych każdej osoby EER wyniósł 4,63\%.
+Metoda ta osiągnęła najlepsze w~tamtym czasie wyniki na kilku zbiorach podpisów, w~tym na zbiorze CEDAR, na którym przy 12 podpisach wzorcowych każdej osoby EER wyniósł 4,63\% \cite{hafemann2017features}.
 
 Wyniki wybranych metod na zbiorze CEDAR, zestawione na podstawie przeglądu \cite{hafemann2017review}, przedstawiono w~\textit{tabeli~\ref{Tab:cedar_literatura}}.
 Z~wyjątkiem metody z~uczeniem cech wszystkie wymienione metody opierają się na cechach projektowanych ręcznie.
@@ -270,8 +292,8 @@ Z~wyjątkiem metody z~uczeniem cech wszystkie wymienione metody opierają się n
 
 Sieci splotowe (ang. \textit{convolutional neural network}, CNN) są rodzajem sieci neuronowych przeznaczonym do przetwarzania danych o~strukturze siatki, takich jak obrazy, w~których przynajmniej jedna warstwa wykonuje operację splotu zamiast zwykłego mnożenia macierzy \cite{goodfellow2016}.
 Warstwa splotowa składa się z~filtrów, będących niewielkimi macierzami wag, które przesuwa się po obrazie i~w~każdym położeniu oblicza sumę iloczynów wag i~wartości pikseli, a~wyniki ze wszystkich położeń tworzą mapę cech.
-Każde wyjście zależy zatem tylko od małego fragmentu wejścia, a~te same wagi są używane w~całym obrazie \cite{hafemann2017features}.
-Dzięki temu sieć ma znacznie mniej parametrów niż sieć w~pełni połączona, a~cecha nauczona w~jednym miejscu obrazu jest wykrywana także w~każdym innym.
+Każde wyjście zależy zatem tylko od małego fragmentu wejścia, a~te same wagi są używane w~całym obrazie \cite{goodfellow2016,hafemann2017features}.
+Dzięki temu sieć ma znacznie mniej parametrów niż sieć w~pełni połączona, a~cecha nauczona w~jednym miejscu obrazu jest wykrywana także w~każdym innym \cite{goodfellow2016}.
 
 W~typowej warstwie sieci splotowej po splocie stosuje się nieliniową funkcję aktywacji, na przykład ReLU (ang. \textit{rectified linear unit} -- funkcja zwracająca wartość wejścia dla wartości dodatnich i~zero dla ujemnych), a~następnie warstwę łączącą (ang. \textit{pooling}), która zastępuje wartości z~niewielkiego obszaru jedną liczbą, na przykład ich maksimum \cite{goodfellow2016}.
 Warstwa łącząca zmniejsza rozmiar map cech \cite{dey2017}, a~jednocześnie sprawia, że wynik tylko w~niewielkim stopniu zależy od małych przesunięć obrazu \cite{goodfellow2016}.
@@ -293,7 +315,7 @@ Obie podsieci miały identyczne wagi, a~jako miarę odległości przyjęto cosin
 Była to weryfikacja dynamiczna, gdyż podpisy pochodziły z~tabletu.
 Sieć trenowano na parach podpisów, wśród których połowę stanowiły pary dwóch podpisów prawdziwych, 40\% pary z~fałszerstwem, a~10\% pary z~fałszerstwem losowym, którego rolę pełnił prawdziwy podpis innej osoby.
 Podczas weryfikacji wektor cech podpisu porównywano z~zapisanym modelem podpisu danej osoby, akceptując podpisy o~odległości mniejszej od progu.
-Przy progu wykrywającym 80\% fałszerstw system akceptował 95,5\% podpisów prawdziwych.
+Przy progu wykrywającym 80\% fałszerstw system akceptował 95,5\% podpisów prawdziwych \cite{bromley1993}.
 
 W~ogólnym ujęciu cechy dwóch próbek wyznaczają w~sieci syjamskiej dwie gałęzie o~tej samej budowie i~tych samych wagach, a~otrzymane cechy są następnie porównywane i~na tej podstawie podejmowana jest decyzja, na przykład przez porównanie z~progiem \cite{li2022}.
 Jej odmianą jest sieć pseudosyjamska, w~której gałęzie nie mają wspólnych wag, stosowana na przykład dla danych różnego rodzaju.
@@ -318,11 +340,11 @@ Obrazy podpisów skalowano w~niej do rozmiaru 155~$\times$~220 pikseli bez zacho
 Każda gałąź sieci miała cztery warstwy splotowe z~filtrami od 11~$\times$~11 do 3~$\times$~3 oraz dwie warstwy w~pełni połączone, z~których ostatnia zwracała wektor cech o~długości 128.
 Trening trwał 20 epok i~wykorzystywał algorytm RMSprop oraz funkcję straty kontrastowej o~marginesie równym 1 z~odległością euklidesową.
 W~przypadku zbioru CEDAR do treningu użyto 50 osób, a~do testu 5, przy czym dla każdej osoby wylosowano tyle samo par pozytywnych i~negatywnych.
-Jako wynik podawano największą dokładność spośród wszystkich progów sprawdzonych na zbiorze testowym, co dało na zbiorze CEDAR dokładność 100\%.
+Jako wynik podawano największą dokładność spośród wszystkich progów sprawdzonych na zbiorze testowym, co dało na zbiorze CEDAR dokładność 100\% \cite{dey2017}.
 
 Autorzy sprawdzili również działanie sieci na zbiorach innych niż ten, na którym ją trenowano.
 Model wytrenowany na zbiorze CEDAR osiągał na pozostałych zbiorach dokładność od około 54\% do 64\%, co wskazuje, że każdy zbiór ma pewne charakterystyczne cechy \cite{dey2017}.
-Na zbiorze GPDS300 przetestowano z~kolei trening bez fałszerstw wykwalifikowanych, w~którym ich rolę pełniły podpisy prawdziwe innych osób, przez co dokładność spadła z~76,83\% do 65,36\%.
+Na zbiorze GPDS300 przetestowano z~kolei trening bez fałszerstw wykwalifikowanych, w~którym ich rolę pełniły podpisy prawdziwe innych osób, przez co dokładność spadła z~76,83\% do 65,36\% \cite{dey2017}.
 
 \subsection{Uczenie na skróty}
 \label{Subsec:skroty}
@@ -377,7 +399,7 @@ Zbiór CEDAR jest często wykorzystywany w~pracach dotyczących weryfikacji podp
 W~pracy użyto kopii zbioru udostępnionej w~serwisie Kaggle \cite{cedarkaggle}.
 Obrazy podzielone są na dwa katalogi: \texttt{full\_org} z~podpisami prawdziwymi oraz \texttt{full\_forg} z~fałszerstwami.
 Nazwa pliku zawiera numer osoby i~numer podpisu, na przykład \texttt{original\_1\_5.png} to piąty prawdziwy podpis osoby nr~1, a~\texttt{forgeries\_1\_5.png} to piąte fałszerstwo jej podpisu.
-Według autorów zbioru wszystkie obrazy zapisano w~skali szarości, jednak w~użytej kopii część plików ma inne tryby kolorów, co opisano w~podrozdziale \ref{Subsec:eksploracja}.
+Według autorów zbioru wszystkie obrazy zapisano w~skali szarości \cite{kalera2004}, jednak w~użytej kopii część plików ma inne tryby kolorów, co opisano w~podrozdziale \ref{Subsec:eksploracja}.
 Na \textit{rys. \ref{Fig:cedar_przyklad}} przedstawiono przykładowe podpisy jednej osoby ze zbioru.
 
 \begin{figure}[ht]
@@ -705,7 +727,7 @@ Zmniejsza je dopiero warstwa łącząca w~linii 7, a~między nimi znajdują się
 
 Po czterech blokach mapy cech są uśredniane do siatki 2~$\times$~4, a~otrzymane 1024 wartości przechodzą przez warstwę porzucania (ang. \textit{dropout}) \cite{srivastava2014} i~warstwę w~pełni połączoną, która zwraca wektor cech o~długości 128.
 Wektor jest na końcu normalizowany do długości 1, dzięki czemu odległość między dwoma wektorami zawsze mieści się w~przedziale od 0 do 2.
-Budowę jednej gałęzi przedstawiono w~\textit{tabeli~\ref{Tab:siec}}.
+Budowę jednej gałęzi przedstawiono w~\textit{tabeli~\ref{Tab:siec}} i~na \textit{rys.~\ref{Fig:architektura}}.
 
 \begin{table}[ht]
 \caption{Budowa jednej gałęzi sieci syjamskiej dla wejścia o~rozmiarze 128~$\times$~256}
@@ -729,6 +751,60 @@ Budowę jednej gałęzi przedstawiono w~\textit{tabeli~\ref{Tab:siec}}.
 	\end{tabular}
 \label{Tab:siec}
 \end{table}
+
+\begin{figure}[ht]
+	\centering
+	\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\linespread{1}\fontsize{8}{9.5}\selectfont, >=stealth]
+  \node[draw, inner sep=1pt] (we) at (0, 0) {\includegraphics[width=24mm]{figures/schemat_x1.png}};
+
+  \kostka{2.2}{0.25}{2.6}{1.7}{splot}{splotk}{b1}
+  \kostka{4.4}{0.40}{1.8}{1.15}{splot}{splotk}{b2}
+  \kostka{6.5}{0.60}{1.25}{0.8}{splot}{splotk}{b3}
+  \kostka{8.5}{0.60}{0.85}{0.55}{splot}{splotk}{b4}
+  \kostka{10.4}{0.60}{0.30}{0.25}{pul}{pulk}{p}
+
+  \draw[wekk, fill=wek, line width=0.5pt] (12.4, -1.45) rectangle (12.65, 1.45);
+  \coordinate (v-dol) at (12.525, -1.6);
+
+  \foreach \i in {0,...,6} {
+    \pgfmathsetmacro{\y}{1.35 - \i*0.45}
+    \node[circle, draw=wekk, fill=wek, minimum size=0.28cm, inner sep=0pt] (n\i) at (14.3, \y) {};
+  }
+  
+  \foreach \i in {0,...,6} {
+    \foreach \y in {1.3, 0.85, 0.4, -0.05, -0.5, -0.95, -1.4} {
+      \draw[gray!60, line width=0.2pt] (12.65, \y) -- (n\i.west);
+    }
+  }
+  \coordinate (n-dol) at (14.3, -1.6);
+
+  \node[draw, rounded corners=2pt, align=center, inner sep=3pt] (nr) at (16.3, 0) {normalizacja\\$\lVert f(x) \rVert = 1$};
+
+  \draw[->, semithick] (we.east) -- (b1-l);
+  \draw[->, semithick] (b1-p) -- (b2-l);
+  \draw[->, semithick] (b2-p) -- (b3-l);
+  \draw[->, semithick] (b3-p) -- (b4-l);
+  \draw[->, semithick] (b4-p) -- (p-l);
+  \draw[->, semithick] (p-p) -- (12.4, 0);
+  \draw[->, semithick] (n3.east) -- (nr.west);
+
+  \node[below, align=center] at (we.south |- 0,-1.6) {wejście\\1 $\times$ 128 $\times$ 256};
+  \node[below, align=center] at (b1-dol |- 0,-1.6) {blok 1\\splot 5 $\times$ 5\\32 $\times$ 64 $\times$ 128};
+  \node[below, align=center] at (b2-dol |- 0,-1.6) {blok 2\\splot 3 $\times$ 3\\64 $\times$ 32 $\times$ 64};
+  \node[below, align=center] at (b3-dol |- 0,-1.6) {blok 3\\splot 3 $\times$ 3\\128 $\times$ 16 $\times$ 32};
+  \node[below, align=center] at (b4-dol |- 0,-1.6) {blok 4\\splot 3 $\times$ 3\\128 $\times$ 8 $\times$ 16};
+  \node[below, align=center] at (p-dol |- 0,-1.6) {uśrednianie\\siatka 2 $\times$ 4\\128 $\times$ 2 $\times$ 4};
+  \node[below, align=center] at (v-dol |- 0,-1.6) {1024 liczby\\porzucanie\\30\%};
+  \node[below, align=center] at (n-dol) {w pełni\\połączona\\1024 $\rightarrow$ 128};
+  \node[below, align=center] at (nr.south |- 0,-1.6) {wektor cech\\128};
+
+  \node[splotk, font=\linespread{1}\fontsize{7}{8}\selectfont] at (6.0, 2.45) {każdy blok: splot, normalizacja wsadowa, ReLU, max pooling 2 $\times$ 2};
+\end{tikzpicture}%
+	}
+	\caption{Budowa jednej gałęzi sieci syjamskiej, pod blokami podano liczbę map $\times$ wysokość $\times$ szerokość}
+	\label{Fig:architektura}
+\end{figure}
 
 Uśrednianie do stałej siatki 2~$\times$~4 sprawia, że liczba wartości przekazywanych do warstwy w~pełni połączonej nie zależy od rozmiaru obrazu wejściowego.
 Dzięki temu tę samą sieć można stosować bez zmian dla różnych rozmiarów wejścia, co wykorzystano w~rozdziale~\ref{Sec:wyniki}.
@@ -789,7 +865,7 @@ Dla pary o~etykiecie $y$ ($y = 1$ dla dwóch podpisów tej samej osoby i~$y = 0$
 gdzie $m$ jest marginesem.
 Strata dla par pozytywnych rośnie wraz z~odległością, co sprawia, że sieć uczy się zbliżać do siebie wektory podpisów tej samej osoby.
 Strata dla par negatywnych jest natomiast dodatnia tylko wtedy, gdy odległość jest mniejsza od marginesu, przez co sieć oddala od siebie wektory różnych podpisów, ale nie dalej niż na odległość $m$.
-Bez składnika dla par negatywnych sieć mogłaby przypisać wszystkim obrazom ten sam wektor i~uzyskać zerową stratę.
+Bez składnika dla par negatywnych sieć mogłaby przypisać wszystkim obrazom ten sam wektor i~uzyskać zerową stratę \cite{hadsell2006}.
 Przyjęto margines $m = 1$, tak jak w~pracy \cite{dey2017}.
 W~porównaniu z~pracą \cite{hadsell2006} zamieniono oznaczenie etykiet i~pominięto czynnik $\frac{1}{2}$ przed oboma składnikami, co nie zmienia położenia minimum funkcji straty.
 
@@ -836,7 +912,7 @@ Funkcja zwraca średnią stratę ze wszystkich par epoki (linie 10--11), którą
 
 W~czasie treningu stosowano augmentację danych, polegającą na niewielkich losowych zmianach obrazów, które zwiększają różnorodność danych treningowych \cite{shorten2019}.
 Każdy obraz pary był niezależnie obracany o~kąt do $\pm5^\circ$, przesuwany o~maksymalnie 5\% szerokości i~wysokości oraz zmniejszany do 85--100\% rozmiaru, a~puste miejsca wypełniano wartością tła.
-Zastosowano tylko małe kąty obrotu, ponieważ duże obroty mogą zmienić znaczenie obrazu.
+Zastosowano tylko małe kąty obrotu, ponieważ duże obroty mogą zmienić znaczenie obrazu \cite{shorten2019}.
 Nie stosowano powiększania, które ucinało końce podpisów, ani pocieniania kresek, po którym znikały cienkie linie.
 Augmentację stosowano wyłącznie do zbioru treningowego.
 
@@ -1146,7 +1222,7 @@ Z~tego względu wynik walidacji krzyżowej nie jest całkowicie niezależny od w
 Uzyskany wynik jest wyraźnie gorszy od wyników podawanych dla zbioru CEDAR w~literaturze (podrozdziały~\ref{Subsec:metody} i~\ref{Subsec:syjamskie}).
 Sieć SigNet, oparta tak jak w~niniejszej pracy na splotowej sieci syjamskiej i~funkcji straty kontrastowej, uzyskała na tym zbiorze dokładność 100\% przy FAR i~FRR równych zero \cite{dey2017}.
 Wynik ten otrzymano jednak w~innych warunkach.
-Zbiór testowy zawierał 5 osób z~jednego losowego podziału, a~dokładność obliczano jako najlepszą wartość spośród wszystkich progów sprawdzonych na zbiorze testowym, przez co próg był dobierany na tych samych danych, na których oceniano model.
+Zbiór testowy zawierał 5 osób z~jednego losowego podziału, a~dokładność obliczano jako najlepszą wartość spośród wszystkich progów sprawdzonych na zbiorze testowym, przez co próg był dobierany na tych samych danych, na których oceniano model \cite{dey2017}.
 W~opisie przygotowania obrazów nie wspomniano o~usuwaniu tła.
 Jak pokazano w~podrozdziale~\ref{Subsec:wycieki}, bez usuwania tła sieć opisana w~niniejszej pracy osiągnęła EER równy 1,8\%, co sugeruje, że prawie bezbłędny wynik sieci SigNet może być skutkiem różnicy jasności tła.
 Bez powtórzenia badań z~pracy \cite{dey2017} nie można tego potwierdzić.
@@ -1482,7 +1558,7 @@ Autor za własny wkład pracy uważa:
 \bibitem{srivastava2014} Srivastava N., Hinton G., Krizhevsky A., Sutskever I., Salakhutdinov R.: ,,Dropout: A Simple Way to Prevent Neural Networks from Overfitting'', Journal of Machine Learning Research, vol.~15, 2014, s.~1929--1958.
 \bibitem{kingma2015} Kingma D.P., Ba J.: ,,Adam: A Method for Stochastic Optimization'', International Conference on Learning Representations (ICLR), 2015.
 \bibitem{loshchilov2017} Loshchilov I., Hutter F.: ,,SGDR: Stochastic Gradient Descent with Warm Restarts'', International Conference on Learning Representations (ICLR), 2017.
-\bibitem{streamlit} ,,Streamlit Documentation'', \url{https://docs.streamlit.io}, dostęp 4.12.2026.
+\bibitem{streamlit} ,,Streamlit Documentation: Main concepts, Advanced concepts'', \url{https://docs.streamlit.io/get-started/fundamentals/main-concepts}, \url{https://docs.streamlit.io/get-started/fundamentals/advanced-concepts}, dostęp 11.12.2026.
 \bibitem{zeiler2014} Zeiler M.D., Fergus R.: ,,Visualizing and Understanding Convolutional Networks'', European Conference on Computer Vision (ECCV), Lecture Notes in Computer Science, vol.~8689, 2014, s.~818--833.
 
 \end{thebibliography}
