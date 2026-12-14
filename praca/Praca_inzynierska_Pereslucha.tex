@@ -128,6 +128,8 @@ Podpis odręczny pozostaje jednym z~najczęściej stosowanych sposobów potwierd
 Ocena jego autentyczności wymaga jednak doświadczenia i~nie zawsze daje jednoznaczny wynik. Z~tego powodu od dawna podejmuje się próby jej automatyzacji.
 Mimo kilkudziesięciu lat badań automatyczna weryfikacja podpisu nadal pozostaje problemem otwartym, a~w~ostatnich latach zaczęto stosować do niej uczenie głębokie, w~którym sieć neuronowa sama uczy się cech z~obrazów podpisów, bez ich ręcznego projektowania \cite{hafemann2017review}.
 
+\subsubsection*{Motywacja}
+
 Najprostszym rozwiązaniem byłoby nauczenie sieci rozpoznawania podpisów każdej osoby z~osobna, podobnie jak w~typowym zadaniu klasyfikacji.
 Od jednej osoby dostępnych jest jednak zwykle niewiele podpisów, a~dodanie do systemu każdej nowej osoby wymagałoby ponownego trenowania modelu.
 Oba problemy rozwiązuje sieć syjamska, złożona z~dwóch jednakowych podsieci, która zamiast przypisywać podpis do konkretnej osoby porównuje ze sobą dwa podpisy i~mierzy stopień ich podobieństwa \cite{bromley1993}.
@@ -138,6 +140,8 @@ Taki wariant nazywa się weryfikacją statyczną (ang. \textit{offline}), w~odr�
 Na obrazie widoczny jest natomiast wyłącznie kształt podpisu.
 Największą trudność sprawiają fałszerstwa wykwalifikowane, przygotowane przez osobę, która zna oryginał i~często ćwiczy jego naśladowanie \cite{hafemann2017review}.
 Przeprowadzona w~ramach pracy wstępna analiza danych wykazała, że proste porównanie obrazów piksel po pikselu myli się w~około jednej trzeciej przypadków, co uzasadnia zastosowanie bardziej zaawansowanej metody.
+
+\subsubsection*{Cel i~zakres pracy}
 
 Celem pracy było opracowanie systemu, który na podstawie zeskanowanego obrazu sprawdza autentyczność podpisu, oraz ocena jego skuteczności.
 Założono, że system ma działać również dla osób spoza zbioru treningowego, dlatego oparto go na sieci syjamskiej.
@@ -151,6 +155,8 @@ Zakres pracy obejmował:
 	\item analizę otrzymanych wyników,
 	\item przygotowanie aplikacji z~graficznym interfejsem użytkownika do porównywania podpisów i~sprawdzenie modelu na podpisach spoza zbioru CEDAR.
 \end{itemize}
+
+\subsubsection*{Struktura pracy}
 
 Kolejne rozdziały pracy odpowiadają etapom realizacji projektu.
 W~rozdziale~\ref{Sec:literatura} przedstawiono podstawowe pojęcia związane z~weryfikacją podpisu, miary oceny oraz metody opisane w~literaturze, ze szczególnym uwzględnieniem sieci syjamskich.
