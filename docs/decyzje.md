@@ -175,7 +175,7 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - `src/train.py`: funkcja `run_experiment`, wyniki zapisywane do `results/experiments.csv`
 - każdy wariant 3 razy (seed 1, 2, 3), próg wybierany na walidacji z fałszerstwami wykwalifikowanymi
 - stałe pary: EER wykwalifikowane 23,7% ± 3,8, losowe 16,5% ± 2,8
-- nowe pary: EER wykwalifikowane 24,6% ± 3,0, losowe 16,1% ± 1,4
+- nowe pary: EER wykwalifikowane 24,5% ± 3,0, losowe 16,1% ± 1,4
 - różnica mniejsza niż rozrzut między seedami, więc nowe pary nie dają pewnej poprawy
 - wcześniejsza „poprawa” o 3,3 pkt z jednego treningu była przypadkiem, dlatego każdy wariant trenuję na kilku seedach
 - rozrzut między seedami duży (wykwalifikowane od 18,8% do 28,6%)
@@ -189,10 +189,10 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - grubość: z prawdopodobieństwem 50% kreski pogrubione o 1 px (`max_pool2d` 3×3)
 - pocieniania nie ma, bo cienkie kreski znikały
 - każdy wariant 3 razy (seed 1, 2, 3), porównanie z „nowe pary” (te same ustawienia, tylko bez augmentacji)
-- bez augmentacji: EER wykwalifikowane 24,6% ± 3,0, losowe 16,1% ± 1,4
+- bez augmentacji: EER wykwalifikowane 24,5% ± 3,0, losowe 16,1% ± 1,4
 - geometria: EER wykwalifikowane 20,3% ± 1,9, losowe 11,1% ± 0,6
 - geometria + grubość: EER wykwalifikowane 23,0% ± 2,0, losowe 13,5% ± 1,4
-- geometria lepsza przy każdym seedzie, nie tylko średnio (wykwalifikowane 17,9 / 20,4 / 22,5 zamiast 21,4 / 28,7 / 23,7)
+- geometria lepsza przy każdym seedzie, nie tylko średnio (wykwalifikowane 17,9 / 20,4 / 22,5 zamiast 21,4 / 28,6 / 23,6)
 - mniejszy rozrzut między seedami, EER walidacji 14,2% ± 0,8 zamiast 19,3% ± 2,2
 - najlepsza epoka średnio 11 zamiast 6, czyli sieć przeucza się później
 - pogrubianie kresek pogarsza wynik przy każdym seedzie
@@ -277,7 +277,7 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - 256×512: walidacja 11,7% ± 0,6, wykwalifikowane 19,2% ± 1,8, losowe 12,9% ± 1,6 (ok. 70 min, najlepsze epoki 19–28)
 - na fałszerstwach rozmiar prawie nic nie zmienia, mały obraz wystarcza; przewidywanie dla 64×128 się nie sprawdziło
 - 64×128 i 128×216 gorsze na walidacji; 128×216 gorszy na losowych o 2,7 pkt, powód nieznany (może nierówny podział mapy cech o szerokości 13 w `AdaptiveAvgPool2d`, nie sprawdzone)
-- 256×512 najlepszy na walidacji przy każdym seedzie, ale na teście gorszy na fałszerstwach o 2 pkt
+- 256×512 najlepszy na walidacji średnio (przy seedzie 2 minimalnie gorszy od 128×256: 12,5% vs 12,3%), ale na teście gorszy na fałszerstwach o 2 pkt
 - walidacja i test wskazują co innego, czyli 10 osób w walidacji to za mało do wyboru między wariantami różniącymi się o 1–2 pkt; kolejny argument za walidacją krzyżową
 - decyzja: zostaje 128×256, mimo lepszej walidacji 256×512, bo przewaga nie potwierdziła się na teście, a trening jest ponad 8 razy dłuższy (walidacja krzyżowa: ok. 17 h zamiast ok. 2,5 h)
 - białe pasy po bokach całych obrazów nie szkodzą
@@ -385,3 +385,27 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - nowy notebook `04_rysunki.ipynb`: wszystkie rysunki do pracy, wybór przykładu (osoba 15), mapa t-SNE ze sprawdzeniem najbliższych sąsiadów, mapy zasłaniania
 - w notebookach 01–03 zostały tylko komórki, które tworzą pliki albo dają wyniki opisane w pracy; usunięte obrazki poglądowe
 - przed każdą komórką z kodem jest krótki opis
+
+## Grudzień 2026 — Eksperyment: przycięty podpis w stałej skali
+- po co: sprawdzić niesprawdzone wcześniej wyjaśnienie, że `none` wygrywa z `bbox`, bo przy przycinaniu każdy podpis jest skalowany inaczej i sieć traci rozmiar podpisu i grubość kresek
+- do `preprocess()` dodany tryb `crop="fixed"`: przycięcie jak w `bbox`, potem każdy podpis zmniejszany tą samą skalą `FIXED_SCALE = 0.30` i wklejany na środek wejścia 128×256
+- skala 0,30: przy `none` mediana skali 0,37 (10% obrazów poniżej 0,27); przy 0,30 tylko 97 z 2640 podpisów (ok. 4%) nie mieści się w wejściu i te są zmniejszane jak zwykle; typowy podpis zajmuje ok. 66×154 px (przy `none` ok. 81×191)
+- tryby `none`, `bbox` i `center` dają po zmianie identyczne obrazy jak wcześniej
+- przewidywanie przed treningiem: jeśli wyjaśnienie prawdziwe, EER wykwalifikowane blisko `crop_none` (17,2%), jeśli nie, blisko `aug_geom` (20,3%)
+- crop_fixed: walidacja 15,4% ± 1,8, wykwalifikowane 21,0% ± 4,0 (seedy 19,2 / 17,4 / 26,6), losowe 14,0% ± 2,5; najlepsze epoki 27, 16, 7
+- wynik podobny do `bbox`, z dużo większym rozrzutem, czyli wyjaśnienie się nie potwierdziło; przyczyna przewagi `none` nieustalona
+- zastrzeżenie: podpisy trochę mniejsze niż przy `none`, a rozrzut duży, więc wynik nie jest w pełni rozstrzygający
+- w pracy: wiersz w tabeli 4.1 i krótki opis w 4.2 zamiast zdania, że hipotezy nie sprawdzono
+- notebook `03_eksperymenty.ipynb`, sekcja 5
+
+## Grudzień 2026 — Poprawka zaokrągleń
+- poprawka zaokrągleń: w `experiments.csv` EER zapisany do 4 miejsc, a prawdziwy jest wielokrotnością 1/960 (stały podział), np. 0,2865 = 275/960 = 28,646%; po przeliczeniu z dokładnych wartości: nowe pary 24,5% (nie 24,6%), crop_center walidacja 18,8% (nie 18,7%), najwyższy wynik pierwszych 6 treningów 28,6%
+
+## Grudzień 2026 — Test kilku wzorców i progu dobieranego w notebooku
+- test z rozdz. 5.5 nie był zapisany w repozytorium, więc dodany na końcu `03_eksperymenty.ipynb` (komórki 57 i 58), liczony na procesorze modelem aplikacji
+- 5 wzorców, decyzja po średniej odległości; próg stały 0,504 albo dobierany: największa średnia odległość wzorca od pozostałych, jak w `app.py`
+- CEDAR, 11 osób testowych części 4, po 20 losowań wzorców (ziarno 0): stały FRR 12,4%, FAR wykwalifikowane 13,2%, FAR losowe 6,7%; dobierany FRR 19,0%, FAR wykwalifikowane 13,7%, FAR losowe 6,4%; próg dobierany 0,18–0,93, średnio 0,46
+- własne podpisy, wszystkie 462 zestawy: stały FRR 0,0%, FAR 89,9%; dobierany FRR 20,4%, FAR 34,5%; próg dobierany średnio 0,27
+- przewidywanie: własne podpisy identyczne jak w pracy (sprawdziło się), CEDAR różnice o kilka dziesiątych (było do 1,7 pkt, bo wcześniejsze losowanie miało inne ziarno)
+- wnioski bez zmian: 5 wzorców zmniejsza oba błędy na CEDAR, próg dobierany gorszy na CEDAR, lepszy na zdjęciu
+- w pracy tabela 5.2 i tekst 5.5 poprawione na wartości z notebooka

@@ -4,7 +4,7 @@ PDF-y w folderze `literatura_pdf/` (nie trafiają do gita).
 Strony podane wg numeracji w PDF-ie, jeśli nie zaznaczono inaczej.
 „Cytowane w” = podrozdziały pracy, w których jest `\cite` (stan na październik 2026).
 Uwaga: od grudnia 2026 Wprowadzenie i Podsumowanie nie mają numerów, więc rozdziały pracy mają numery o jeden mniejsze niż w tym pliku (np. „2.1” tutaj = 1.1 w pracy, „1” = Wprowadzenie, „6.3” = 5.3).
-Wszystkie cytaty w pracy sprawdzone ze źródłami w październiku 2026 (tabela zdań i stron: rozdz. 2 w pliku z czatu `rozdz2_zrodla.md`).
+Wszystkie cytaty w pracy sprawdzone ze źródłami w październiku 2026 i ponownie w grudniu 2026 (strony podane przy każdej pozycji poniżej).
 
 ## Weryfikacja podpisu (rozdz. 1, 2)
 

@@ -8,8 +8,10 @@ INPUT_SIZE = (128, 256)
 INK_TARGET = 100
 # Duże tło dla wariantu ze środkiem masy
 CANVAS_SIZE = (730, 1460)
+# Wspólna skala dla przyciętych podpisów w wariancie fixed
+FIXED_SCALE = 0.30
 # Dostępne sposoby wyboru obszaru obrazu
-CROP_MODES = ("bbox", "none", "center")
+CROP_MODES = ("bbox", "none", "center", "fixed")
 # Margines przy wycinaniu podpisu ze zdjęcia
 EXTRACT_MARGIN = 0.145
 
@@ -84,6 +86,24 @@ def place_by_center_of_mass(img, canvas_size=CANVAS_SIZE):
     return canvas
 
 
+# Ta sama skala dla każdego przyciętego podpisu
+def scale_fixed(img, scale=FIXED_SCALE, size=INPUT_SIZE):
+    target_h, target_w = size
+    h, w = img.shape
+    new_h = max(1, round(h * scale))
+    new_w = max(1, round(w * scale))
+    # Za duży podpis zmniejszany tak jak zwykle
+    if new_h > target_h or new_w > target_w:
+        return img
+    resized = cv2.resize(img, (new_w, new_h), interpolation=cv2.INTER_AREA)
+    # Wklejenie na środek białego tła bez dalszego skalowania
+    canvas = np.full((target_h, target_w), 255, dtype=np.uint8)
+    top = (target_h - new_h) // 2
+    left = (target_w - new_w) // 2
+    canvas[top:top + new_h, left:left + new_w] = resized
+    return canvas
+
+
 # Dopasowanie do rozmiaru wejścia bez rozciągania
 def fit_to_size(img, size=INPUT_SIZE):
     target_h, target_w = size
@@ -121,6 +141,8 @@ def preprocess(path, size=INPUT_SIZE, background=True, ink=True, crop="none"):
         img = normalize_ink(img)
     if crop == "center":
         img = place_by_center_of_mass(img)
+    if crop == "fixed":
+        img = scale_fixed(img, size=size)
     # Na koniec stały rozmiar wejścia
     return fit_to_size(img, size)
 

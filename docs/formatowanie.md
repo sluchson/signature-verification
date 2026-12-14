@@ -9,13 +9,13 @@ Najważniejsze są uwagi promotora. Tam, gdzie sam promotor odsyła do wymagań 
 ## Różnice między promotorem a szablonem WEII (stan: grudzień 2026)
 - marginesy: promotor góra/dół 2,5 cm, boki 2 cm; WEII lustrzane 2 cm + 1,5 cm na oprawę → zostaje WEII (promotor: „należy uwzględnić wymagania narzucone na wydziale”)
 - wcięcie akapitu: promotor ok. 8 mm; WEII 1,25 cm → zostaje WEII (jak wyżej)
-- podpisy rysunków, tabel i listingów → według promotora: kursywa 10 pkt (zmienione w preambule `weiiszablon.tex`)
+- podpisy rysunków, tabel i listingów → według promotora: kursywa 10 pkt (zmienione w preambule `Praca_inzynierska_Pereslucha.tex`)
 - odwołania do rysunków, tabel i listingów w tekście → według promotora: kursywą (`\textit{rys.~\ref{...}}`)
 - Wprowadzenie i Podsumowanie → według promotora: bez numeru (`\section*` i `\addcontentsline`); pozostałe rozdziały mają numery 1–5
 - format literatury → według promotora: tytuł w cudzysłowie ,,…'', „s.” zamiast „str.”
 - tytuły rozdziałów → według promotora: czcionka bezszeryfowa (Helvetica, odpowiednik Ariala), pogrubiona
 - najwyżej dwa kroje czcionek → według promotora: Times w tekście, Helvetica w tytułach, nazwach własnych (`\texttt`) i kodzie, zmniejszona do ok. 11 pkt (`helvet` ze `scaled=0.92`); Courier usunięty
-- `weiiszablon.sty` bez zmian, wszystkie zmiany są w preambule `weiiszablon.tex`
+- `weiiszablon.sty` bez zmian, wszystkie zmiany są w preambule `Praca_inzynierska_Pereslucha.tex` (do grudnia 2026 plik nazywał się `weiiszablon.tex`)
 
 ## Zasady promotora, które stosuję (zgodne z WEII)
 - Times 12 pkt, interlinia 1,5, rozdziały od prawej strony

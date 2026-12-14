@@ -8,25 +8,15 @@
 \documentclass[12pt, twoside, openright]{article}
 
 \usepackage{weiiszablon}
-% szablon ładuje lmodern po mathptmx, przez co tekst wychodzi w Latin Modern zamiast Times
-\renewcommand{\rmdefault}{ptm}
-\DeclareSymbolFont{operators}{OT1}{ztmcm}{m}{n}
-\DeclareSymbolFont{letters}{OML}{ztmcm}{m}{it}
-\DeclareSymbolFont{symbols}{OMS}{ztmcm}{m}{n}
-\DeclareSymbolFont{largesymbols}{OMX}{ztmcm}{m}{n}
-% zgodnie z uwagami promotora: najwyżej dwa kroje czcionek (Times i Helvetica/Arial),
-% tytuły rozdziałów czcionką bezszeryfową, nazwy własne i kod czcionką bezszeryfową
-% zmniejszoną do ok. 11 pkt, podpisy rysunków i tabel kursywą 10 pkt
-\usepackage[scaled=0.92]{helvet}
-\renewcommand{\ttdefault}{phv}
-\titleformat{\section}{\normalfont\sffamily\fontsize{16pt}{16pt}\bfseries}{\makebox[\mylen][l]{\thesection.}}{0pt}{}
-\titleformat{\subsection}{\normalfont\sffamily\fontsize{14pt}{14pt}\bfseries}{\makebox[\mylen][l]{\thesubsection.}}{0pt}{}
-\titleformat{\subsubsection}{\normalfont\sffamily\fontsize{12pt}{12pt}\bfseries}{\makebox[\mylen][l]{\thesubsubsection.}}{0pt}{}
+% podpisy rysunków, tabel i listingów kursywą 10 pkt zgodnie z uwagami promotora
 \DeclareCaptionFont{promotor}{\fontsize{10}{12}\selectfont\itshape}
 \captionsetup[figure]{labelfont=promotor,textfont=promotor}
 \captionsetup[table]{labelfont=promotor,textfont=promotor}
 \captionsetup[lstlisting]{labelfont=promotor,textfont=promotor}
 \usepackage[section]{placeins}
+\usepackage{float}
+% rysunki, tabele i listingi stoją tam, gdzie w tekście, a strony nie są rozciągane
+\raggedbottom
 \usepackage{multirow}
 \definecolor{splot}{RGB}{198,219,239}
 \definecolor{splotk}{RGB}{66,113,168}
@@ -51,6 +41,9 @@
   \coordinate (#7-p) at (#1+#2+\dx, \dy/2);
 }
 \setlength{\emergencystretch}{3em}
+% mały odstęp po listach, dopisany do ustawień list z szablonu
+\setlist*[itemize,1]{after=\vspace{0.5\baselineskip}}
+\setlist*[enumerate,1]{after=\vspace{0.5\baselineskip}}
 
 \author{Maciej Pereślucha}
 \studentID{EF-177139}
@@ -64,8 +57,8 @@
 \supervisor{dr inż. Paweł Górka}
 \supervisorEN{Paweł Górka, PhD, Eng.}
 
-\abstract{Praca dotyczy statycznej weryfikacji podpisu odręcznego w~podejściu niezależnym od autora. Zbudowano splotową sieć syjamską trenowaną funkcją straty kontrastowej na parach podpisów ze zbioru CEDAR. Wykazano, że fałszerstwa w~tym zbiorze mają jaśniejsze tło niż podpisy prawdziwe, a~sieć trenowana bez usuwania tła wykorzystuje tę różnicę zamiast kształtu podpisu. Po usunięciu tła sieć uzyskała w~walidacji krzyżowej EER równy 19,4\% dla fałszerstw wykwalifikowanych, czyli około połowę błędu metody porównawczej. Przygotowano też aplikację z~graficznym interfejsem użytkownika i~sprawdzono model na zdjęciach podpisów, dla których próg wyznaczony na zbiorze CEDAR okazał się zbyt łagodny.}
-\abstractEN{The thesis addresses writer-independent offline handwritten signature verification. A convolutional Siamese network was trained with the contrastive loss on signature pairs from the CEDAR dataset. It was shown that forgeries in this dataset have a brighter background than genuine signatures and that a network trained without background removal uses this difference instead of the signature shape. After background removal, the network achieved an EER of 19.4\% for skilled forgeries in cross-validation, about half the error of a baseline method. An application with a graphical user interface was also developed, and the model was tested on photographs of signatures, for which the threshold chosen on CEDAR proved too lenient.}
+\abstract{Praca dotyczy statycznej weryfikacji podpisu odręcznego w~podejściu niezależnym od autora. Zbudowano splotową sieć syjamską trenowaną funkcją straty kontrastowej na parach podpisów ze zbioru CEDAR. Wykazano, że fałszerstwa w~tym zbiorze mają jaśniejsze tło niż podpisy prawdziwe, a~sieć trenowana bez usuwania tła wykorzystuje tę różnicę zamiast kształtu podpisu. Po usunięciu tła sieć uzyskała w~walidacji krzyżowej równy współczynnik błędów (EER) 19,4\% dla fałszerstw wykwalifikowanych, około połowę błędu prostej metody porównującej piksele obrazów. Przygotowano też aplikację z~graficznym interfejsem użytkownika i~sprawdzono model na zdjęciach podpisów, dla których próg wyznaczony na zbiorze CEDAR okazał się zbyt łagodny.}
+\abstractEN{The thesis addresses writer-independent offline handwritten signature verification. A convolutional Siamese network was trained with a contrastive loss on signature pairs from the CEDAR dataset. It was shown that forgeries in this dataset have a brighter background than genuine signatures and that a network trained without background removal uses this difference instead of the signature shape. After background removal, the network achieved an equal error rate (EER) of 19.4\% for skilled forgeries in cross-validation, about half the error of a simple pixel-correlation baseline. An application with a graphical user interface was also developed, and the model was tested on photographs of signatures, for which the threshold chosen on CEDAR proved too lenient.}
 \keywords{weryfikacja podpisu, sieć syjamska, sieci splotowe, uczenie głębokie, zbiór CEDAR}
 \keywordsEN{signature verification, Siamese network, convolutional neural networks, deep learning, CEDAR dataset}
 
@@ -133,18 +126,31 @@
 
 Podpis odręczny pozostaje jednym z~najczęściej stosowanych sposobów potwierdzania tożsamości, zarówno w~bankach, jak i~u~notariusza czy w~urzędach.
 Ocena jego autentyczności wymaga jednak doświadczenia i~nie zawsze daje jednoznaczny wynik. Z~tego powodu od dawna podejmuje się próby jej automatyzacji.
-Według przeglądu Hafemanna i~in.~\cite{hafemann2017review} automatyczną weryfikację podpisu bada się od kilkudziesięciu lat, a~mimo to nadal pozostaje ona problemem otwartym.
-Autorzy przeglądu wskazują też, że w~ostatnich latach zaczęto stosować do niej uczenie głębokie, w~którym sieć neuronowa sama uczy się cech z~obrazów podpisów, bez ich ręcznego projektowania.
+Mimo kilkudziesięciu lat badań automatyczna weryfikacja podpisu nadal pozostaje problemem otwartym, a~w~ostatnich latach zaczęto stosować do niej uczenie głębokie, w~którym sieć neuronowa sama uczy się cech z~obrazów podpisów, bez ich ręcznego projektowania \cite{hafemann2017review}.
 
 Najprostszym rozwiązaniem byłoby nauczenie sieci rozpoznawania podpisów każdej osoby z~osobna, podobnie jak w~typowym zadaniu klasyfikacji.
-Od jednej osoby dostępnych jest jednak zwykle niewiele podpisów (w~zbiorze wykorzystanym w~niniejszej pracy są to 24 podpisy na osobę), a~dodanie do systemu każdej nowej osoby wymagałoby ponownego trenowania modelu.
+Od jednej osoby dostępnych jest jednak zwykle niewiele podpisów, a~dodanie do systemu każdej nowej osoby wymagałoby ponownego trenowania modelu.
 Oba problemy rozwiązuje sieć syjamska, złożona z~dwóch jednakowych podsieci, która zamiast przypisywać podpis do konkretnej osoby porównuje ze sobą dwa podpisy i~mierzy stopień ich podobieństwa \cite{bromley1993}.
 Dzięki temu sieć można stosować również do osób, których podpisy nie były używane podczas treningu \cite{dey2017}.
 
 W~pracy wykorzystano podpisy w~postaci zeskanowanych obrazów.
-Taki wariant nazywa się weryfikacją statyczną (ang. \textit{offline}), w~odróżnieniu od weryfikacji dynamicznej (ang. \textit{online}), w~której podpis składany jest na tablecie rejestrującym na przykład prędkość ruchu pióra, natomiast na obrazie widoczny jest wyłącznie kształt podpisu.
-Największą trudność sprawiają fałszerstwa wykwalifikowane, przygotowane przez osobę, która wcześniej ćwiczyła naśladowanie oryginału \cite{hafemann2017review}.
+Taki wariant nazywa się weryfikacją statyczną (ang. \textit{offline}), w~odróżnieniu od weryfikacji dynamicznej (ang. \textit{online}), w~której podpis składany jest na tablecie rejestrującym na przykład prędkość ruchu pióra.
+Na obrazie widoczny jest natomiast wyłącznie kształt podpisu.
+Największą trudność sprawiają fałszerstwa wykwalifikowane, przygotowane przez osobę, która zna oryginał i~często ćwiczy jego naśladowanie \cite{hafemann2017review}.
 Przeprowadzona w~ramach pracy wstępna analiza danych wykazała, że proste porównanie obrazów piksel po pikselu myli się w~około jednej trzeciej przypadków, co uzasadnia zastosowanie bardziej zaawansowanej metody.
+
+Celem pracy było opracowanie systemu, który na podstawie zeskanowanego obrazu sprawdza autentyczność podpisu, oraz ocena jego skuteczności.
+Założono, że system ma działać również dla osób spoza zbioru treningowego, dlatego oparto go na sieci syjamskiej.
+Zakres pracy obejmował:
+\begin{itemize}[label={--},leftmargin=1.25cm]
+	\item przegląd literatury dotyczącej weryfikacji podpisu i~sieci syjamskich,
+	\item analizę zbioru podpisów CEDAR,
+	\item przygotowanie danych, w~tym podział osób na rozłączne zbiory treningowy, walidacyjny i~testowy oraz utworzenie par podpisów,
+	\item implementację sieci syjamskiej w~języku Python,
+	\item trening sieci i~ocenę jej skuteczności na zbiorze testowym,
+	\item analizę otrzymanych wyników,
+	\item przygotowanie aplikacji z~graficznym interfejsem użytkownika do porównywania podpisów i~sprawdzenie modelu na podpisach spoza zbioru CEDAR.
+\end{itemize}
 
 Kolejne rozdziały pracy odpowiadają etapom realizacji projektu.
 W~rozdziale~\ref{Sec:literatura} przedstawiono podstawowe pojęcia związane z~weryfikacją podpisu, miary oceny oraz metody opisane w~literaturze, ze szczególnym uwzględnieniem sieci syjamskich.
@@ -153,23 +159,7 @@ W~rozdziale~\ref{Sec:model} omówiono przygotowanie obrazów, budowę sieci syja
 Rozdział~\ref{Sec:aplikacja} opisuje aplikację z~graficznym interfejsem użytkownika, która korzysta z~wytrenowanej sieci, oraz test modelu na podpisach zebranych poza zbiorem CEDAR.
 Wnioski z~pracy zebrano w~podsumowaniu.
 
-Celem pracy było opracowanie systemu, który na podstawie zeskanowanego obrazu sprawdza autentyczność podpisu, oraz ocena jego skuteczności.
-System oparto na sieci syjamskiej i~zaprojektowano tak, aby działał również dla osób, których podpisy nie były używane podczas treningu.
-Zakres pracy obejmował:
-\begin{itemize}[label={--},leftmargin=1.25cm]
-	\item przegląd literatury dotyczącej weryfikacji podpisu i~sieci syjamskich,
-	\item analizę zbioru podpisów CEDAR,
-	\item przygotowanie danych, w~tym podział osób na osobne zbiory treningowy, walidacyjny i~testowy oraz utworzenie par podpisów,
-	\item implementację sieci syjamskiej w~języku Python,
-	\item trening sieci i~ocenę jej skuteczności na zbiorze testowym,
-	\item analizę otrzymanych wyników,
-	\item przygotowanie aplikacji z~graficznym interfejsem użytkownika do porównywania podpisów i~sprawdzenie modelu na podpisach spoza zbioru CEDAR.
-\end{itemize}
 
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Tytuły rozdziałów 1--5 są robocze -- do uzgodnienia z promotorem
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Metody weryfikacji podpisu -- przegląd literatury}
 \label{Sec:literatura}
 
@@ -184,7 +174,7 @@ Więcej miejsca poświęcono sieciom splotowym i~syjamskim, na których opiera s
 
 Biometria to automatyczne rozpoznawanie osób na podstawie ich cech fizjologicznych lub behawioralnych \cite{jain2004}.
 Do pierwszej grupy należą na przykład odcisk palca, twarz czy tęczówka oka, natomiast do drugiej głos i~podpis odręczny \cite{hafemann2017review}.
-Podpis jest powszechnie akceptowanym sposobem potwierdzania tożsamości w~sprawach urzędowych, prawnych i~handlowych, jednak jako cecha behawioralna zmienia się w~czasie i~zależy od stanu fizycznego i~emocjonalnego osoby, a~u~niektórych osób nawet kolejne podpisy wyraźnie się od siebie różnią \cite{jain2004}.
+Podpis jest akceptowanym sposobem potwierdzania tożsamości w~sprawach urzędowych, prawnych i~handlowych, jednak jako cecha behawioralna zmienia się w~czasie i~zależy od stanu fizycznego i~emocjonalnego osoby, a~u~niektórych osób nawet kolejne podpisy wyraźnie się od siebie różnią \cite{jain2004}.
 
 System biometryczny może działać w~trybie weryfikacji albo identyfikacji \cite{jain2004}.
 W~trybie weryfikacji użytkownik podaje swoją tożsamość, a~system porównuje jego próbkę wyłącznie z~wzorcem tej jednej osoby, sprawdzając, czy podana tożsamość jest prawdziwa.
@@ -195,7 +185,7 @@ Niniejsza praca dotyczy weryfikacji, której zadaniem jest rozstrzygnięcie, czy
 
 W~zależności od sposobu pozyskania podpisu rozróżnia się weryfikację dynamiczną (ang. \textit{online}) i~statyczną (ang. \textit{offline}) \cite{hafemann2017review}.
 W~weryfikacji dynamicznej podpis składany jest na urządzeniu, takim jak tablet, które zapisuje położenie pióra w~kolejnych chwilach czasu, a~niekiedy także jego nacisk i~nachylenie.
-W~weryfikacji statycznej podpis pozyskuje się dopiero po zakończeniu pisania, zwykle przez zeskanowanie dokumentu, przez co ma on postać obrazu \cite{hafemann2017review}, pozbawionego informacji dynamicznej o~przebiegu pisania \cite{kalera2004}.
+W~weryfikacji statycznej podpis pozyskuje się dopiero po zakończeniu pisania, zwykle przez zeskanowanie dokumentu, przez co ma on postać obrazu pozbawionego informacji dynamicznej o~przebiegu pisania \cite{hafemann2017review}.
 Dzięki tej informacji systemy dynamiczne osiągają zwykle lepsze wyniki, wymagają jednak specjalnego sprzętu, a~w~wielu sytuacjach, na przykład przy sprawdzaniu czeków i~dokumentów, dostępny jest wyłącznie obraz podpisu \cite{dey2017}.
 
 \subsubsection*{Rodzaje fałszerstw}
@@ -209,7 +199,7 @@ Najbardziej podobne do podpisów prawdziwych, a~przez to najtrudniejsze do wykry
 
 Jedną z~głównych trudności jest duża zmienność podpisów jednej osoby, większa niż w~przypadku cech fizjologicznych, takich jak odcisk palca \cite{hafemann2017review}.
 Fałszerstwa wykwalifikowane są przy tym bardzo podobne do podpisów prawdziwych, przez co różnice między klasami pozostają niewielkie.
-W~rzeczywistym zastosowaniu sytuację utrudnia również to, że dla osób zapisanych w~systemie dostępne są wyłącznie ich podpisy prawdziwe, zwykle w~niewielkiej liczbie, a~system mimo to musi odrzucać fałszerstwa.
+W~rzeczywistym zastosowaniu sytuację utrudnia również to, że dla osób zapisanych w~systemie dostępne są wyłącznie ich podpisy prawdziwe, zwykle w~niewielkiej liczbie, a~system mimo to musi odrzucać fałszerstwa \cite{hafemann2017review}.
 
 Systemy weryfikacji dzieli się na zależne i~niezależne od autora \cite{hafemann2017review}.
 W~podejściu zależnym od autora (ang. \textit{writer-dependent}) dla każdej osoby trenowany jest osobny model, uczony na jej podpisach prawdziwych oraz na podpisach prawdziwych innych osób, które pełnią rolę fałszerstw losowych.
@@ -229,10 +219,10 @@ Błędy te opisują współczynnik błędnych akceptacji FAR (ang. \textit{false
 	\label{Eq:far_frr}
 \end{equation}
 gdzie $t$ oznacza próg, $N_{\mathrm{FA}}(t)$ liczbę błędnie zaakceptowanych par próbek różnych osób, $N_{\mathrm{FR}}(t)$ liczbę błędnie odrzuconych par próbek tej samej osoby, a~$N_{\mathrm{neg}}$ i~$N_{\mathrm{poz}}$ liczbę wszystkich par obu rodzajów.
-W~pracy \cite{jain2004} te same błędy określono jako współczynniki fałszywego dopasowania i~fałszywego niedopasowania.
+Jain i~współautorzy \cite{jain2004} określają te same błędy jako współczynniki fałszywego dopasowania i~fałszywego niedopasowania.
 
 Oba współczynniki zależą od progu, ponieważ jego przesunięcie zmniejsza jeden z~nich kosztem wzrostu drugiego \cite{jain2004}.
-W~systemach o~wysokim poziomie bezpieczeństwa ważniejszy jest mały FAR, natomiast w~innych zastosowaniach można dopuścić więcej błędnych akceptacji w~zamian za mniejszą liczbę odrzuceń prawdziwych użytkowników.
+W~systemach o~wysokim poziomie bezpieczeństwa ważniejszy jest mały FAR, natomiast w~innych zastosowaniach można dopuścić więcej błędnych akceptacji w~zamian za mniejszą liczbę odrzuceń prawdziwych użytkowników \cite{jain2004}.
 Do porównywania systemów niezależnie od wybranego progu stosuje się równy współczynnik błędów EER (ang. \textit{equal error rate}), określony jako wartość błędu w~punkcie, w~którym FAR i~FRR są sobie równe \cite{kalera2004}.
 W~pracach dotyczących podpisów podaje się również osobno odsetek zaakceptowanych fałszerstw wykwalifikowanych oraz średni błąd AER (ang. \textit{average error rate}), będący średnią z~FRR i~tego odsetka \cite{hafemann2017review}.
 
@@ -252,7 +242,7 @@ Stosowano między innymi cechy geometryczne (wysokość, szerokość, pole podpi
 Cechy te mogą opisywać cały podpis albo jego fragmenty, wyznaczane najczęściej przez podział obrazu na siatkę.
 Mimo wielu propozycji żaden sposób wyznaczania cech nie okazał się wyraźnie najlepszy w~weryfikacji podpisu \cite{hafemann2017features}, a~do klasyfikacji używano głównie ukrytych modeli Markowa, maszyn wektorów nośnych (ang. \textit{support vector machine}, SVM) oraz sieci neuronowych \cite{hafemann2017review}.
 
-Przykładem metody klasycznej jest praca \cite{kalera2004}, w~której przedstawiono również zbiór CEDAR.
+Przykładem metody klasycznej jest praca Kalery i~współautorów \cite{kalera2004}, w~której przedstawiono również zbiór CEDAR.
 Autorzy wyznaczali z~obrazów zbinaryzowanych cechy gradientowe, strukturalne i~opisujące wklęsłości podpisu, łącząc je w~wektor 1024 bitów.
 Podobieństwo dwóch podpisów obliczano miarą korelacji, natomiast decyzję podejmowano na podstawie rozkładów podobieństwa par podpisów tej samej osoby i~par z~fałszerstwem.
 W~ten sposób uzyskano na zbiorze CEDAR EER równy 21,9\%, jednak do treningu i~testu użyto różnych podpisów tych samych osób, przez co wynik ten nie odpowiada sytuacji, w~której system weryfikuje podpisy nowych osób.
@@ -260,7 +250,7 @@ W~ten sposób uzyskano na zbiorze CEDAR EER równy 21,9\%, jednak do treningu i~
 \subsubsection*{Metody oparte na uczeniu cech}
 
 W~ostatnich latach coraz częściej stosuje się metody, które nie wymagają projektowania cech, ponieważ uczą się ich bezpośrednio z~pikseli obrazu \cite{hafemann2017review}.
-W~pracy \cite{hafemann2017features} sieć splotową wytrenowano na podpisach jednej grupy osób, ucząc ją rozpoznawania autora podpisu, a~w~jednym z~wariantów także odróżniania podpisów prawdziwych od fałszerstw.
+W~pracy Hafemanna i~współautorów \cite{hafemann2017features} sieć splotową wytrenowano na podpisach jednej grupy osób, ucząc ją rozpoznawania autora podpisu, a~w~jednym z~wariantów także odróżniania podpisów prawdziwych od fałszerstw.
 Wytrenowana sieć służyła następnie do wyznaczania cech podpisów innych osób, a~dla każdej z~nich trenowano osobny klasyfikator SVM.
 Cechy uczone są zatem niezależnie od autora, natomiast klasyfikacja odbywa się zależnie od autora.
 Przed podaniem do sieci podpis umieszczano w~środku dużego obrazu według środka masy, usuwano tło metodą Otsu, odwracano jasność i~zmniejszano obraz do rozmiaru wejścia sieci.
@@ -269,7 +259,7 @@ Metoda ta osiągnęła najlepsze w~tamtym czasie wyniki na kilku zbiorach podpis
 Wyniki wybranych metod na zbiorze CEDAR, zestawione na podstawie przeglądu \cite{hafemann2017review}, przedstawiono w~\textit{tabeli~\ref{Tab:cedar_literatura}}.
 Z~wyjątkiem metody z~uczeniem cech wszystkie wymienione metody opierają się na cechach projektowanych ręcznie.
 
-\begin{table}[ht]
+\begin{table}[H]
 \caption{Wyniki wybranych metod na zbiorze CEDAR według \cite{hafemann2017review} (błąd AER, a~dla uczenia cech EER, w~procentach)}
 \centering
 	\begin{tabular}{|l|c|c|c|}
@@ -299,7 +289,7 @@ W~typowej warstwie sieci splotowej po splocie stosuje się nieliniową funkcję 
 Warstwa łącząca zmniejsza rozmiar map cech \cite{dey2017}, a~jednocześnie sprawia, że wynik tylko w~niewielkim stopniu zależy od małych przesunięć obrazu \cite{goodfellow2016}.
 Cała sieć składa się zwykle z~kilku takich bloków, po których następują warstwy w~pełni połączone, a~jej wagi dobiera się metodą spadku gradientu, obliczając gradient przez propagację wsteczną na kolejnych porcjach danych treningowych \cite{dey2017}.
 
-Kolejne warstwy sieci splotowej uczą się coraz bardziej złożonych cech, od prostych cech niskiego poziomu w~pierwszych warstwach do bardziej ogólnych reprezentacji w~warstwach dalszych \cite{hadsell2006}.
+Sieć splotowa działa bezpośrednio na pikselach obrazu i~w~jednym procesie uczy się zarówno prostych cech niskiego poziomu, jak i~bardziej ogólnych reprezentacji \cite{hadsell2006}.
 W~przypadku podpisów sieć splotowa, podobnie jak metody z~ręcznie projektowanymi cechami, wyznacza cechy lokalnie, w~nakładających się fragmentach obrazu, przy czym sposób ich wyznaczania nie jest ustalony z~góry, lecz uczony z~danych \cite{hafemann2017features}.
 Duże sieci uczone na niewielkich zbiorach danych łatwo jednak dopasowują się do danych treningowych, zamiast uczyć się ogólnych zależności, co nazywa się przeuczeniem \cite{shorten2019}.
 Zastosowane w~pracy metody ograniczania przeuczenia, takie jak porzucanie, normalizacja wsadowa i~augmentacja danych, opisano w~rozdziale~\ref{Sec:model}.
@@ -309,7 +299,7 @@ Zastosowane w~pracy metody ograniczania przeuczenia, takie jak porzucanie, norma
 
 \subsubsection*{Sieć syjamska}
 
-Sieć syjamską zaproponowano w~pracy \cite{bromley1993} właśnie z~myślą o~weryfikacji podpisu \cite{li2022}.
+Sieć syjamską zaproponowali Bromley i~współautorzy \cite{bromley1993} właśnie z~myślą o~weryfikacji podpisu \cite{li2022}.
 Składała się ona z~dwóch jednakowych podsieci, wyznaczających cechy dwóch podpisów, oraz neuronu wyjściowego, który mierzył odległość między otrzymanymi wektorami cech \cite{bromley1993}.
 Obie podsieci miały identyczne wagi, a~jako miarę odległości przyjęto cosinus kąta między wektorami.
 Była to weryfikacja dynamiczna, gdyż podpisy pochodziły z~tabletu.
@@ -320,12 +310,12 @@ Przy progu wykrywającym 80\% fałszerstw system akceptował 95,5\% podpisów pr
 W~ogólnym ujęciu cechy dwóch próbek wyznaczają w~sieci syjamskiej dwie gałęzie o~tej samej budowie i~tych samych wagach, a~otrzymane cechy są następnie porównywane i~na tej podstawie podejmowana jest decyzja, na przykład przez porównanie z~progiem \cite{li2022}.
 Jej odmianą jest sieć pseudosyjamska, w~której gałęzie nie mają wspólnych wag, stosowana na przykład dla danych różnego rodzaju.
 Zaproponowano również sieci z~większą liczbą gałęzi, takie jak sieć trójkowa (ang. \textit{triplet network}), porównująca próbkę wzorcową jednocześnie z~próbką tej samej klasy i~próbką innej klasy.
-Sieć syjamska uczy się na parach próbek, a~z~$N$ próbek można utworzyć $N(N-1)/2$ par, dzięki czemu dobrze sprawdza się przy małej liczbie danych.
+Sieć syjamska uczy się na parach próbek, a~z~$N$ próbek można utworzyć $N(N-1)/2$ par, dzięki czemu dobrze sprawdza się przy małej liczbie danych \cite{li2022}.
 W~przypadku zbioru CEDAR 24 podpisy jednej osoby dają 276 par podpisów prawdziwych.
 
 \subsubsection*{Funkcja straty kontrastowej}
 
-Do trenowania sieci syjamskich często stosuje się funkcję straty kontrastowej, opisaną w~pracy \cite{hadsell2006}.
+Do trenowania sieci syjamskich często stosuje się funkcję straty kontrastowej, opisaną przez Hadsell i~współautorów \cite{hadsell2006}.
 Strata obliczana jest dla par próbek i~w~przypadku par podobnych rośnie wraz z~odległością między ich wektorami cech, natomiast dla par niepodobnych jest dodatnia tylko wtedy, gdy odległość jest mniejsza od ustalonego marginesu.
 W~efekcie sieć uczy się przyciągać do siebie wektory próbek podobnych i~odpychać wektory próbek niepodobnych, ale nie dalej niż na odległość marginesu.
 Składnik dla par niepodobnych jest niezbędny, ponieważ bez niego najmniejszą stratę dawałoby przypisanie wszystkim próbkom tego samego wektora.
@@ -357,7 +347,7 @@ Podobnie sieć wykrywająca zapalenie płuc na zdjęciach rentgenowskich zamiast
 Skróty wynikają z~systematycznych zależności w~danych, na przykład między obiektem a~tłem, określanych jako obciążenie zbioru danych (ang. \textit{dataset bias}) \cite{geirhos2020}.
 Sieć wykorzystuje dowolną cechę wystarczającą do rozróżnienia klas w~danym zbiorze, a~na to, której cechy się nauczy, wpływają także jej budowa, funkcja straty i~sposób optymalizacji.
 Zbiór testowy pochodzi zwykle z~tego samego źródła co treningowy, przez co skrót daje dobre wyniki również na teście i~łatwo go przeoczyć.
-Autorzy pracy \cite{geirhos2020} zalecają ostrożną interpretację wyników oraz sprawdzanie, czy prosta metoda, niekorzystająca z~zamierzonych cech, nie osiąga zaskakująco dobrego wyniku.
+Geirhos i~współautorzy \cite{geirhos2020} zalecają ostrożną interpretację wyników oraz sprawdzanie, czy prosta metoda, niekorzystająca z~zamierzonych cech, nie osiąga zaskakująco dobrego wyniku.
 
 Z~punktu widzenia niniejszej pracy szczególnie istotne jest to, że w~zbiorach podpisów podpisy prawdziwe i~fałszerstwa zbiera się w~różny sposób. Osoby składają swoje podpisy w~jednej lub kilku sesjach, natomiast fałszerstwa powstają w~osobnym procesie, w~którym inne osoby naśladują pokazane im podpisy \cite{hafemann2017review}.
 Różnice wynikające ze sposobu zbierania danych, na przykład w~rodzaju długopisu czy warunkach skanowania, mogą zatem stać się dla sieci skrótem, pozwalającym odróżnić fałszerstwa bez analizy kształtu podpisu.
@@ -376,7 +366,7 @@ Fałszerstwa przygotowało około 20 innych osób, które miały jak najdokładn
 Podpisy zeskanowano z~rozdzielczością 300 dpi w~8-bitowej skali szarości i~zapisano w~formacie PNG \cite{kalera2004}.
 Podstawowe parametry zbioru zestawiono w~\textit{tabeli \ref{Tab:cedar}}.
 
-\begin{table}[ht]
+\begin{table}[H]
 \caption{Podstawowe parametry zbioru CEDAR}
 \centering
 	\begin{tabular}{|l|c|}
@@ -394,15 +384,15 @@ Podstawowe parametry zbioru zestawiono w~\textit{tabeli \ref{Tab:cedar}}.
 \label{Tab:cedar}
 \end{table}
 
-Zbiór CEDAR jest często wykorzystywany w~pracach dotyczących weryfikacji podpisu, między innymi w~\cite{dey2017,hafemann2017features}, dzięki czemu wyniki uzyskane w~niniejszej pracy można porównać z~wynikami innych autorów.
+Zbiór CEDAR jest często wykorzystywany w~pracach dotyczących weryfikacji podpisu, między innymi przez Deya i~współautorów \cite{dey2017} oraz Hafemanna i~współautorów \cite{hafemann2017features}, dzięki czemu wyniki uzyskane w~niniejszej pracy można porównać z~wynikami innych autorów.
 
 W~pracy użyto kopii zbioru udostępnionej w~serwisie Kaggle \cite{cedarkaggle}.
 Obrazy podzielone są na dwa katalogi: \texttt{full\_org} z~podpisami prawdziwymi oraz \texttt{full\_forg} z~fałszerstwami.
 Nazwa pliku zawiera numer osoby i~numer podpisu, na przykład \texttt{original\_1\_5.png} to piąty prawdziwy podpis osoby nr~1, a~\texttt{forgeries\_1\_5.png} to piąte fałszerstwo jej podpisu.
-Według autorów zbioru wszystkie obrazy zapisano w~skali szarości \cite{kalera2004}, jednak w~użytej kopii część plików ma inne tryby kolorów, co opisano w~podrozdziale \ref{Subsec:eksploracja}.
+W~użytej kopii część plików ma jednak inne tryby kolorów niż skala szarości podana przez autorów zbioru, co opisano w~podrozdziale \ref{Subsec:eksploracja}.
 Na \textit{rys. \ref{Fig:cedar_przyklad}} przedstawiono przykładowe podpisy jednej osoby ze zbioru.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{figures/cedar_przyklad.png}
 	\caption{Przykładowe podpisy jednej osoby ze zbioru CEDAR: dwa podpisy prawdziwe (a, b) i~fałszerstwo wykwalifikowane (c)}
@@ -428,7 +418,7 @@ Kolor nie niesie informacji o~kształcie podpisu i~przy wczytywaniu wszystkie ob
 
 Obrazy w~zbiorze nie mają wspólnego rozmiaru.
 Wśród 1320 podpisów prawdziwych występuje 1095 różnych rozmiarów, a~wśród fałszerstw 1006.
-Mediana rozmiaru wynosi 577~$\times$~349 pikseli dla podpisów prawdziwych i~576~$\times$~336 pikseli dla fałszerstw (szerokość~$\times$~wysokość), a~szerokość obrazów waha się od 264 do 888 pikseli.
+Mediana rozmiaru wynosi 349~$\times$~577 pikseli dla podpisów prawdziwych i~336~$\times$~576 pikseli dla fałszerstw (wysokość~$\times$~szerokość), a~szerokość obrazów waha się od 264 do 888 pikseli.
 Sieć wymaga obrazów o~jednakowym rozmiarze i~wszystkie obrazy trzeba przeskalować.
 Podpisy są przy tym wyraźnie szersze niż wyższe (proporcja około 1,7:1), w~związku z~czym wejście sieci powinno mieć kształt prostokąta, a~nie kwadratu.
 Okazało się również, że 85,4\% rozmiarów występujących wśród podpisów prawdziwych i~78,1\% wśród fałszerstw pojawia się tylko u~jednej osoby, przez co rozmiar obrazu niemal jednoznacznie wskazuje osobę, do której należy podpis.
@@ -442,7 +432,7 @@ Najważniejszym wynikiem analizy okazała się różnica w~jasności tła międz
 Dla każdego obrazu obliczono medianę jasności pikseli. Podpis zajmuje tylko niewielką część pikseli, dzięki czemu mediana odpowiada w~przybliżeniu jasności tła.
 Rozkład tej wartości przedstawiono na \textit{rys.~\ref{Fig:tlo_histogram}}.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.8\textwidth]{figures/tlo_histogram.png}
 	\caption{Rozkład mediany jasności obrazów dla podpisów prawdziwych i~fałszerstw w~zbiorze CEDAR}
@@ -460,7 +450,7 @@ Obrazy przeskalowano do rozmiaru 128~$\times$~128 pikseli i~dla wszystkich par o
 Średnia korelacja wyniosła 0,158 (odchylenie standardowe 0,090) dla par dwóch podpisów prawdziwych tej samej osoby, 0,104 (0,069) dla par z~fałszerstwem wykwalifikowanym oraz 0,083 (0,061) dla par podpisów dwóch różnych osób.
 Rozkłady te w~dużym stopniu się nakładają.
 Korelację potraktowano jako miarę podobieństwa i~wybrano próg, przy którym odsetek błędnie odrzuconych par prawdziwych jest równy odsetkowi błędnie zaakceptowanych par fałszywych.
-Błąd w~tym punkcie, nazywany równym współczynnikiem błędów (ang. \textit{equal error rate}, EER), wyniósł 38,0\% dla fałszerstw wykwalifikowanych i~32,3\% dla fałszerstw losowych.
+Błąd w~tym punkcie, czyli EER, wyniósł 38,0\% dla fałszerstw wykwalifikowanych i~32,3\% dla fałszerstw losowych.
 Prosta metoda myli się w~około jednej trzeciej przypadków, co uzasadnia zastosowanie sieci neuronowej.
 Wynik ten posłuży również jako punkt odniesienia przy ocenie sieci w~rozdziale~\ref{Sec:wyniki}.
 
@@ -471,7 +461,7 @@ Zgodnie z~podejściem niezależnym od autora, opisanym w~podrozdziale~\ref{Subse
 Osoby ze zbioru CEDAR podzielono losowo na trzy rozłączne grupy: 35 osób do zbioru treningowego, 10 do walidacyjnego i~10 do testowego.
 Liczbę podpisów w~każdym ze zbiorów przedstawiono w~\textit{tabeli \ref{Tab:podzial}}.
 
-\begin{table}[ht]
+\begin{table}[H]
 \caption{Podział zbioru CEDAR na zbiory treningowy, walidacyjny i~testowy}
 \centering
 	\begin{tabular}{|l|c|c|c|}
@@ -494,8 +484,8 @@ Losowanie wykonano z~ustalonym ziarnem generatora liczb losowych (ang. \textit{s
 Ostateczną skuteczność modelu oceniono także walidacją krzyżową, w~której każda osoba raz należy do zbioru testowego (podrozdział~\ref{Subsec:cv}).
 
 W~literaturze stosowane są różne sposoby podziału zbioru CEDAR.
-Na przykład w~pracy \cite{dey2017} do treningu użyto 50 osób, a~do testu 5.
-Z~kolei w~pracy \cite{kalera2004} podzielono podpisy, a~nie osoby, i~16 podpisów każdej osoby użyto do treningu, a~8 do testu, tak że te same osoby występowały w~obu zbiorach.
+Na przykład Dey i~współautorzy \cite{dey2017} do treningu użyli 50 osób, a~do testu 5.
+Z~kolei Kalera i~współautorzy \cite{kalera2004} podzielili podpisy, a~nie osoby, i~16 podpisów każdej osoby użyli do treningu, a~8 do testu, tak że te same osoby występowały w~obu zbiorach.
 Wyniki uzyskane przy różnych sposobach podziału nie są przez to bezpośrednio porównywalne, co uwzględniono przy analizie wyników w~rozdziale~\ref{Sec:wyniki}.
 
 \subsection{Budowa par podpisów}
@@ -510,13 +500,13 @@ Z~24 podpisów można utworzyć 276 różnych par, z~których dla każdej osoby 
 Pary negatywne z~fałszerstwami wykwalifikowanymi utworzono, łącząc podpis prawdziwy osoby z~fałszerstwem jej podpisu.
 Spośród 576 możliwych połączeń (24~$\times$~24) dla każdej osoby wylosowano 24 pary.
 Pary negatywne z~fałszerstwami losowymi utworzono, łącząc każdy z~24 podpisów prawdziwych osoby z~losowo wybranym podpisem prawdziwym innej osoby z~tego samego zbioru.
-Taki sposób symulowania fałszerstw losowych, w~którym rolę fałszerstwa pełni prawdziwy podpis innej osoby, zastosowano już w~pracy, w~której zaproponowano sieci syjamskie \cite{bromley1993}.
+Taki sposób symulowania fałszerstw losowych, w~którym rolę fałszerstwa pełni prawdziwy podpis innej osoby, zastosowali już Bromley i~współautorzy \cite{bromley1993}, proponując sieć syjamską.
 W~pracy nie uwzględniono fałszerstw prostych, w~których fałszerz zna imię i~nazwisko osoby, ale nie zna jej podpisu \cite{hafemann2017review}, ponieważ zbiór CEDAR ich nie zawiera.
 
 W~ten sposób dla każdej osoby powstało 48 par pozytywnych i~48 par negatywnych (24 z~fałszerstwami wykwalifikowanymi i~24 z~fałszerstwami losowymi), dzięki czemu obie klasy są równoliczne i~sieć nie faworyzuje żadnej z~nich.
 Liczbę par w~poszczególnych zbiorach przedstawiono w~\textit{tabeli \ref{Tab:pary}}.
 
-\begin{table}[ht]
+\begin{table}[H]
 \caption{Liczba par podpisów w~zbiorach treningowym, walidacyjnym i~testowym}
 \centering
 	\begin{tabular}{|l|c|c|c|c|}
@@ -559,7 +549,7 @@ Z~tego względu przed podaniem do sieci każdy obraz przechodzi przez te same kr
 Wszystkie kroki zaimplementowano w~języku Python z~użyciem bibliotek OpenCV i~NumPy.
 Kolejne kroki dla przykładowego podpisu prawdziwego i~fałszerstwa przedstawiono na \textit{rys.~\ref{Fig:przygotowanie}}.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{figures/przygotowanie_obrazow.png}
 	\caption{Kolejne kroki przygotowania obrazu dla podpisu prawdziwego (dwa górne wiersze) i~fałszerstwa wykwalifikowanego (dwa dolne wiersze) osoby nr~15: a)~oryginał, b)~po usunięciu tła, c)~po wyrównaniu atramentu, d)~po dopasowaniu do rozmiaru 128~$\times$~256, e)~po odwróceniu jasności}
@@ -583,7 +573,8 @@ Obraz nie jest przy tym binaryzowany, dzięki czemu sieć otrzymuje informację 
 W~kodzie próg wyznacza funkcja \texttt{cv2.threshold} z~biblioteki OpenCV z~opcją \texttt{THRESH\_OTSU}.
 Kod funkcji usuwającej tło przedstawiono na \textit{listingu~\ref{Lst:tlo}}.
 
-\begin{lstlisting}[language=Python, float=htb, caption={Funkcja usuwająca tło obrazu metodą Otsu}, label={Lst:tlo}]
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Funkcja usuwająca tło obrazu metodą Otsu}, label={Lst:tlo}]
 def remove_background(img):
     threshold, _ = cv2.threshold(img, 0, 255,
                                  cv2.THRESH_BINARY + cv2.THRESH_OTSU)
@@ -591,6 +582,7 @@ def remove_background(img):
     result[img > threshold] = 255
     return result, threshold
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 Próg wyznaczany jest w~liniach 2--3, a~w~linii 5 wszystkie piksele jaśniejsze od progu otrzymują wartość 255.
 Funkcja zwraca również wartość progu (linia 6), którą wykorzystano w~analizie progów opisanej poniżej.
@@ -606,6 +598,14 @@ Podpis zajmuje wtedy możliwie dużą część wejścia sieci, ale każdy podpis
 W~drugim do wejścia sieci dopasowywany jest cały obraz po usunięciu tła, podobnie jak w~pracy \cite{dey2017}.
 W~trzecim podpis jest umieszczany na białym tle o~rozmiarze 730~$\times$~1460 pikseli, większym niż największy podpis w~zbiorze, tak aby jego środek masy znalazł się w~środku tła, jak w~pracy \cite{hafemann2017features}.
 Wszystkie podpisy są wtedy skalowane w~tej samej skali, ale na wejściu sieci zajmują niewielką część obrazu.
+Wszystkie trzy sposoby przedstawiono na \textit{rys.~\ref{Fig:kadrowanie}}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figures/kadrowanie.png}
+	\caption{Obraz wejściowy sieci przed odwróceniem jasności dla podpisu prawdziwego i~fałszerstwa wykwalifikowanego osoby nr~15 przy trzech sposobach wyboru obszaru obrazu: a)~przycięcie do podpisu, b)~cały obraz, c)~środek masy na stałym tle}
+	\label{Fig:kadrowanie}
+\end{figure}
 
 Warianty porównano doświadczalnie, a~wyniki przedstawiono w~rozdziale~\ref{Sec:wyniki}.
 Najmniejszy błąd na zbiorze walidacyjnym uzyskano dla całego obrazu i~ten wariant przyjęto jako podstawowy.
@@ -613,7 +613,7 @@ Najmniejszy błąd na zbiorze walidacyjnym uzyskano dla całego obrazu i~ten war
 \subsubsection*{Wyrównanie ciemności atramentu}
 
 Po usunięciu tła okazało się, że podpisy prawdziwe i~fałszerstwa różnią się także ciemnością kresek.
-Podpisy jednej osoby zbierano w~jednej sesji tym samym długopisem, a~fałszerstwa powstawały w~innych warunkach.
+Podpisy prawdziwe i~fałszerstwa powstawały w~osobnych procesach (podrozdział~\ref{Subsec:skroty}), prawdopodobnie także przy użyciu innych długopisów.
 Mediana różnicy ciemności atramentu wynosiła 3 dla par dwóch podpisów prawdziwych tej samej osoby i~18 dla par z~fałszerstwem.
 Porównanie samej ciemności atramentu, bez analizy kształtu podpisu, dawało dla fałszerstw wykwalifikowanych EER równy 21,1\%.
 
@@ -625,7 +625,8 @@ Różnica nie zniknęła całkowicie, co prawdopodobnie wynika z~różnej grubo�
 
 Przeskalowanie wykonuje funkcja przedstawiona na \textit{listingu~\ref{Lst:atrament}}.
 
-\begin{lstlisting}[language=Python, float=htb, caption={Funkcja wyrównująca ciemność atramentu}, label={Lst:atrament}]
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Funkcja wyrównująca ciemność atramentu}, label={Lst:atrament}]
 def normalize_ink(img, target=INK_TARGET):
     mask = img < 255
     if not mask.any():
@@ -636,6 +637,7 @@ def normalize_ink(img, target=INK_TARGET):
     result = 255.0 - darkness
     return np.clip(result, 0, 255).astype(np.uint8)
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 Maska \texttt{mask} wskazuje piksele podpisu, ciemniejsze od białego tła (linia 2).
 Jeśli na obrazie nie ma żadnego piksela podpisu, obraz jest zwracany bez zmian (linie 3--4).
@@ -679,7 +681,7 @@ Każda gałąź zamienia obraz podpisu na wektor liczb, nazywany wektorem cech, 
 Dzięki wspólnym wagom oba podpisy są przetwarzane w~dokładnie ten sam sposób, a~w~implementacji wystarczy jedna sieć, przez którą kolejno przechodzą oba obrazy pary.
 Schemat działania sieci przedstawiono na \textit{rys.~\ref{Fig:schemat_sieci}}.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 	\centering
 	\begin{tikzpicture}[>=stealth,
 		every node/.style={font=\footnotesize\linespread{1}\selectfont},
@@ -706,12 +708,13 @@ Schemat działania sieci przedstawiono na \textit{rys.~\ref{Fig:schemat_sieci}}.
 	\label{Fig:schemat_sieci}
 \end{figure}
 
-Gałąź sieci jest splotową siecią neuronową (ang. \textit{convolutional neural network}, CNN) złożoną z~czterech bloków.
+Gałąź sieci jest siecią splotową złożoną z~czterech bloków.
 Każdy blok zawiera warstwę splotową, normalizację wsadową (ang. \textit{batch normalization}) \cite{ioffe2015}, funkcję aktywacji ReLU oraz warstwę łączącą (ang. \textit{max pooling}), która zmniejsza wysokość i~szerokość mapy cech dwukrotnie.
 Pierwsza warstwa splotowa ma filtry o~rozmiarze 5~$\times$~5, a~pozostałe 3~$\times$~3.
 W~kodzie blok jest funkcją zwracającą cztery warstwy połączone kolejno w~obiekcie \texttt{nn.Sequential} biblioteki PyTorch, co przedstawiono na \textit{listingu~\ref{Lst:blok}}.
 
-\begin{lstlisting}[language=Python, float=htb, caption={Funkcja tworząca blok splotowy}, label={Lst:blok}]
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Funkcja tworząca blok splotowy}, label={Lst:blok}]
 def conv_block(in_channels, out_channels, kernel_size):
     return nn.Sequential(
         nn.Conv2d(in_channels, out_channels, kernel_size,
@@ -721,6 +724,7 @@ def conv_block(in_channels, out_channels, kernel_size):
         nn.MaxPool2d(2),
     )
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 Warstwa splotowa (linie 3--4) ma dopełnienie \texttt{padding} równe połowie rozmiaru filtra, dzięki czemu splot nie zmienia wysokości i~szerokości mapy cech.
 Zmniejsza je dopiero warstwa łącząca w~linii 7, a~między nimi znajdują się normalizacja wsadowa i~funkcja ReLU (linie 5--6).
@@ -729,7 +733,7 @@ Po czterech blokach mapy cech są uśredniane do siatki 2~$\times$~4, a~otrzyman
 Wektor jest na końcu normalizowany do długości 1, dzięki czemu odległość między dwoma wektorami zawsze mieści się w~przedziale od 0 do 2.
 Budowę jednej gałęzi przedstawiono w~\textit{tabeli~\ref{Tab:siec}} i~na \textit{rys.~\ref{Fig:architektura}}.
 
-\begin{table}[ht]
+\begin{table}[H]
 \caption{Budowa jednej gałęzi sieci syjamskiej dla wejścia o~rozmiarze 128~$\times$~256}
 \centering
 	\begin{tabular}{|l|l|c|r|}
@@ -752,7 +756,7 @@ Budowę jednej gałęzi przedstawiono w~\textit{tabeli~\ref{Tab:siec}} i~na \tex
 \label{Tab:siec}
 \end{table}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 	\centering
 	\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[font=\linespread{1}\fontsize{8}{9.5}\selectfont, >=stealth]
@@ -806,6 +810,16 @@ Budowę jednej gałęzi przedstawiono w~\textit{tabeli~\ref{Tab:siec}} i~na \tex
 	\label{Fig:architektura}
 \end{figure}
 
+Przykładowe mapy cech po kolejnych blokach dla podpisu prawdziwego osoby nr~15 przedstawiono na \textit{rys.~\ref{Fig:mapy_cech}}.
+Po pierwszym bloku mapy dokładnie odwzorowują kształt kresek, a~po kolejnych mają coraz mniejszą rozdzielczość, przez co po czwartym bloku widoczne są już tylko jasne obszary w~miejscach niektórych fragmentów podpisu.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{figures/mapy_cech.png}
+	\caption{Obraz wejściowy sieci po odwróceniu jasności oraz po cztery mapy cech o~największej średniej wartości po każdym bloku splotowym dla podpisu prawdziwego osoby nr~15; każda mapa ma własną skalę kolorów, a~przy numerze bloku podano wysokość $\times$ szerokość map}
+	\label{Fig:mapy_cech}
+\end{figure}
+
 Uśrednianie do stałej siatki 2~$\times$~4 sprawia, że liczba wartości przekazywanych do warstwy w~pełni połączonej nie zależy od rozmiaru obrazu wejściowego.
 Dzięki temu tę samą sieć można stosować bez zmian dla różnych rozmiarów wejścia, co wykorzystano w~rozdziale~\ref{Sec:wyniki}.
 Normalizacja wsadowa w~czasie treningu korzysta ze średniej i~wariancji obliczonych na bieżącej porcji danych, a~w~czasie oceny z~wartości uśrednionych podczas całego treningu \cite{ioffe2015}.
@@ -821,7 +835,8 @@ Mała odległość oznacza, że podpisy są podobne, a~duża, że się różnią
 
 W~kodzie gałąź sieci jest klasą \texttt{SignatureNet}, którą przedstawiono na \textit{listingu~\ref{Lst:siec}}.
 
-\begin{lstlisting}[language=Python, float=htb, caption={Klasa gałęzi sieci syjamskiej}, label={Lst:siec}]
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Klasa gałęzi sieci syjamskiej}, label={Lst:siec}]
 class SignatureNet(nn.Module):
     def __init__(self, embedding_dim=128, dropout=0.3):
         super().__init__()
@@ -844,6 +859,7 @@ class SignatureNet(nn.Module):
     def forward(self, a, b):
         return F.pairwise_distance(self.embed(a), self.embed(b))
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 W~konstruktorze klasy (linie 2--12) tworzone są cztery bloki splotowe, warstwa uśredniająca, warstwa porzucania i~warstwa w~pełni połączona, w~tej samej kolejności co w~\textit{tabeli~\ref{Tab:siec}}.
 Metoda \texttt{embed} (linie 14--18) odpowiada gałęzi $f$.
@@ -871,12 +887,14 @@ W~porównaniu z~pracą \cite{hadsell2006} zamieniono oznaczenie etykiet i~pomini
 
 Funkcję straty ze wzoru (\ref{Eq:strata}) przedstawiono na \textit{listingu~\ref{Lst:strata}}.
 
-\begin{lstlisting}[language=Python, float=htb, caption={Funkcja straty kontrastowej}, label={Lst:strata}]
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Funkcja straty kontrastowej}, label={Lst:strata}]
 def contrastive_loss(distance, label, margin=1.0):
     positive = label * distance.pow(2)
     negative = (1 - label) * F.relu(margin - distance).pow(2)
     return (positive + negative).mean()
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 Składnik dla par pozytywnych jest kwadratem odległości (linia 2), a~składnik dla par negatywnych kwadratem różnicy między marginesem a~odległością, w~której wartości ujemne zamieniane są na zero funkcją \texttt{relu} (linia 3).
 Etykieta \texttt{label} jest równa 1 dla par pozytywnych i~0 dla negatywnych, dzięki czemu dla każdej pary liczy się tylko jeden ze składników.
@@ -892,7 +910,8 @@ Pary walidacyjne i~testowe były stałe.
 
 Jedną epokę treningu wykonuje funkcja \texttt{train\_one\_epoch} przedstawiona na \textit{listingu~\ref{Lst:epoka}}.
 
-\begin{lstlisting}[language=Python, float=htb, caption={Funkcja wykonująca jedną epokę treningu}, label={Lst:epoka}]
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Funkcja wykonująca jedną epokę treningu}, label={Lst:epoka}]
 def train_one_epoch(model, loader, optimizer, margin):
     model.train()
     total = 0.0
@@ -905,6 +924,7 @@ def train_one_epoch(model, loader, optimizer, margin):
         total += loss.item() * len(y)
     return total / len(loader.dataset)
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 Metoda \texttt{train} w~linii 2 włącza tryb treningu, w~którym aktywna jest warstwa porzucania, a~normalizacja wsadowa korzysta z~bieżącej porcji danych.
 Dla każdej porcji par (linia 4) zerowane są gradienty z~poprzedniego kroku (linia 6), obliczana jest strata (linia 7), następnie gradienty (metoda \texttt{backward}, linia 8) i~zmiana wag przez optymalizator (metoda \texttt{step}, linia 9).
@@ -972,7 +992,7 @@ Eksperymenty opisano w~kolejności, w~jakiej je wykonywano.
 Na początku obrazy były przycinane do prostokąta zawierającego podpis. W~efekcie eksperymenty dotyczące par treningowych i~augmentacji przeprowadzono z~przycinaniem, a~sposób wyboru obszaru obrazu porównano później.
 Wyniki wszystkich wariantów zestawiono w~\textit{tabeli~\ref{Tab:warianty}}.
 
-\begin{table}[ht]
+\begin{table}[H]
 \caption{Wyniki wariantów modelu na stałym podziale osób (EER w~procentach, średnia $\pm$ odchylenie standardowe z~trzech treningów; pierwsza grupa z~przycinaniem do podpisu, trzecia z~całym obrazem)}
 \centering
 	\begin{tabular}{|l|c|c|c|}
@@ -980,12 +1000,13 @@ Wyniki wszystkich wariantów zestawiono w~\textit{tabeli~\ref{Tab:warianty}}.
 		Wariant & Walidacja & Wykwalifikowane & Losowe \\
 		\hline
 		stałe pary, bez augmentacji & 18,8 $\pm$ 1,6 & 23,7 $\pm$ 3,8 & 16,5 $\pm$ 2,8 \\
-		nowe pary w~każdej epoce & 19,3 $\pm$ 2,2 & 24,6 $\pm$ 3,0 & 16,1 $\pm$ 1,4 \\
+		nowe pary w~każdej epoce & 19,3 $\pm$ 2,2 & 24,5 $\pm$ 3,0 & 16,1 $\pm$ 1,4 \\
 		augmentacja geometryczna & 14,2 $\pm$ 0,8 & 20,3 $\pm$ 1,9 & 11,1 $\pm$ 0,6 \\
 		augmentacja z~pogrubianiem kresek & 14,9 $\pm$ 0,3 & 23,0 $\pm$ 2,0 & 13,5 $\pm$ 1,4 \\
 		\hline
 		cały obraz & 13,5 $\pm$ 0,9 & 17,2 $\pm$ 0,5 & 12,5 $\pm$ 1,2 \\
-		środek masy na dużym tle & 18,7 $\pm$ 0,7 & 26,2 $\pm$ 0,7 & 17,3 $\pm$ 3,1 \\
+		przycięty podpis w~stałej skali & 15,4 $\pm$ 1,8 & 21,0 $\pm$ 4,0 & 14,0 $\pm$ 2,5 \\
+		środek masy na dużym tle & 18,8 $\pm$ 0,7 & 26,2 $\pm$ 0,7 & 17,3 $\pm$ 3,1 \\
 		\hline
 		wejście 64~$\times$~128 & 16,9 $\pm$ 1,1 & 16,9 $\pm$ 1,9 & 13,7 $\pm$ 1,3 \\
 		wejście 128~$\times$~216 & 14,1 $\pm$ 0,4 & 16,6 $\pm$ 1,8 & 15,2 $\pm$ 1,3 \\
@@ -1000,14 +1021,14 @@ Wyniki wszystkich wariantów zestawiono w~\textit{tabeli~\ref{Tab:warianty}}.
 W~pierwszym wariancie sieć trenowano na stałych parach treningowych z~\textit{tabeli~\ref{Tab:pary}}.
 W~drugim na początku każdej epoki losowano nowe pary, tak jak opisano w~podrozdziale~\ref{Subsec:trening}.
 Oba warianty trenowano bez augmentacji.
-Średni EER dla fałszerstw wykwalifikowanych wyniósł 23,7\% dla stałych par i~24,6\% dla nowych par, a~dla fałszerstw losowych odpowiednio 16,5\% i~16,1\%.
+Średni EER dla fałszerstw wykwalifikowanych wyniósł 23,7\% dla stałych par i~24,5\% dla nowych par, a~dla fałszerstw losowych odpowiednio 16,5\% i~16,1\%.
 Różnice są mniejsze niż rozrzut między ziarnami, w~związku z~czym losowanie nowych par nie dało wyraźnej poprawy.
 Pozostawiono je, ponieważ nie pogarszało wyników, a~pozwala wykorzystać w~treningu wszystkie fałszerstwa i~znacznie więcej połączeń podpisów prawdziwych niż stały zbiór par.
 W~obu wariantach najmniejszy błąd na zbiorze walidacyjnym występował już między 2. a~11. epoką, co oznacza, że bez augmentacji sieć szybko dopasowywała się do danych treningowych.
 
 \subsubsection*{Augmentacja danych}
 
-Augmentacja geometryczna opisana w~podrozdziale~\ref{Subsec:trening} zmniejszyła średni EER dla fałszerstw wykwalifikowanych z~24,6\% do 20,3\%, a~dla fałszerstw losowych z~16,1\% do 11,1\%.
+Augmentacja geometryczna opisana w~podrozdziale~\ref{Subsec:trening} zmniejszyła średni EER dla fałszerstw wykwalifikowanych z~24,5\% do 20,3\%, a~dla fałszerstw losowych z~16,1\% do 11,1\%.
 Poprawa wystąpiła przy każdym z~trzech ziaren, a~rozrzut między ziarnami zmalał.
 Najmniejszy błąd walidacyjny przypadał średnio na 11. epokę zamiast 6., co wskazuje, że sieć później zaczynała dopasowywać się do danych treningowych.
 
@@ -1030,10 +1051,11 @@ W~tym wariancie typowy podpis zajmuje na wejściu sieci obszar około 38~$\times
 Ponieważ przy całym obrazie na wejściu sieci zachowane są położenie i~rozmiar podpisu na kartce, sprawdzono, czy same te cechy pozwalają odróżnić fałszerstwa.
 W~każdej parze obliczono różnicę jednej cechy między obydwoma obrazami i~potraktowano ją jako miarę podobieństwa.
 EER dla fałszerstw wykwalifikowanych wyniósł 49,3\% dla pionowego położenia środka podpisu, 47,0\% dla poziomego, 45,5\% dla wysokości podpisu, 43,8\% dla udziału prostokąta podpisu w~powierzchni obrazu i~42,1\% dla szerokości podpisu.
-Wynika z~tego, że położenie podpisu nie niesie żadnej informacji o~fałszerstwie, a~jego rozmiar względem kartki tylko niewielką.
-Prawdopodobnym wyjaśnieniem przewagi całego obrazu jest to, że przy przycinaniu każdy podpis jest skalowany inaczej, przez co sieć traci informację o~jego rzeczywistym rozmiarze i~grubości kresek.
-Podobną zależność zaobserwowano dla prostej metody porównawczej, której EER przy przycinaniu wzrastał z~38,0\% do 42,1\% (podrozdział~\ref{Subsec:przygotowanie}).
-Hipotezy tej nie sprawdzono osobnym eksperymentem.
+Wynika z~tego, że położenie podpisu nie niesie praktycznie żadnej informacji o~fałszerstwie, a~jego rozmiar względem kartki tylko niewielką.
+Przycinanie pogarszało także wynik prostej metody porównawczej (z~38,0\% do 42,1\%, podrozdział~\ref{Subsec:przygotowanie}).
+Sprawdzono więc, czy przy przycinaniu sieć traci informację o~rzeczywistym rozmiarze podpisu i~grubości kresek, ponieważ każdy podpis jest skalowany inaczej.
+W~tym celu przycięte podpisy zmniejszano jednakową skalą 0,30.
+EER dla fałszerstw wykwalifikowanych wyniósł 21,0\% $\pm$ 4,0, podobnie jak przy zwykłym przycinaniu, zatem wyjaśnienie to się nie potwierdziło, a~przyczyny przewagi całego obrazu nie ustalono.
 W~dalszych badaniach stosowano cały obraz.
 
 \subsubsection*{Rozmiar wejścia}
@@ -1041,7 +1063,7 @@ W~dalszych badaniach stosowano cały obraz.
 W~wariancie z~całym obrazem porównano cztery rozmiary wejścia sieci, przy czym wynik dla rozmiaru 128~$\times$~256 odpowiada wierszowi ,,cały obraz'' w~\textit{tabeli~\ref{Tab:warianty}}.
 Dzięki uśrednianiu do siatki 2~$\times$~4 (podrozdział~\ref{Subsec:siec}) we wszystkich przypadkach użyto tej samej sieci.
 Na fałszerstwach wykwalifikowanych rozmiar wejścia prawie nie wpływał na wynik, który wynosił od 16,6\% do 19,2\%, przy rozrzucie między ziarnami do 1,9 punktu procentowego.
-Wejście 256~$\times$~512 dało najmniejszy błąd na zbiorze walidacyjnym przy każdym ziarnie (11,7\% wobec 13,5\% dla 128~$\times$~256), ale na zbiorze testowym błąd dla fałszerstw wykwalifikowanych był o~2 punkty procentowe większy.
+Wejście 256~$\times$~512 dało najmniejszy średni błąd na zbiorze walidacyjnym (11,7\% wobec 13,5\% dla 128~$\times$~256), ale na zbiorze testowym błąd dla fałszerstw wykwalifikowanych był o~2 punkty procentowe większy.
 Zbiór walidacyjny i~testowy wskazały tym samym różne warianty, co pokazuje, że 10 osób nie wystarcza do wiarygodnego wyboru między wariantami różniącymi się o~1--2 punkty procentowe.
 Trening dla wejścia 256~$\times$~512 trwał przy tym około 70 minut zamiast 9 i~ostatecznie pozostawiono rozmiar 128~$\times$~256.
 
@@ -1055,7 +1077,7 @@ Zbadano też, czy sieć potrzebuje fałszerstw wykwalifikowanych w~zbiorze treni
 Wszystkie warianty trenowano z~augmentacją geometryczną i~przycinaniem do podpisu, a~wyniki porównano z~wariantem z~pełnym przygotowaniem obrazów.
 Zestawiono je w~\textit{tabeli~\ref{Tab:wycieki}}.
 
-\begin{table}[ht]
+\begin{table}[H]
 \caption{Wyniki wariantów bez usuwania tła, bez wyrównania atramentu i~bez fałszerstw wykwalifikowanych (w~procentach, średnia z~trzech treningów; FAR i~FRR przy progu z~walidacji)}
 \centering
 	\begin{tabular}{|l|c|c|c|c|c|}
@@ -1076,6 +1098,16 @@ Zestawiono je w~\textit{tabeli~\ref{Tab:wycieki}}.
 \end{table}
 
 \subsubsection*{Jasność tła}
+
+Obrazy podawane do sieci w~poszczególnych wariantach przedstawiono na \textit{rys.~\ref{Fig:wycieki}}.
+Bez usuwania tła podpis prawdziwy ma wyraźnie szare tło, a~tło fałszerstwa jest prawie białe.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figures/wycieki_przygotowanie.png}
+	\caption{Obraz wejściowy sieci przed odwróceniem jasności dla podpisu prawdziwego i~fałszerstwa wykwalifikowanego osoby nr~15: a)~pełne przygotowanie, b)~bez wyrównania atramentu, c)~bez usuwania tła; we wszystkich wariantach obraz przycięto do podpisu}
+	\label{Fig:wycieki}
+\end{figure}
 
 Bez usuwania tła sieć osiągnęła EER dla fałszerstw wykwalifikowanych równy 1,8\% $\pm$ 0,7, co oznacza prawie bezbłędne wykrywanie fałszerstw.
 Jednocześnie wynik dla fałszerstw losowych pogorszył się z~11,1\% do 14,1\%, a~przy progu wyznaczonym na walidacji model akceptował 42,6\% par podpisów dwóch różnych osób, wobec 8,2\% przy pełnym przygotowaniu.
@@ -1145,7 +1177,7 @@ Dalsze wydłużanie treningu nie powinno zatem poprawić wyniku, gdyż sieć cor
 Błąd walidacyjny zmienia się z~epoki na epokę nawet o~kilka punktów procentowych i~wybór najlepszej epoki zależy przez to w~pewnym stopniu od przypadku.
 Model końcowy trenowano przez 50 epok.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{figures/krzywa_uczenia.png}
 	\caption{Przebieg treningu przez 50 epok ze stałym krokiem uczenia w~walidacji krzyżowej: a)~EER na zbiorze walidacyjnym, b)~strata na zbiorze treningowym; szare linie przedstawiają 15 pojedynczych treningów, a~czarna linia ich średnią}
@@ -1161,6 +1193,7 @@ Zastosowano harmonogram cosinusowy \cite{loshchilov2017}, w~którym krok uczenia
 	\label{Eq:cosinus}
 \end{equation}
 gdzie $\eta_0 = 0{,}001$ jest początkowym krokiem uczenia, a~$E = 50$ liczbą epok.
+Jest to wzór (5) z~pracy \cite{loshchilov2017} dla jednego cyklu bez restartów i~najmniejszego kroku uczenia równego zero.
 Krok uczenia maleje w~ten sposób płynnie od 0,001 w~pierwszej epoce do wartości bliskiej zera w~ostatniej.
 Wszystkie 15 treningów walidacji krzyżowej powtórzono z~tym harmonogramem.
 
@@ -1175,7 +1208,7 @@ Zmniejszanie kroku uczenia nie poprawiło wyniku i~w~modelu końcowym pozostawio
 
 Wyniki dla poszczególnych części zestawiono w~\textit{tabeli~\ref{Tab:cv}}.
 
-\begin{table}[ht]
+\begin{table}[H]
 \caption{EER w~walidacji krzyżowej w~procentach (sieć: średnia z~trzech treningów w~części; w~wierszu ,,średnia'' podano średnią $\pm$ odchylenie standardowe z~15 treningów sieci i~z~5 części dla metody porównawczej)}
 \centering
 	\begin{tabular}{|c|c|c|c|c|c|c|}
@@ -1229,7 +1262,7 @@ Bez powtórzenia badań z~pracy \cite{dey2017} nie można tego potwierdzić.
 
 Najlepszy wynik w~\textit{tabeli~\ref{Tab:cedar_literatura}}, EER równy 4,63\% \cite{hafemann2017features}, uzyskano w~podejściu zależnym od autora, w~którym dla każdej osoby trenowano osobny klasyfikator na podstawie 12 jej podpisów wzorcowych.
 Model miał tym samym do dyspozycji podpisy osoby, którą weryfikował, podczas gdy sieć z~niniejszej pracy porównuje dwa podpisy osoby, której podpisy nie były używane podczas treningu.
-Pozostałe wyniki w~tej tabeli to w~większości średni błąd AER, a~nie EER, uzyskany przy różnej liczbie podpisów wzorcowych.
+Pozostałe wyniki w~tej tabeli to średni błąd AER, a~nie EER, uzyskany przy różnej liczbie podpisów wzorcowych.
 
 Z~powyższych powodów wyniki z~literatury nie są bezpośrednio porównywalne z~wynikiem niniejszej pracy.
 W~pracy zastosowano surowszy sposób oceny, w~którym osoby testowe nie występowały w~treningu, próg nie był dobierany na zbiorze testowym, wynik uśredniono z~15 treningów obejmujących wszystkie 55 osób, a~różnicę jasności tła usunięto przed treningiem.
@@ -1249,7 +1282,7 @@ Rozdział zamykają dwa testy przeprowadzone na podpisach zebranych poza zbiorem
 Aplikację napisano w~języku Python z~użyciem biblioteki Streamlit w~wersji 1.67.0, która pozwala zbudować interfejs aplikacji uruchamianej w~przeglądarce internetowej bez pisania osobnego kodu strony~\cite{streamlit}.
 Rozważano również aplikację okienkową w~bibliotece Tkinter lub PyQt oraz bibliotekę Gradio, jednak Streamlit wymagał najmniej kodu, a~aplikacja mogła korzystać bezpośrednio z~tych samych modułów co trening.
 Obraz wgrany do aplikacji przechodzi dzięki temu przez dokładnie te same kroki przygotowania, które opisano w~podrozdziale~\ref{Subsec:przygotowanie}.
-Aplikacja działa lokalnie, a~wszystkie obliczenia wykonywane są na procesorze, bez udziału karty graficznej.
+Aplikacja działa lokalnie, a~wszystkie obliczenia wykonywane są na procesorze, bez udziału karty graficznej. Sposób instalacji i~uruchomienia aplikacji opisano w~pliku \texttt{README.md} (załącznik~3).
 
 Według dokumentacji biblioteki~\cite{streamlit} skrypt aplikacji jest wykonywany od początku przy każdej zmianie elementu interfejsu, a~wyniki kosztownych operacji można zapamiętać i~wykorzystać ponownie.
 W~aplikacji zapamiętywany jest wczytany model, wektory cech obliczone dla wgranych podpisów oraz mapy zasłaniania.
@@ -1265,7 +1298,7 @@ Próg dla czułości łagodnej dobrano tak, aby na zbiorze walidacyjnym odrzucan
 Wyniki odpowiadające tym progom na zbiorze testowym zestawiono w~\textit{tabeli~\ref{Tab:poziomy}}.
 Nazwę pliku z~wagami, progi i~ustawienia przygotowania obrazów zapisuje w~pliku \texttt{model\_aplikacji.json} skrypt \texttt{przygotuj\_model.py}, z~którego aplikacja odczytuje je przy uruchomieniu.
 
-\begin{table}[ht]
+\begin{table}[H]
 \caption{Progi decyzyjne dla trzech czułości aplikacji i~odpowiadające im błędy na zbiorze testowym części 5 (w~procentach, pary z~jednym podpisem wzorcowym)}
 \centering
 	\begin{tabular}{|l|c|c|c|c|}
@@ -1284,6 +1317,24 @@ Zmiana czułości przesuwa błąd z~jednego rodzaju na drugi.
 Przy czułości ostrożnej model przepuszcza tylko 9,1\% fałszerstw wykwalifikowanych, ale odrzuca 40,0\% podpisów prawdziwych, a~przy czułości łagodnej odrzuca 6,1\% podpisów prawdziwych kosztem przepuszczenia 31,8\% fałszerstw.
 Opis każdej czułości wyświetlany jest w~aplikacji zwykłymi słowami, bez skrótów FAR i~FRR.
 
+Rozkład odległości dla par testowych tej części przedstawiono na \textit{rys.~\ref{Fig:rozklad}}, a~zależność FAR i~FRR od progu na \textit{rys.~\ref{Fig:far_frr}}.
+Odległości dla par dwóch podpisów prawdziwych skupiają się poniżej progu, jednak rozkład dla par z~fałszerstwami w~dużej części się z~nimi pokrywa, przez co przy każdym progu część par jest błędnie oceniana.
+Zmniejszanie progu zmniejsza FAR kosztem wzrostu FRR, a~punkty EER, wyznaczone na zbiorze testowym, leżą blisko progu 0,504 wyznaczonego na zbiorze walidacyjnym.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figures/rozklad_odleglosci.png}
+	\caption{Rozkład odległości dla par testowych części 5 walidacji krzyżowej, obliczonych modelem aplikacji, z~zaznaczonym progiem 0,504}
+	\label{Fig:rozklad}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figures/far_frr_prog.png}
+	\caption{FAR i~FRR w~zależności od progu odległości dla par testowych części 5, z~zaznaczonymi punktami EER i~progiem 0,504}
+	\label{Fig:far_frr}
+\end{figure}
+
 \subsection{Interfejs aplikacji}
 \label{Subsec:interfejs}
 
@@ -1293,7 +1344,7 @@ Pod ustawieniami umieszczono zastrzeżenie, że wynik jest jedynie pomocą przy 
 W~głównej części okna wybiera się źródło podpisów.
 Przy własnych plikach użytkownik wgrywa w~jednym polu dowolną liczbę podpisów wzorcowych, a~w~drugim podpis do sprawdzenia, natomiast w~trybie przykładów wybiera jedną z~11 osób testowych części 5, których podpisy nie były używane podczas treningu, liczbę wzorców od 1 do 10 oraz rodzaj i~numer podpisu sprawdzanego.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{figures/aplikacja_prawdziwy.png}
 	\caption{Główny widok aplikacji dla pięciu podpisów wzorcowych i~podpisu prawdziwego osoby nr~15}
@@ -1311,7 +1362,7 @@ Pod ramką znajduje się pasek z~zaznaczoną granicą decyzji i~położeniem wyn
 W~trybie przykładów aplikacja podaje również rzeczywisty rodzaj podpisu i~informację, czy decyzja jest z~nim zgodna.
 Dla osoby nr~15 i~pięciu wzorców przedstawionych na \textit{rys.~\ref{Fig:aplikacja}} średnia odległość podpisu prawdziwego wyniosła 0,291, a~fałszerstwa wykwalifikowanego 1,113. Wynik dla fałszerstwa przedstawiono na \textit{rys.~\ref{Fig:aplikacja_wynik}}.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{figures/aplikacja_falszerstwo.png}
 	\caption{Wynik dla fałszerstwa wykwalifikowanego osoby nr~15 porównanego z~pięcioma podpisami wzorcowymi}
@@ -1322,14 +1373,15 @@ Ze względu na różnice między wgranymi zdjęciami a~skanami ze zbioru CEDAR a
 Funkcja \texttt{extract\_signature} wyznacza piksele atramentu metodą Otsu, usuwa długie linie poziome i~pionowe, na przykład linie formularza, oraz cienkie fragmenty przy brzegu obrazu, a~następnie zostawia tylko części podpisu leżące blisko jego głównej części.
 Wokół podpisu dodawany jest margines dobrany tak, aby prostokąt obejmujący podpis zajmował około 60\% obrazu, jak w~zbiorze CEDAR (podrozdział~\ref{Subsec:eksploracja}).
 Funkcję sprawdzono na 1008 obrazach osób walidacyjnych i~testowych części 5, dla których mediana utraconych pikseli atramentu wyniosła 0,06\%, a~największe straty dotyczyły linii przy brzegu skanu.
-Aplikacja sprawdza też jakość wgranych obrazów i~wyświetla ostrzeżenie, gdy obraz ma bardzo małą rozdzielczość, ciemne tło albo prawie nie zawiera atramentu.
+Aplikacja sprawdza też jakość wgranych obrazów i~wyświetla ostrzeżenie, gdy obraz ma bardzo małą rozdzielczość, ciemne tło, dużo ciemnych obszarów, na przykład cień, albo prawie nie zawiera atramentu, a~także gdy nie udało się wyciąć podpisu.
+W~próbach ze zdjęciami podpisów na kartce w~kratkę linie kratki nie były w~pełni usuwane i~wynik nie był wiarygodny, dlatego w~aplikacji zaleca się gładki, biały papier.
 
 Informacje przeznaczone dla bardziej zaawansowanych użytkowników zebrano w~rozwijanej sekcji z~czterema zakładkami.
 Pierwsza zawiera odległość podpisu sprawdzanego od każdego wzorca oraz tabelę odległości między samymi wzorcami, a~druga kolejne etapy przygotowania wybranego podpisu, przedstawione na \textit{rys.~\ref{Fig:aplikacja_podglad}}.
 W~trzeciej zakładce można obliczyć mapę zasłaniania opisaną w~podrozdziale~\ref{Subsec:mapa}, a~w~czwartej znajdują się dane modelu i~zestawienie błędów dla trzech czułości z~\textit{tabeli~\ref{Tab:poziomy}}.
 Podgląd etapów przygotowania pozwala sprawdzić, czy wycinanie i~usuwanie tła przebiegły poprawnie, na przykład czy na obrazie nie pozostały fragmenty linii z~formularza.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{figures/aplikacja_podglad.png}
 	\caption{Zakładka z~kolejnymi etapami przygotowania obrazu dla fałszerstwa wykwalifikowanego osoby nr~15}
@@ -1349,7 +1401,8 @@ Zasłonięty fragment wypełniany jest wartością tła, równą 0 po odwróceni
 Mapę oblicza się osobno dla obu podpisów, co wymaga około 930 przebiegów sieci. Z~tego względu w~aplikacji mapa powstaje dopiero na żądanie, dla podpisu sprawdzanego i~wybranego wzorca, domyślnie najbliższego.
 Kod funkcji przedstawiono na \textit{listingu~\ref{Lst:occlusion}}.
 
-\begin{lstlisting}[language=Python, float=htb, caption={Funkcja obliczająca mapę zasłaniania dla jednego podpisu}, label={Lst:occlusion}]
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python, caption={Funkcja obliczająca mapę zasłaniania dla jednego podpisu}, label={Lst:occlusion}]
 @torch.no_grad()
 def occlusion_map(model, fixed, occluded, patch=16, stride=8,
                   batch_size=64):
@@ -1375,6 +1428,7 @@ def occlusion_map(model, fixed, occluded, patch=16, stride=8,
             count[y:y + patch, x:x + patch] += 1
     return (total / count.clamp(min=1)).numpy()
 \end{lstlisting}
+\end{minipage}\par\medskip
 
 Wektor cech podpisu, który nie jest zasłaniany, obliczany jest tylko raz (linia 6), podobnie jak odległość bazowa \texttt{base} między niezmienionymi podpisami (linie 7--8).
 W~liniach 10--11 tworzona jest lista położeń kwadratu, a~w~pętli od linii 14 kolejne porcje po 64 położenia przetwarzane są razem.
@@ -1386,7 +1440,7 @@ Kolor czerwony oznacza fragmenty, po których zasłonięciu odległość rośnie
 W~aplikacji obie mapy pary mają wspólną skalę, wyznaczoną przez największą bezwzględną zmianę odległości, a~na rysunku w~pracy jedną skalę mają wszystkie cztery mapy.
 Na \textit{rys.~\ref{Fig:mapy_zaslaniania}} przedstawiono mapy dla pary dwóch podpisów prawdziwych i~pary z~fałszerstwem wykwalifikowanym osoby nr~15.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{figures/mapy_zaslaniania.png}
 	\caption{Mapy zasłaniania dla pary dwóch podpisów prawdziwych (górny wiersz) i~pary z~fałszerstwem wykwalifikowanym (dolny wiersz) osoby nr~15; $d$ oznacza odległość między podpisami}
@@ -1417,7 +1471,7 @@ Przy progu 0,504 model przyjął wszystkie pary podpisów prawdziwych (FRR równ
 We wszystkich parach odrzucone zostało tylko jedno fałszerstwo, wyraźnie mniejsze i~ściśnięte w~porównaniu z~oryginałem, kolejne w~4 z~11 par, a~dwa następne w~jednej parze.
 Dwa najlepsze fałszerstwa miały średnią odległość od podpisów prawdziwych równą 0,213 i~0,241, bliską średniej odległości między samymi podpisami prawdziwymi.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{figures/wlasne_podpisy_odleglosci.png}
 	\caption{Rozkład odległości dla podpisów zebranych w~ramach pracy: 55 par dwóch podpisów prawdziwych i~121 par podpisu prawdziwego z~fałszerstwem}
@@ -1454,15 +1508,15 @@ W~przypadku podpisów zebranych w~ramach pracy (podrozdział~\ref{Subsec:wlasne}
 Przed testem przewidywano, że kilka wzorców zmniejszy oba rodzaje błędów na zbiorze CEDAR, a~próg dobierany do wzorców okaże się surowszy od stałego i~zmniejszy FAR kosztem wzrostu FRR na obu zbiorach.
 Wyniki zestawiono w~\textit{tabeli~\ref{Tab:wzorce}}.
 
-\begin{table}[ht]
+\begin{table}[H]
 \caption{Błędy przy pięciu podpisach wzorcowych dla stałego progu 0,504 i~progu dobieranego do wzorców (w~procentach, średnie ze wszystkich losowań)}
 \centering
 	\begin{tabular}{|l|l|c|c|c|}
 		\hline
 		Podpisy & Próg & FRR & FAR, fałszerstwa wykw. & FAR, fałszerstwa losowe \\
 		\hline
-		\multirow{2}{*}{CEDAR} & stały & 13,3 & 13,8 & 6,6 \\
-		& dobierany & 20,1 & 15,4 & 5,7 \\
+		\multirow{2}{*}{CEDAR} & stały & 12,4 & 13,2 & 6,7 \\
+		& dobierany & 19,0 & 13,7 & 6,4 \\
 		\hline
 		\multirow{2}{*}{zebrane w~ramach pracy} & stały & 0,0 & 89,9 & -- \\
 		& dobierany & 20,4 & 34,5 & -- \\
@@ -1471,9 +1525,9 @@ Wyniki zestawiono w~\textit{tabeli~\ref{Tab:wzorce}}.
 \label{Tab:wzorce}
 \end{table}
 
-Na zbiorze CEDAR pięć wzorców przy stałym progu zmniejszyło FRR z~18,8\% do 13,3\%, a~FAR dla fałszerstw wykwalifikowanych z~17,8\% do 13,8\% w~porównaniu z~parami z~jednym wzorcem.
+Na zbiorze CEDAR pięć wzorców przy stałym progu zmniejszyło FRR z~18,8\% do 12,4\%, a~FAR dla fałszerstw wykwalifikowanych z~17,8\% do 13,2\% w~porównaniu z~parami z~jednym wzorcem.
 Próg dobierany do wzorców okazał się na tym zbiorze gorszy od stałego w~obu miarach, wbrew przewidywaniu.
-Jego wartość wahała się od 0,17 do 0,90 (średnio 0,45), ponieważ zależy od tego, jak powtarzalnie podpisuje się dana osoba i~które podpisy wylosowano jako wzorce.
+Jego wartość wahała się od 0,18 do 0,93 (średnio 0,46), ponieważ zależy od tego, jak powtarzalnie podpisuje się dana osoba i~które podpisy wylosowano jako wzorce.
 Dla osób o~mało powtarzalnym podpisie próg był przez to zbyt łagodny i~przepuszczał fałszerstwa, a~dla osób bardzo powtarzalnych zbyt surowy, natomiast stały próg wyznaczono na danych z~tego samego zbioru, przez co lepiej do niego pasuje.
 
 Odwrotną sytuację zaobserwowano dla podpisów zebranych w~ramach pracy.
@@ -1502,7 +1556,7 @@ Sieć trenowana bez usuwania tła osiągnęła EER równy 1,8\%, ponieważ naucz
 Jest to przykład uczenia na skróty, które może tłumaczyć część bardzo dobrych wyników opisanych w~literaturze, i~pokazuje, że przed oceną modelu warto sprawdzić, czy dane nie zawierają prostszych wskazówek niż te, których model ma się nauczyć.
 Usunięcie tła i~wyrównanie ciemności atramentu wyeliminowały wykryte różnice, choć nie da się wykluczyć, że sieć nadal korzysta z~innych cech związanych ze sposobem zbierania danych, takich jak grubość kresek.
 
-Test na podpisach zebranych w~ramach pracy pokazał, że próg wyznaczony na zbiorze CEDAR nie przenosi się na zdjęcia podpisów wykonane innym długopisem.
+Test na podpisach zebranych w~ramach pracy pokazał, że próg wyznaczony na zbiorze CEDAR nie przenosi się na zdjęcia podpisów zebranych w~innych warunkach.
 Przy stałym progu model przyjmował prawie wszystkie fałszerstwa, natomiast próg dobierany do podpisów wzorcowych zmniejszył FAR do 34,5\% kosztem odrzucenia 20,4\% podpisów prawdziwych.
 Na zbiorze CEDAR porównanie z~pięcioma wzorcami zamiast jednego zmniejszyło oba rodzaje błędów, a~próg dobierany do wzorców sprawdził się gorzej od stałego.
 W~praktycznym zastosowaniu system wymagałby więc kilku podpisów wzorcowych i~progu wyznaczonego na podpisach zebranych w~docelowych warunkach.
@@ -1531,9 +1585,15 @@ Autor za własny wkład pracy uważa:
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% TODO: odkomentować, jeśli będą załączniki (np. instrukcja uruchomienia kodu)
-% \section*{Załączniki}
-% \addcontentsline{toc}{section}{Załączniki}
+\clearpage
+\section*{Załączniki}
+\addcontentsline{toc}{section}{Załączniki}
+
+\begin{enumerate}
+	\item Elektroniczna wersja pracy (plik PDF).
+	\item Kod źródłowy wraz z~notatnikami, wynikami eksperymentów i~modelem użytym w~aplikacji (archiwum ZIP).
+	\item Instrukcja instalacji oraz uruchomienia aplikacji i~notatników (plik \texttt{README.md}).
+\end{enumerate}
 
 
 \clearpage
@@ -1545,14 +1605,14 @@ Autor za własny wkład pracy uważa:
 \bibitem{bromley1993} Bromley J., Guyon I., LeCun Y., Säckinger E., Shah R.: ,,Signature Verification using a `Siamese' Time Delay Neural Network'', Advances in Neural Information Processing Systems 6 (NIPS 1993), s.~737--744.
 \bibitem{dey2017} Dey S., Dutta A., Toledo J.I., Ghosh S.K., Lladós J., Pal U.: ,,SigNet: Convolutional Siamese Network for Writer Independent Offline Signature Verification'', arXiv:1707.02131, 2017.
 \bibitem{jain2004} Jain A.K., Ross A., Prabhakar S.: ,,An Introduction to Biometric Recognition'', IEEE Transactions on Circuits and Systems for Video Technology, vol.~14, nr~1, 2004, s.~4--20.
-\bibitem{kalera2004} Kalera M.K., Srihari S.N., Xu A.: ,,Offline Signature Verification and Identification Using Distance Statistics'', International Journal of Pattern Recognition and Artificial Intelligence, vol.~18, nr~7, 2004, s.~1339--1360.
 \bibitem{hafemann2017features} Hafemann L.G., Sabourin R., Oliveira L.S.: ,,Learning Features for Offline Handwritten Signature Verification using Deep Convolutional Neural Networks'', Pattern Recognition, vol.~70, 2017, s.~163--176.
+\bibitem{kalera2004} Kalera M.K., Srihari S.N., Xu A.: ,,Offline Signature Verification and Identification Using Distance Statistics'', International Journal of Pattern Recognition and Artificial Intelligence, vol.~18, nr~7, 2004, s.~1339--1360.
 \bibitem{goodfellow2016} Goodfellow I., Bengio Y., Courville A.: ,,Deep Learning'', MIT Press, 2016, \url{https://www.deeplearningbook.org}, dostęp 12.10.2026.
 \bibitem{hadsell2006} Hadsell R., Chopra S., LeCun Y.: ,,Dimensionality Reduction by Learning an Invariant Mapping'', IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2006, s.~1735--1742.
 \bibitem{shorten2019} Shorten C., Khoshgoftaar T.M.: ,,A survey on Image Data Augmentation for Deep Learning'', Journal of Big Data, vol.~6, nr~60, 2019.
 \bibitem{li2022} Li Y., Chen C.L.P., Zhang T.: ,,A Survey on Siamese Network: Methodologies, Applications, and Opportunities'', IEEE Transactions on Artificial Intelligence, vol.~3, nr~6, 2022, s.~994--1014.
 \bibitem{geirhos2020} Geirhos R., Jacobsen J.-H., Michaelis C., Zemel R., Brendel W., Bethge M., Wichmann F.A.: ,,Shortcut Learning in Deep Neural Networks'', Nature Machine Intelligence, vol.~2, nr~11, 2020, s.~665--673.
-\bibitem{cedarkaggle} ,,CEDAR Signature Dataset'', \url{https://www.kaggle.com/datasets/shreelakshmigp/cedardataset}, dostęp 29.09.2026.
+\bibitem{cedarkaggle} ,,CEDAR-Dataset'', serwis Kaggle, \url{https://www.kaggle.com/datasets/shreelakshmigp/cedardataset}, dostęp 29.09.2026.
 \bibitem{otsu1979} Otsu N.: ,,A Threshold Selection Method from Gray-Level Histograms'', IEEE Transactions on Systems, Man, and Cybernetics, vol.~SMC-9, nr~1, 1979, s.~62--66.
 \bibitem{ioffe2015} Ioffe S., Szegedy C.: ,,Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift'', Proceedings of the 32nd International Conference on Machine Learning (ICML), PMLR vol.~37, 2015, s.~448--456.
 \bibitem{srivastava2014} Srivastava N., Hinton G., Krizhevsky A., Sutskever I., Salakhutdinov R.: ,,Dropout: A Simple Way to Prevent Neural Networks from Overfitting'', Journal of Machine Learning Research, vol.~15, 2014, s.~1929--1958.
