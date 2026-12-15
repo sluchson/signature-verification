@@ -24,7 +24,7 @@ praca/         tekst pracy w LaTeX (szablon WEII) i rysunki
 
 ## Instalacja
 
-Wymagany Python 3.13 i karta graficzna NVIDIA (trening działa też na procesorze, ale dużo wolniej).
+Wymagany Python 3.13. Do treningu zalecana jest karta graficzna NVIDIA (na procesorze trening działa, ale dużo wolniej).
 
 ```
 python -m venv venv
@@ -53,9 +53,9 @@ Podział osób, części walidacji krzyżowej i pary podpisów są już w repozy
 Notebooki uruchamia się z folderu `notebooks/` (ścieżki są względne), np. w VS Code z rozszerzeniem Jupyter albo w JupyterLab (`pip install jupyterlab`).
 
 - `01_eksploracja_danych.ipynb` – sprawdzenie zbioru, różnica jasności tła, podział osób, pary, metoda porównawcza.
-- `02_przygotowanie_obrazow.ipynb` – usuwanie tła, wyrównanie atramentu, wybór obszaru obrazu.
+- `02_przygotowanie_obrazow.ipynb` – usuwanie tła, wyrównanie atramentu, wybór obszaru obrazu, sprawdzenie wycinania podpisu ze zdjęcia.
 - `03_eksperymenty.ipynb` – wszystkie eksperymenty, walidacja krzyżowa, test na podpisach spoza CEDAR i test kilku wzorców z progiem dobieranym do wzorców.
-- `04_rysunki.ipynb` – wszystkie rysunki do pracy, wybór przykładu (osoba 15), mapy cech i mapy zasłaniania. Potrzebuje modelu `models/cv50_fold4_seed1.pt`.
+- `04_rysunki.ipynb` – wszystkie rysunki do pracy, wybór przykładu (osoba 15), mapy cech i mapy zasłaniania. Potrzebuje modelu `models/cv50_fold4_seed1.pt`, a rysunki zapisuje w folderze `praca/figures/`.
 
 W notebooku 03 treningi są wyłączone przełącznikiem `RUN_TRAINING = False` w pierwszej komórce, żeby przypadkowe „Run All” nie uruchomiło wielu godzin obliczeń. Komórki z podsumowaniami czytają gotowe wyniki z `results/`.
 
@@ -74,7 +74,7 @@ Tekst jest w `praca/Praca_inzynierska_Pereslucha.tex` (szablon WEII PRz, plik st
 
 ## Aplikacja
 
-Aplikacja sprawdza, czy podpis został złożony przez tę samą osobę co podpisy wzorcowe. Podpisy można wgrać z plików (zdjęcia albo skany, dowolna liczba wzorców) albo wybrać ze zbioru CEDAR (tylko osoby testowe części 5 walidacji krzyżowej, których podpisy nie były używane podczas treningu modelu). Decyzja zależy od średniej odległości podpisu sprawdzanego od wzorców.
+Aplikacja sprawdza, czy podpis został złożony przez tę samą osobę co podpisy wzorcowe. Podpisy można wgrać z plików (zdjęcia albo skany, dowolna liczba wzorców) albo, po pobraniu zbioru CEDAR, wybrać z niego (tylko osoby testowe części 5 walidacji krzyżowej, których podpisy nie były używane podczas treningu modelu). Decyzja zależy od średniej odległości podpisu sprawdzanego od wzorców.
 
 Do wyboru są trzy czułości (łagodna, zrównoważona, ostrożna) oraz próg dobierany do wzorców, przydatny dla zdjęć z innego źródła niż CEDAR. Wgrane zdjęcia są domyślnie przycinane do podpisu, z usunięciem linii formularza. W rozwijanej sekcji są odległości od każdego wzorca, etapy przygotowania obrazów, mapa zasłaniania i dane modelu.
 
@@ -99,4 +99,4 @@ Aplikacja używa modelu `models/cv50_fold4_seed1.pt` (wynik najbliższy średnie
 python app/przygotuj_model.py
 ```
 
-Wagi sieci nie są w repozytorium. Model jest w archiwum ZIP dołączonym do pracy, wystarczy umieścić go w folderze `models/`. Można go też odtworzyć treningiem `cv50` z notebooka 03 (trening jest w pełni powtarzalny).
+Wagi sieci nie są w repozytorium. Model jest w archiwum ZIP dołączonym do pracy, wystarczy umieścić go w folderze `models/`. Można go też odtworzyć treningiem `cv50` z notebooka 03 (na tym samym sprzęcie trening jest powtarzalny).

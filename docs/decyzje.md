@@ -389,7 +389,7 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 ## Grudzień 2026 — Eksperyment: przycięty podpis w stałej skali
 - po co: sprawdzić niesprawdzone wcześniej wyjaśnienie, że `none` wygrywa z `bbox`, bo przy przycinaniu każdy podpis jest skalowany inaczej i sieć traci rozmiar podpisu i grubość kresek
 - do `preprocess()` dodany tryb `crop="fixed"`: przycięcie jak w `bbox`, potem każdy podpis zmniejszany tą samą skalą `FIXED_SCALE = 0.30` i wklejany na środek wejścia 128×256
-- skala 0,30: przy `none` mediana skali 0,37 (10% obrazów poniżej 0,27); przy 0,30 tylko 97 z 2640 podpisów (ok. 4%) nie mieści się w wejściu i te są zmniejszane jak zwykle; typowy podpis zajmuje ok. 66×154 px (przy `none` ok. 81×191)
+- skala 0,30: przy `none` mediana skali 0,37 (10% obrazów poniżej 0,27); przy 0,30 tylko 95 z 2640 podpisów (3,6%) nie mieści się w wejściu i te są zmniejszane jak zwykle; typowy podpis zajmuje ok. 66×154 px (przy `none` ok. 81×191)
 - tryby `none`, `bbox` i `center` dają po zmianie identyczne obrazy jak wcześniej
 - przewidywanie przed treningiem: jeśli wyjaśnienie prawdziwe, EER wykwalifikowane blisko `crop_none` (17,2%), jeśli nie, blisko `aug_geom` (20,3%)
 - crop_fixed: walidacja 15,4% ± 1,8, wykwalifikowane 21,0% ± 4,0 (seedy 19,2 / 17,4 / 26,6), losowe 14,0% ± 2,5; najlepsze epoki 27, 16, 7
@@ -404,8 +404,17 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 ## Grudzień 2026 — Test kilku wzorców i progu dobieranego w notebooku
 - test z rozdz. 5.5 nie był zapisany w repozytorium, więc dodany na końcu `03_eksperymenty.ipynb` (komórki 57 i 58), liczony na procesorze modelem aplikacji
 - 5 wzorców, decyzja po średniej odległości; próg stały 0,504 albo dobierany: największa średnia odległość wzorca od pozostałych, jak w `app.py`
-- CEDAR, 11 osób testowych części 4, po 20 losowań wzorców (ziarno 0): stały FRR 12,4%, FAR wykwalifikowane 13,2%, FAR losowe 6,7%; dobierany FRR 19,0%, FAR wykwalifikowane 13,7%, FAR losowe 6,4%; próg dobierany 0,18–0,93, średnio 0,46
+- CEDAR, 11 osób testowych części 5 (`fold4`), po 20 losowań wzorców (ziarno 0): stały FRR 12,4%, FAR wykwalifikowane 13,2%, FAR losowe 6,7%; dobierany FRR 19,0%, FAR wykwalifikowane 13,7%, FAR losowe 6,4%; próg dobierany 0,18–0,93, średnio 0,46
 - własne podpisy, wszystkie 462 zestawy: stały FRR 0,0%, FAR 89,9%; dobierany FRR 20,4%, FAR 34,5%; próg dobierany średnio 0,27
 - przewidywanie: własne podpisy identyczne jak w pracy (sprawdziło się), CEDAR różnice o kilka dziesiątych (było do 1,7 pkt, bo wcześniejsze losowanie miało inne ziarno)
 - wnioski bez zmian: 5 wzorców zmniejsza oba błędy na CEDAR, próg dobierany gorszy na CEDAR, lepszy na zdjęciu
 - w pracy tabela 5.2 i tekst 5.5 poprawione na wartości z notebooka
+
+## Grudzień 2026 — Poprawki po recenzji
+- EER liczony jest przy progu ze zbioru testowego, więc usunięte zdanie, że próg nie był dobierany na teście; jako ocenę bez udziału testu podaję FAR 18,5% i FRR 21,4% przy progu z walidacji
+- części walidacji krzyżowej pokrywają się ze stałym podziałem (to samo ziarno 42 i ta sama kolejność osób): test części 5 = 10 osób testowych stałego podziału, test części 4 = 9 z 10 osób walidacyjnych; bez nowych treningów dopisany wynik części 1–3: 20,6% / 12,1% (części 4–5: 17,7% / 11,7%)
+- wniosek z września o rozmiarze obrazu wycofany: przy 1095 różnych rozmiarach na 1320 obrazów większość rozmiarów i tak występuje raz, więc ta miara nic nie pokazuje
+- odchylenia „±” liczone wzorem dla populacji (`np.std`), opisane w 4.2 zamiast przeliczania
+- powtarzalność treningu tylko na tym samym sprzęcie i wersjach bibliotek (na innej wersji PyTorcha odległości wyszły minimalnie inne)
+- sprawdzenie `extract_signature` (1008 obrazów, mediana utraty atramentu 0,06%) dodane do `02_przygotowanie_obrazow.ipynb`, sekcja 6
+- złagodzone wnioski: trening bez fałszerstw, pogrubianie kresek, „ograniczyły” zamiast „wyeliminowały”, wpływ tła na wyniki z literatury zależny od oryginalnej wersji CEDAR
