@@ -32,7 +32,14 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-`requirements.txt` zawiera adres repozytorium PyTorch z obsługą CUDA 12.8.
+`requirements.txt` zawiera adres repozytorium PyTorch z obsługą CUDA 12.8. Bez karty NVIDIA (także na Linuksie i macOS) zamiast ostatniego polecenia trzeba zainstalować wersję PyTorch na procesor i pozostałe biblioteki:
+
+```
+pip install torch==2.11.0 torchvision==0.26.0
+pip install numpy==2.5.2 opencv-python==5.0.0.93 pillow==12.3.0 matplotlib==3.11.2 pandas==3.1.1 streamlit==1.67.0 ipykernel==7.3.0
+```
+
+Na Linuksie i macOS środowisko włącza się poleceniem `source venv/bin/activate`.
 
 ## Dane
 
@@ -43,7 +50,7 @@ Podział osób, części walidacji krzyżowej i pary podpisów są już w repozy
 
 ## Uruchamianie
 
-Notebooki uruchamia się z folderu `notebooks/` (ścieżki są względne).
+Notebooki uruchamia się z folderu `notebooks/` (ścieżki są względne), np. w VS Code z rozszerzeniem Jupyter albo w JupyterLab (`pip install jupyterlab`).
 
 - `01_eksploracja_danych.ipynb` – sprawdzenie zbioru, różnica jasności tła, podział osób, pary, metoda porównawcza.
 - `02_przygotowanie_obrazow.ipynb` – usuwanie tła, wyrównanie atramentu, wybór obszaru obrazu.
@@ -59,7 +66,7 @@ from src.train import run_experiment
 result, history = run_experiment("nazwa", seed=1, fold=0, epochs=50)
 ```
 
-Każdy trening dopisuje wiersz do `results/experiments.csv` i zapisuje najlepszy model w `models/`. Trening z tym samym ziarnem daje identyczny wynik.
+Każdy trening dopisuje wiersz do `results/experiments.csv` i zapisuje najlepszy model w `models/`. Trening z tym samym ziarnem na tym samym komputerze daje identyczny wynik. Na innym sprzęcie albo przy innych wersjach bibliotek wyniki mogą się nieznacznie różnić.
 
 ## Praca
 
