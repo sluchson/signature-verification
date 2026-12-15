@@ -13,6 +13,7 @@ data/          podział osób (writer_split.json), części walidacji krzyżowej
 data/signatures/   obrazy CEDAR (poza gitem, trzeba pobrać)
 src/           kod: przygotowanie obrazów, zbiór danych, sieć, metryki, trening, mapa zasłaniania
 notebooks/     01 analiza danych, 02 przygotowanie obrazów, 03 eksperymenty, 04 rysunki
+notebooks/czcionki/   czcionka Latin Modern do rysunków (taka jak w pracy)
 app/           aplikacja Streamlit, skrypt wyboru modelu i plik z progiem decyzji (model_aplikacji.json)
 .streamlit/    wygląd aplikacji (kolory, czcionki)
 results/       wyniki wszystkich treningów (experiments.csv) i przebiegi treningu (*_historia.json)
