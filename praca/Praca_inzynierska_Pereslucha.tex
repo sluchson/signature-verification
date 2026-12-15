@@ -161,7 +161,7 @@ Zakres pracy obejmował:
 Kolejne rozdziały pracy odpowiadają etapom realizacji projektu.
 W~rozdziale~\ref{Sec:literatura} przedstawiono podstawowe pojęcia związane z~weryfikacją podpisu, miary oceny oraz metody opisane w~literaturze, ze szczególnym uwzględnieniem sieci syjamskich.
 Rozdział~\ref{Sec:dane} opisuje analizę zbioru CEDAR (ang. \textit{Center of Excellence for Document Analysis and Recognition} -- ośrodek Uniwersytetu w~Buffalo, który przygotował zbiór), jego podział na zbiory oraz budowę par podpisów.
-W~rozdziale~\ref{Sec:model} omówiono przygotowanie obrazów, budowę sieci syjamskiej i~sposób jej treningu, natomiast rozdział~\ref{Sec:wyniki} zawiera wyniki badań, w~tym ocenę modelu walidacją krzyżową i~porównanie z~wynikami innych autorów.
+W~rozdziale~\ref{Sec:model} omówiono przygotowanie obrazów, budowę sieci syjamskiej i~sposób jej treningu, natomiast rozdział~\ref{Sec:wyniki} zawiera wyniki badań, w~tym ocenę modelu walidacją krzyżową i~porównanie z~wynikami z~literatury.
 Rozdział~\ref{Sec:aplikacja} opisuje aplikację z~graficznym interfejsem użytkownika, która korzysta z~wytrenowanej sieci, oraz test modelu na podpisach zebranych poza zbiorem CEDAR.
 Wnioski z~pracy zebrano w~podsumowaniu.
 
@@ -249,14 +249,14 @@ Cechy te mogą opisywać cały podpis albo jego fragmenty, wyznaczane najczęśc
 Mimo wielu propozycji żaden sposób wyznaczania cech nie okazał się wyraźnie najlepszy w~weryfikacji podpisu \cite{hafemann2017features}, a~do klasyfikacji używano głównie ukrytych modeli Markowa, maszyn wektorów nośnych (ang. \textit{support vector machine}, SVM) oraz sieci neuronowych \cite{hafemann2017review}.
 
 Przykładem metody klasycznej jest praca Kalery i~współautorów \cite{kalera2004}, w~której przedstawiono również zbiór CEDAR.
-Autorzy wyznaczali z~obrazów zbinaryzowanych cechy gradientowe, strukturalne i~opisujące wklęsłości podpisu, łącząc je w~wektor 1024 bitów.
+W~pracy tej z~obrazów zbinaryzowanych wyznaczano cechy gradientowe, strukturalne i~opisujące wklęsłości podpisu, łącząc je w~wektor 1024 bitów.
 Podobieństwo dwóch podpisów obliczano miarą korelacji, natomiast decyzję podejmowano na podstawie rozkładów podobieństwa par podpisów tej samej osoby i~par z~fałszerstwem.
 W~ten sposób uzyskano na zbiorze CEDAR EER równy 21,9\%, jednak do treningu i~testu użyto różnych podpisów tych samych osób, przez co wynik ten nie odpowiada sytuacji, w~której system weryfikuje podpisy nowych osób.
 
 \subsubsection*{Metody oparte na uczeniu cech}
 
 W~ostatnich latach coraz częściej stosuje się metody, które nie wymagają projektowania cech, ponieważ uczą się ich bezpośrednio z~pikseli obrazu \cite{hafemann2017review}.
-W~pracy Hafemanna i~współautorów \cite{hafemann2017features} sieć splotową wytrenowano na podpisach jednej grupy osób, ucząc ją rozpoznawania autora podpisu, a~w~jednym z~wariantów także odróżniania podpisów prawdziwych od fałszerstw.
+W~pracy Hafemanna, Sabourina i~Oliveiry \cite{hafemann2017features} sieć splotową wytrenowano na podpisach jednej grupy osób, ucząc ją rozpoznawania autora podpisu, a~w~jednym z~wariantów także odróżniania podpisów prawdziwych od fałszerstw.
 Wytrenowana sieć służyła następnie do wyznaczania cech podpisów innych osób, a~dla każdej z~nich trenowano osobny klasyfikator SVM.
 Cechy uczone są zatem niezależnie od autora, natomiast klasyfikacja odbywa się zależnie od autora.
 Przed podaniem do sieci podpis umieszczano w~środku dużego obrazu według środka masy, usuwano tło metodą Otsu, odwracano jasność i~zmniejszano obraz do rozmiaru wejścia sieci.
@@ -305,7 +305,7 @@ Zastosowane w~pracy metody ograniczania przeuczenia, takie jak porzucanie, norma
 
 \subsubsection*{Sieć syjamska}
 
-Sieć syjamską zaproponowali Bromley i~współautorzy \cite{bromley1993} właśnie z~myślą o~weryfikacji podpisu \cite{li2022}.
+Sieć syjamską zaproponowali Bromley i~in. \cite{bromley1993} właśnie z~myślą o~weryfikacji podpisu \cite{li2022}.
 Składała się ona z~dwóch jednakowych podsieci, wyznaczających cechy dwóch podpisów, oraz neuronu wyjściowego, który mierzył odległość między otrzymanymi wektorami cech \cite{bromley1993}.
 Obie podsieci miały identyczne wagi, a~jako miarę odległości przyjęto cosinus kąta między wektorami.
 Była to weryfikacja dynamiczna, gdyż podpisy pochodziły z~tabletu.
@@ -321,7 +321,7 @@ W~przypadku zbioru CEDAR 24 podpisy jednej osoby dają 276 par podpisów prawdzi
 
 \subsubsection*{Funkcja straty kontrastowej}
 
-Do trenowania sieci syjamskich często stosuje się funkcję straty kontrastowej, opisaną przez Hadsell i~współautorów \cite{hadsell2006}.
+Do trenowania sieci syjamskich często stosuje się funkcję straty kontrastowej, opisaną przez Hadsell, Choprę i~LeCuna \cite{hadsell2006}.
 Strata obliczana jest dla par próbek i~w~przypadku par podobnych rośnie wraz z~odległością między ich wektorami cech, natomiast dla par niepodobnych jest dodatnia tylko wtedy, gdy odległość jest mniejsza od ustalonego marginesu.
 W~efekcie sieć uczy się przyciągać do siebie wektory próbek podobnych i~odpychać wektory próbek niepodobnych, ale nie dalej niż na odległość marginesu.
 Składnik dla par niepodobnych jest niezbędny, ponieważ bez niego najmniejszą stratę dawałoby przypisanie wszystkim próbkom tego samego wektora.
@@ -338,7 +338,7 @@ Trening trwał 20 epok i~wykorzystywał algorytm RMSprop oraz funkcję straty ko
 W~przypadku zbioru CEDAR do treningu użyto 50 osób, a~do testu 5, przy czym dla każdej osoby wylosowano tyle samo par pozytywnych i~negatywnych.
 Jako wynik podawano największą dokładność spośród wszystkich progów sprawdzonych na zbiorze testowym, co dało na zbiorze CEDAR dokładność 100\% \cite{dey2017}.
 
-Autorzy sprawdzili również działanie sieci na zbiorach innych niż ten, na którym ją trenowano.
+Twórcy sieci sprawdzili również jej działanie na zbiorach innych niż ten, na którym ją trenowano.
 Model wytrenowany na zbiorze CEDAR osiągał na pozostałych zbiorach dokładność od około 54\% do 64\%, co wskazuje, że każdy zbiór ma pewne charakterystyczne cechy \cite{dey2017}.
 Na zbiorze GPDS300 przetestowano z~kolei trening bez fałszerstw wykwalifikowanych, w~którym ich rolę pełniły podpisy prawdziwe innych osób, przez co dokładność spadła z~76,83\% do 65,36\% \cite{dey2017}.
 
@@ -390,12 +390,12 @@ Podstawowe parametry zbioru zestawiono w~\textit{tabeli \ref{Tab:cedar}}.
 \label{Tab:cedar}
 \end{table}
 
-Zbiór CEDAR jest często wykorzystywany w~pracach dotyczących weryfikacji podpisu, między innymi przez Deya i~współautorów \cite{dey2017} oraz Hafemanna i~współautorów \cite{hafemann2017features}, dzięki czemu wyniki uzyskane w~niniejszej pracy można porównać z~wynikami innych autorów.
+Zbiór CEDAR jest często wykorzystywany w~badaniach nad weryfikacją podpisu, między innymi w~pracach \cite{dey2017, hafemann2017features}, dzięki czemu wyniki niniejszej pracy można zestawić z~wynikami z~literatury.
 
 W~pracy użyto kopii zbioru udostępnionej w~serwisie Kaggle \cite{cedarkaggle}.
 Obrazy podzielone są na dwa katalogi: \texttt{full\_org} z~podpisami prawdziwymi oraz \texttt{full\_forg} z~fałszerstwami.
 Nazwa pliku zawiera numer osoby i~numer podpisu, na przykład \texttt{original\_1\_5.png} to piąty prawdziwy podpis osoby nr~1, a~\texttt{forgeries\_1\_5.png} to piąte fałszerstwo jej podpisu.
-W~użytej kopii część plików ma jednak inne tryby kolorów niż skala szarości podana przez autorów zbioru, co opisano w~podrozdziale \ref{Subsec:eksploracja}.
+W~użytej kopii część plików ma jednak inne tryby kolorów niż skala szarości podana w~opisie zbioru, co opisano w~podrozdziale \ref{Subsec:eksploracja}.
 Na \textit{rys. \ref{Fig:cedar_przyklad}} przedstawiono przykładowe podpisy jednej osoby ze zbioru.
 
 \begin{figure}[H]
@@ -490,8 +490,8 @@ Losowanie wykonano z~ustalonym ziarnem generatora liczb losowych (ang. \textit{s
 Ostateczną skuteczność modelu oceniono także walidacją krzyżową, w~której każda osoba raz należy do zbioru testowego (podrozdział~\ref{Subsec:cv}).
 
 W~literaturze stosowane są różne sposoby podziału zbioru CEDAR.
-Na przykład Dey i~współautorzy \cite{dey2017} do treningu użyli 50 osób, a~do testu 5.
-Z~kolei Kalera i~współautorzy \cite{kalera2004} podzielili podpisy, a~nie osoby, i~16 podpisów każdej osoby użyli do treningu, a~8 do testu, tak że te same osoby występowały w~obu zbiorach.
+Na przykład w~pracy \cite{dey2017} do treningu użyto 50 osób, a~do testu 5.
+Z~kolei Kalera i~in. \cite{kalera2004} podzielili podpisy, a~nie osoby, i~16 podpisów każdej osoby użyli do treningu, a~8 do testu, tak że te same osoby występowały w~obu zbiorach.
 Wyniki uzyskane przy różnych sposobach podziału nie są przez to bezpośrednio porównywalne, co uwzględniono przy analizie wyników w~rozdziale~\ref{Sec:wyniki}.
 
 \subsection{Budowa par podpisów}
@@ -506,7 +506,7 @@ Z~24 podpisów można utworzyć 276 różnych par, z~których dla każdej osoby 
 Pary negatywne z~fałszerstwami wykwalifikowanymi utworzono, łącząc podpis prawdziwy osoby z~fałszerstwem jej podpisu.
 Spośród 576 możliwych połączeń (24~$\times$~24) dla każdej osoby wylosowano 24 pary.
 Pary negatywne z~fałszerstwami losowymi utworzono, łącząc każdy z~24 podpisów prawdziwych osoby z~losowo wybranym podpisem prawdziwym innej osoby z~tego samego zbioru.
-Taki sposób symulowania fałszerstw losowych, w~którym rolę fałszerstwa pełni prawdziwy podpis innej osoby, zastosowali już Bromley i~współautorzy \cite{bromley1993}, proponując sieć syjamską.
+Taki sposób symulowania fałszerstw losowych, w~którym rolę fałszerstwa pełni prawdziwy podpis innej osoby, zastosowano już w~pracy \cite{bromley1993}, w~której zaproponowano sieć syjamską.
 W~pracy nie uwzględniono fałszerstw prostych, w~których fałszerz zna imię i~nazwisko osoby, ale nie zna jej podpisu \cite{hafemann2017review}, ponieważ zbiór CEDAR ich nie zawiera.
 
 W~ten sposób dla każdej osoby powstało 48 par pozytywnych i~48 par negatywnych (24 z~fałszerstwami wykwalifikowanymi i~24 z~fałszerstwami losowymi), dzięki czemu obie klasy są równoliczne i~sieć nie faworyzuje żadnej z~nich.
@@ -959,7 +959,7 @@ Sieć zaimplementowano w~bibliotece PyTorch i~trenowano na karcie graficznej NVI
 W~rozdziale przedstawiono wyniki badań przeprowadzonych z~użyciem sieci opisanej w~rozdziale~\ref{Sec:model}.
 Najpierw opisano miary oceny i~sposób prowadzenia badań.
 Następnie porównano warianty przygotowania danych i~treningu oraz zbadano, jak na wynik wpływają różnice między podpisami prawdziwymi a~fałszerstwami, które nie dotyczą kształtu podpisu.
-Na końcu przedstawiono ocenę końcowego modelu walidacją krzyżową oraz porównanie z~wynikami innych autorów.
+Na końcu przedstawiono ocenę końcowego modelu walidacją krzyżową oraz porównanie z~wynikami z~literatury.
 
 \subsection{Miary oceny i~przebieg badań}
 \label{Subsec:metodyka}
@@ -1286,7 +1286,8 @@ Rozdział zamykają dwa testy przeprowadzone na podpisach zebranych poza zbiorem
 \label{Subsec:app_model}
 
 Aplikację napisano w~języku Python z~użyciem biblioteki Streamlit w~wersji 1.67.0, która pozwala zbudować interfejs aplikacji uruchamianej w~przeglądarce internetowej bez pisania osobnego kodu strony~\cite{streamlit}.
-Rozważano również aplikację okienkową w~bibliotece Tkinter lub PyQt oraz bibliotekę Gradio, jednak Streamlit wymagał najmniej kodu, a~aplikacja mogła korzystać bezpośrednio z~tych samych modułów co trening.
+Rozważano również aplikację okienkową w~bibliotece Tkinter lub PyQt oraz bibliotekę Gradio.
+Wybrano Streamlit, ponieważ gotowe elementy interfejsu, takie jak wgrywanie plików i~suwaki, pozwoliły skupić się na samej weryfikacji podpisu, a~aplikacja mogła korzystać bezpośrednio z~tych samych modułów co trening.
 Obraz wgrany do aplikacji przechodzi dzięki temu przez dokładnie te same kroki przygotowania, które opisano w~podrozdziale~\ref{Subsec:przygotowanie}.
 Aplikacja działa lokalnie, a~wszystkie obliczenia wykonywane są na procesorze, bez udziału karty graficznej. Sposób instalacji i~uruchomienia aplikacji opisano w~pliku \texttt{README.md} (załącznik~3).
 
@@ -1302,7 +1303,6 @@ Użytkownik wybiera w~aplikacji jedną z~trzech czułości, a~każdej z~nich odp
 Czułości zrównoważonej odpowiada próg w~punkcie równego współczynnika błędów, wyznaczony tak samo jak w~badaniach (podrozdział~\ref{Subsec:trening}) i~równy 0,504.
 Próg dla czułości łagodnej dobrano tak, aby na zbiorze walidacyjnym odrzucanych było 5\% par podpisów prawdziwych, natomiast próg dla czułości ostrożnej tak, aby przepuszczanych było 5\% par z~fałszerstwem wykwalifikowanym.
 Wyniki odpowiadające tym progom na zbiorze testowym zestawiono w~\textit{tabeli~\ref{Tab:poziomy}}.
-Nazwę pliku z~wagami, progi i~ustawienia przygotowania obrazów zapisuje w~pliku \texttt{model\_aplikacji.json} skrypt \texttt{przygotuj\_model.py}, z~którego aplikacja odczytuje je przy uruchomieniu.
 
 \begin{table}[H]
 \caption{Progi decyzyjne dla trzech czułości aplikacji i~odpowiadające im błędy na zbiorze testowym części 5 (w~procentach, pary z~jednym podpisem wzorcowym)}
@@ -1348,13 +1348,20 @@ Główny widok aplikacji przedstawiono na \textit{rys.~\ref{Fig:aplikacja}}.
 W~panelu bocznym znajdują się wskazówki, jak sfotografować podpis, wybór czułości oraz dwa przełączniki, z~których pierwszy włącza próg dobierany do podpisów wzorcowych (podrozdział~\ref{Subsec:wzorce}), a~drugi automatyczne wycinanie podpisu ze zdjęcia.
 Pod ustawieniami umieszczono zastrzeżenie, że wynik jest jedynie pomocą przy ocenie podpisu i~nie zastępuje opinii biegłego, a~dla zdjęć z~telefonu może być mniej pewny.
 W~głównej części okna wybiera się źródło podpisów.
-Przy własnych plikach użytkownik wgrywa w~jednym polu dowolną liczbę podpisów wzorcowych, a~w~drugim podpis do sprawdzenia, natomiast w~trybie przykładów wybiera jedną z~11 osób testowych części 5, których podpisy nie były używane podczas treningu, liczbę wzorców od 1 do 10 oraz rodzaj i~numer podpisu sprawdzanego.
+Przy własnych plikach (\textit{rys.~\ref{Fig:aplikacja_pliki}}) użytkownik wgrywa w~jednym polu dowolną liczbę podpisów wzorcowych, a~w~drugim podpis do sprawdzenia, natomiast w~trybie przykładów wybiera jedną z~11 osób testowych części 5, których podpisy nie były używane podczas treningu, liczbę wzorców od 1 do 10 oraz rodzaj i~numer podpisu sprawdzanego.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{figures/aplikacja_prawdziwy.png}
-	\caption{Główny widok aplikacji dla pięciu podpisów wzorcowych i~podpisu prawdziwego osoby nr~15}
+	\includegraphics[width=\textwidth]{figures/aplikacja_widok.png}
+	\caption{Główny widok aplikacji w~trybie przykładów ze zbioru CEDAR dla pięciu podpisów wzorcowych i~fałszerstwa wykwalifikowanego osoby nr~15}
 	\label{Fig:aplikacja}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{figures/aplikacja_pliki.png}
+	\caption{Główna część okna aplikacji w~trybie własnych plików przed wgraniem podpisów}
+	\label{Fig:aplikacja_pliki}
 \end{figure}
 
 Podpis sprawdzany porównywany jest ze wszystkimi wzorcami, a~o~decyzji rozstrzyga średnia odległość od nich.
@@ -1366,13 +1373,20 @@ Wynik przedstawiany jest w~ramce, zielonej dla podpisu zgodnego ze wzorcami i~cz
 Opis zależy od stosunku średniej odległości do progu, przy czym poniżej 0,6 podpis określany jest jako bardzo podobny, poniżej 0,9 jako podobny, do 1,1 jako znajdujący się na granicy, do 1,5 jako wyraźnie różny, a~powyżej jako bardzo różny.
 Pod ramką znajduje się pasek z~zaznaczoną granicą decyzji i~położeniem wyniku, a~obok średnia odległość, próg i~liczba wzorców.
 W~trybie przykładów aplikacja podaje również rzeczywisty rodzaj podpisu i~informację, czy decyzja jest z~nim zgodna.
-Dla osoby nr~15 i~pięciu wzorców przedstawionych na \textit{rys.~\ref{Fig:aplikacja}} średnia odległość podpisu prawdziwego wyniosła 0,291, a~fałszerstwa wykwalifikowanego 1,113. Wynik dla fałszerstwa przedstawiono na \textit{rys.~\ref{Fig:aplikacja_wynik}}.
+Dla osoby nr~15 i~pięciu wzorców przedstawionych na \textit{rys.~\ref{Fig:aplikacja}} średnia odległość fałszerstwa wykwalifikowanego wyniosła 1,113, a~dla porównania podpisu prawdziwego nr~7 tej osoby 0,291. Oba wyniki przedstawiono na \textit{rys.~\ref{Fig:aplikacja_wynik}} i~\textit{rys.~\ref{Fig:aplikacja_wynik_prawdziwy}}.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{figures/aplikacja_falszerstwo.png}
+	\includegraphics[width=\textwidth]{figures/aplikacja_wynik.png}
 	\caption{Wynik dla fałszerstwa wykwalifikowanego osoby nr~15 porównanego z~pięcioma podpisami wzorcowymi}
 	\label{Fig:aplikacja_wynik}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figures/aplikacja_wynik_prawdziwy.png}
+	\caption{Wynik dla podpisu prawdziwego nr~7 osoby nr~15 porównanego z~tymi samymi pięcioma podpisami wzorcowymi}
+	\label{Fig:aplikacja_wynik_prawdziwy}
 \end{figure}
 
 Ze względu na różnice między wgranymi zdjęciami a~skanami ze zbioru CEDAR aplikacja domyślnie wycina z~nich podpis przed dalszym przygotowaniem.
@@ -1383,13 +1397,20 @@ Aplikacja sprawdza też jakość wgranych obrazów i~wyświetla ostrzeżenie, gd
 W~próbach ze zdjęciami podpisów na kartce w~kratkę linie kratki nie były w~pełni usuwane i~wynik nie był wiarygodny, dlatego w~aplikacji zaleca się gładki, biały papier.
 
 Informacje przeznaczone dla bardziej zaawansowanych użytkowników zebrano w~rozwijanej sekcji z~czterema zakładkami.
-Pierwsza zawiera odległość podpisu sprawdzanego od każdego wzorca oraz tabelę odległości między samymi wzorcami, a~druga kolejne etapy przygotowania wybranego podpisu, przedstawione na \textit{rys.~\ref{Fig:aplikacja_podglad}}.
+Pierwsza zawiera odległość podpisu sprawdzanego od każdego wzorca oraz tabelę odległości między samymi wzorcami (\textit{rys.~\ref{Fig:aplikacja_odleglosci}}), a~druga kolejne etapy przygotowania wybranego podpisu (\textit{rys.~\ref{Fig:aplikacja_podglad}}).
 W~trzeciej zakładce można obliczyć mapę zasłaniania opisaną w~podrozdziale~\ref{Subsec:mapa}, a~w~czwartej znajdują się dane modelu i~zestawienie błędów dla trzech czułości z~\textit{tabeli~\ref{Tab:poziomy}}.
 Podgląd etapów przygotowania pozwala sprawdzić, czy wycinanie i~usuwanie tła przebiegły poprawnie, na przykład czy na obrazie nie pozostały fragmenty linii z~formularza.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{figures/aplikacja_podglad.png}
+	\includegraphics[width=0.85\textwidth]{figures/aplikacja_odleglosci.png}
+	\caption{Zakładka z~odległościami fałszerstwa wykwalifikowanego osoby nr~15 od każdego z~pięciu podpisów wzorcowych i~odległościami między wzorcami}
+	\label{Fig:aplikacja_odleglosci}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figures/aplikacja_przygotowanie.png}
 	\caption{Zakładka z~kolejnymi etapami przygotowania obrazu dla fałszerstwa wykwalifikowanego osoby nr~15}
 	\label{Fig:aplikacja_podglad}
 \end{figure}
@@ -1457,6 +1478,14 @@ Dla pary podpisów prawdziwych zasłanianie żadnego fragmentu nie zmienia wyra�
 W~parze z~fałszerstwem największe zmiany występują w~środkowej części fałszerstwa, gdzie zasłonięcie fragmentu zwiększa odległość o~prawie 0,3.
 Fragment ten najbardziej zbliżał fałszerstwo do podpisu wzorcowego, natomiast na mapie podpisu wzorcowego zmiany są znacznie mniejsze.
 Mapa pokazuje jedynie wpływ fragmentów obrazu na odległość obliczaną przez sieć i~nie wskazuje bezpośrednio, które fragmenty zostały podrobione.
+Zakładkę z~mapą zasłaniania w~aplikacji, dla tego samego fałszerstwa i~pierwszego podpisu wzorcowego, przedstawiono na \textit{rys.~\ref{Fig:aplikacja_mapa}}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{figures/aplikacja_mapa.png}
+	\caption{Zakładka z~mapą zasłaniania w~aplikacji dla fałszerstwa wykwalifikowanego osoby nr~15 i~jej pierwszego podpisu wzorcowego}
+	\label{Fig:aplikacja_mapa}
+\end{figure}
 
 \subsection{Test na podpisach spoza zbioru CEDAR}
 \label{Subsec:wlasne}
@@ -1541,6 +1570,16 @@ Stały próg przyjmował niemal wszystkie fałszerstwa (FAR równy 89,9\%), podc
 Wynik ten potwierdza, że przy obrazach z~innego źródła próg trzeba dopasować do nowych danych, a~podpisy wzorcowe pozwalają to zrobić bez fałszerstw.
 Z~tego względu opcja progu dobieranego do wzorców jest w~aplikacji domyślnie wyłączona, a~w~jej opisie zaznaczono, że przydaje się dla zdjęć i~skanów z~innego źródła niż zbiór CEDAR.
 Wniosek dotyczący podpisów zebranych w~ramach pracy opiera się na podpisach jednej osoby i~wymagałby sprawdzenia na większej liczbie osób.
+
+Działanie progu dobieranego do wzorców w~aplikacji przedstawiono na \textit{rys.~\ref{Fig:aplikacja_prog}} dla tych samych pięciu wzorców i~fałszerstwa osoby nr~15 co na \textit{rys.~\ref{Fig:aplikacja}}.
+Największa średnia odległość jednego wzorca od pozostałych wyniosła 0,258 i~ta wartość stała się progiem, a~fałszerstwo, odległe od wzorców średnio o~1,113, zostało odrzucone.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figures/aplikacja_prog_wzorcow.png}
+	\caption{Wynik dla fałszerstwa wykwalifikowanego osoby nr~15 przy progu dobieranym do pięciu podpisów wzorcowych}
+	\label{Fig:aplikacja_prog}
+\end{figure}
 
 
 \section*{Podsumowanie i~wnioski końcowe}
