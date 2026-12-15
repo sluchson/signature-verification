@@ -19,7 +19,6 @@ results/       wyniki wszystkich treningów (experiments.csv) i przebiegi trenin
 models/        zapisane wagi sieci (poza gitem)
 docs/          dziennik decyzji, notatki o literaturze, zasady formatowania
 praca/         tekst pracy w LaTeX (szablon WEII) i rysunki
-prezentacja/   prezentacja na seminarium dyplomowe (Beamer)
 ```
 
 ## Instalacja
@@ -39,7 +38,7 @@ pip install -r requirements.txt
 1. Pobrać zbiór „CEDAR-Dataset” z Kaggle: https://www.kaggle.com/datasets/shreelakshmigp/cedardataset
 2. Rozpakować tak, żeby obrazy były w `data/signatures/full_org/` (podpisy prawdziwe, `original_<osoba>_<nr>.png`) i `data/signatures/full_forg/` (fałszerstwa, `forgeries_<osoba>_<nr>.png`).
 
-Podział osób, części walidacji krzyżowej i pary podpisów są już w repozytorium. Notebook 01 tworzy je od nowa, ale przy tych samych ziarnach wychodzą identyczne pliki.
+Podział osób, części walidacji krzyżowej i pary podpisów są już w repozytorium. Podział i pary tworzy od nowa notebook 01, a części walidacji krzyżowej notebook 03. Przy tych samych ziarnach wychodzą identyczne pliki.
 
 ## Uruchamianie
 

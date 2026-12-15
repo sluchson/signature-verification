@@ -182,7 +182,7 @@ def run_experiment(name, seed, **overrides):
     # Sieć z losowymi wagami i optymalizator Adam
     model = SignatureNet(config["embedding_dim"], config["dropout"]).to(DEVICE)
     optimizer = torch.optim.Adam(model.parameters(), lr=config["lr"], weight_decay=config["weight_decay"])
-    
+
     # Opcjonalne zmniejszanie kroku uczenia
     if config["lr_schedule"] is None:
         scheduler = None

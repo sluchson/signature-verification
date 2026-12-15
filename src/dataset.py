@@ -57,12 +57,12 @@ class SignaturePairs(Dataset):
     def __init__(self, split, pair_types=("genuine", "skilled", "random"), **prep):
         # Wczytanie par z wybranego zbioru
         self.pairs = []
-        for pair_type in pair_types:
-            with open(DATA_DIR / PAIR_FILES[pair_type]) as f:
+        for kind in pair_types:
+            with open(DATA_DIR / PAIR_FILES[kind]) as f:
                 for row in csv.DictReader(f):
                     if row["split"] == split:
                         # Etykieta 1 dla tej samej osoby, 0 dla pozostałych
-                        label = 1.0 if pair_type == "genuine" else 0.0
+                        label = 1.0 if kind == "genuine" else 0.0
                         self.pairs.append((row["file_a"], row["file_b"], label))
 
         # Każdy obraz przygotowany raz i trzymany w pamięci

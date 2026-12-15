@@ -8,11 +8,8 @@
 \documentclass[12pt, twoside, openright]{article}
 
 \usepackage{weiiszablon}
-% podpisy rysunków, tabel i listingów kursywą 10 pkt zgodnie z uwagami promotora
-\DeclareCaptionFont{promotor}{\fontsize{10}{12}\selectfont\itshape}
-\captionsetup[figure]{labelfont=promotor,textfont=promotor}
-\captionsetup[table]{labelfont=promotor,textfont=promotor}
-\captionsetup[lstlisting]{labelfont=promotor,textfont=promotor}
+% podpisy listingów tak jak rysunków i tabel w szablonie (9 pkt)
+\captionsetup[lstlisting]{labelfont=ftscr,textfont=ftscr}
 \usepackage[section]{placeins}
 \usepackage{float}
 % rysunki, tabele i listingi stoją tam, gdzie w tekście, a strony nie są rozciągane
@@ -262,7 +259,7 @@ Cechy uczone są zatem niezależnie od autora, natomiast klasyfikacja odbywa si�
 Przed podaniem do sieci podpis umieszczano w~środku dużego obrazu według środka masy, usuwano tło metodą Otsu, odwracano jasność i~zmniejszano obraz do rozmiaru wejścia sieci.
 Metoda ta osiągnęła najlepsze w~tamtym czasie wyniki na kilku zbiorach podpisów, w~tym na zbiorze CEDAR, na którym przy 12 podpisach wzorcowych każdej osoby EER wyniósł 4,63\% \cite{hafemann2017features}.
 
-Wyniki wybranych metod na zbiorze CEDAR, zestawione na podstawie przeglądu \cite{hafemann2017review}, przedstawiono w~\textit{tabeli~\ref{Tab:cedar_literatura}}.
+Wyniki wybranych metod na zbiorze CEDAR, zestawione na podstawie przeglądu \cite{hafemann2017review}, przedstawiono w~tabeli~\ref{Tab:cedar_literatura}.
 Z~wyjątkiem metody z~uczeniem cech wszystkie wymienione metody opierają się na cechach projektowanych ręcznie.
 
 \begin{table}[H]
@@ -370,7 +367,7 @@ Do trenowania i~testowania modelu wykorzystano zbiór podpisów CEDAR, przygotow
 Zbiór zawiera podpisy 55 osób, z~których każda złożyła 24 podpisy prawdziwe w~wyznaczonym polu o~wymiarach 2~$\times$~2 cale.
 Fałszerstwa przygotowało około 20 innych osób, które miały jak najdokładniej podrobić podpisy osób ze zbioru, dzięki czemu dla każdej osoby zebrano 24 fałszerstwa wykwalifikowane.
 Podpisy zeskanowano z~rozdzielczością 300 dpi w~8-bitowej skali szarości i~zapisano w~formacie PNG \cite{kalera2004}.
-Podstawowe parametry zbioru zestawiono w~\textit{tabeli \ref{Tab:cedar}}.
+Podstawowe parametry zbioru zestawiono w~tabeli \ref{Tab:cedar}.
 
 \begin{table}[H]
 \caption{Podstawowe parametry zbioru CEDAR}
@@ -396,7 +393,7 @@ W~pracy użyto kopii zbioru udostępnionej w~serwisie Kaggle \cite{cedarkaggle}.
 Obrazy podzielone są na dwa katalogi: \texttt{full\_org} z~podpisami prawdziwymi oraz \texttt{full\_forg} z~fałszerstwami.
 Nazwa pliku zawiera numer osoby i~numer podpisu, na przykład \texttt{original\_1\_5.png} to piąty prawdziwy podpis osoby nr~1, a~\texttt{forgeries\_1\_5.png} to piąte fałszerstwo jej podpisu.
 W~użytej kopii część plików ma jednak inne tryby kolorów niż skala szarości podana w~opisie zbioru, co opisano w~podrozdziale \ref{Subsec:eksploracja}.
-Na \textit{rys. \ref{Fig:cedar_przyklad}} przedstawiono przykładowe podpisy jednej osoby ze zbioru.
+Na rys. \ref{Fig:cedar_przyklad} przedstawiono przykładowe podpisy jednej osoby ze zbioru.
 
 \begin{figure}[H]
 	\centering
@@ -436,7 +433,7 @@ Z~tego powodu rozważono przycinanie obrazów do prostokąta zawierającego podp
 
 Najważniejszym wynikiem analizy okazała się różnica w~jasności tła między podpisami prawdziwymi a~fałszerstwami.
 Dla każdego obrazu obliczono medianę jasności pikseli. Podpis zajmuje tylko niewielką część pikseli, dzięki czemu mediana odpowiada w~przybliżeniu jasności tła.
-Rozkład tej wartości przedstawiono na \textit{rys.~\ref{Fig:tlo_histogram}}.
+Rozkład tej wartości przedstawiono na rys.~\ref{Fig:tlo_histogram}.
 
 \begin{figure}[H]
 	\centering
@@ -465,7 +462,7 @@ Wynik ten posłuży również jako punkt odniesienia przy ocenie sieci w~rozdzia
 
 Zgodnie z~podejściem niezależnym od autora, opisanym w~podrozdziale~\ref{Subsec:weryfikacja}, do treningu i~testu użyto rozłącznych grup osób.
 Osoby ze zbioru CEDAR podzielono losowo na trzy rozłączne grupy: 35 osób do zbioru treningowego, 10 do walidacyjnego i~10 do testowego.
-Liczbę podpisów w~każdym ze zbiorów przedstawiono w~\textit{tabeli \ref{Tab:podzial}}.
+Liczbę podpisów w~każdym ze zbiorów przedstawiono w~tabeli \ref{Tab:podzial}.
 
 \begin{table}[H]
 \caption{Podział zbioru CEDAR na zbiory treningowy, walidacyjny i~testowy}
@@ -510,7 +507,7 @@ Taki sposób symulowania fałszerstw losowych, w~którym rolę fałszerstwa peł
 W~pracy nie uwzględniono fałszerstw prostych, w~których fałszerz zna imię i~nazwisko osoby, ale nie zna jej podpisu \cite{hafemann2017review}, ponieważ zbiór CEDAR ich nie zawiera.
 
 W~ten sposób dla każdej osoby powstało 48 par pozytywnych i~48 par negatywnych (24 z~fałszerstwami wykwalifikowanymi i~24 z~fałszerstwami losowymi), dzięki czemu obie klasy są równoliczne i~sieć nie faworyzuje żadnej z~nich.
-Liczbę par w~poszczególnych zbiorach przedstawiono w~\textit{tabeli \ref{Tab:pary}}.
+Liczbę par w~poszczególnych zbiorach przedstawiono w~tabeli \ref{Tab:pary}.
 
 \begin{table}[H]
 \caption{Liczba par podpisów w~zbiorach treningowym, walidacyjnym i~testowym}
@@ -553,7 +550,7 @@ Z~tego względu przed podaniem do sieci każdy obraz przechodzi przez te same kr
 	\item odwrócenie jasności i~przeskalowanie wartości do przedziału od 0 do 1.
 \end{enumerate}
 Wszystkie kroki zaimplementowano w~języku Python z~użyciem bibliotek OpenCV i~NumPy.
-Kolejne kroki dla przykładowego podpisu prawdziwego i~fałszerstwa przedstawiono na \textit{rys.~\ref{Fig:przygotowanie}}.
+Kolejne kroki dla przykładowego podpisu prawdziwego i~fałszerstwa przedstawiono na rys.~\ref{Fig:przygotowanie}.
 
 \begin{figure}[H]
 	\centering
@@ -577,7 +574,7 @@ Wybierany jest próg, dla którego wartość $\sigma_B^2$ jest największa i~prz
 Piksele jaśniejsze od wyznaczonego progu otrzymują wartość 255 (kolor biały), a~piksele podpisu zachowują swoją jasność, tak jak w~pracy \cite{hafemann2017features}.
 Obraz nie jest przy tym binaryzowany, dzięki czemu sieć otrzymuje informację o~odcieniach kresek.
 W~kodzie próg wyznacza funkcja \texttt{cv2.threshold} z~biblioteki OpenCV z~opcją \texttt{THRESH\_OTSU}.
-Kod funkcji usuwającej tło przedstawiono na \textit{listingu~\ref{Lst:tlo}}.
+Kod funkcji usuwającej tło przedstawiono na listingu~\ref{Lst:tlo}.
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Python, caption={Funkcja usuwająca tło obrazu metodą Otsu}, label={Lst:tlo}]
@@ -604,7 +601,7 @@ Podpis zajmuje wtedy możliwie dużą część wejścia sieci, ale każdy podpis
 W~drugim do wejścia sieci dopasowywany jest cały obraz po usunięciu tła, podobnie jak w~pracy \cite{dey2017}.
 W~trzecim podpis jest umieszczany na białym tle o~rozmiarze 730~$\times$~1460 pikseli, większym niż największy podpis w~zbiorze, tak aby jego środek masy znalazł się w~środku tła, jak w~pracy \cite{hafemann2017features}.
 Wszystkie podpisy są wtedy skalowane w~tej samej skali, ale na wejściu sieci zajmują niewielką część obrazu.
-Wszystkie trzy sposoby przedstawiono na \textit{rys.~\ref{Fig:kadrowanie}}.
+Wszystkie trzy sposoby przedstawiono na rys.~\ref{Fig:kadrowanie}.
 
 \begin{figure}[H]
 	\centering
@@ -629,7 +626,7 @@ Kształt kresek i~różnice odcieni w~obrębie podpisu zostają zachowane.
 Po tej zmianie EER uzyskany na podstawie samej ciemności atramentu wzrósł do 36,7\%.
 Różnica nie zniknęła całkowicie, co prawdopodobnie wynika z~różnej grubości kresek przy użyciu innego długopisu.
 
-Przeskalowanie wykonuje funkcja przedstawiona na \textit{listingu~\ref{Lst:atrament}}.
+Przeskalowanie wykonuje funkcja przedstawiona na listingu~\ref{Lst:atrament}.
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Python, caption={Funkcja wyrównująca ciemność atramentu}, label={Lst:atrament}]
@@ -685,7 +682,7 @@ Wskazuje to, że przycinanie usuwa część informacji przydatnej do wykrywania 
 Sieć syjamska składa się z~dwóch jednakowych gałęzi, które mają wspólne wagi \cite{bromley1993}.
 Każda gałąź zamienia obraz podpisu na wektor liczb, nazywany wektorem cech, a~następnie obliczana jest odległość między wektorami obu podpisów.
 Dzięki wspólnym wagom oba podpisy są przetwarzane w~dokładnie ten sam sposób, a~w~implementacji wystarczy jedna sieć, przez którą kolejno przechodzą oba obrazy pary.
-Schemat działania sieci przedstawiono na \textit{rys.~\ref{Fig:schemat_sieci}}.
+Schemat działania sieci przedstawiono na rys.~\ref{Fig:schemat_sieci}.
 
 \begin{figure}[H]
 	\centering
@@ -697,8 +694,8 @@ Schemat działania sieci przedstawiono na \textit{rys.~\ref{Fig:schemat_sieci}}.
 		\node[draw, inner sep=1pt] (x2) at (0, -1.2) {\includegraphics[width=22mm]{figures/schemat_x2.png}};
 		\node[above=1pt] at (x1.north) {podpis wzorcowy $x_1$};
 		\node[below=1pt] at (x2.south) {podpis sprawdzany $x_2$};
-		\node[box, text width=21mm, anchor=west] (f1) at (1.5, 1.2) {gałąź sieci $f$\\(\textit{tab.~\ref{Tab:siec}})};
-		\node[box, text width=21mm, anchor=west] (f2) at (1.5, -1.2) {gałąź sieci $f$\\(\textit{tab.~\ref{Tab:siec}})};
+		\node[box, text width=21mm, anchor=west] (f1) at (1.5, 1.2) {gałąź sieci $f$\\(tab.~\ref{Tab:siec})};
+		\node[box, text width=21mm, anchor=west] (f2) at (1.5, -1.2) {gałąź sieci $f$\\(tab.~\ref{Tab:siec})};
 		\draw[<->, dashed] (f1.south) -- node[right] {wspólne wagi} (f2.north);
 		\node[box, text width=33mm, anchor=west] (d) at (6.0, 0)
 			{odległość\\[2pt]$D = \lVert f(x_1) - f(x_2) \rVert_2$};
@@ -717,7 +714,7 @@ Schemat działania sieci przedstawiono na \textit{rys.~\ref{Fig:schemat_sieci}}.
 Gałąź sieci jest siecią splotową złożoną z~czterech bloków.
 Każdy blok zawiera warstwę splotową, normalizację wsadową (ang. \textit{batch normalization}) \cite{ioffe2015}, funkcję aktywacji ReLU oraz warstwę łączącą (ang. \textit{max pooling}), która zmniejsza wysokość i~szerokość mapy cech dwukrotnie.
 Pierwsza warstwa splotowa ma filtry o~rozmiarze 5~$\times$~5, a~pozostałe 3~$\times$~3.
-W~kodzie blok jest funkcją zwracającą cztery warstwy połączone kolejno w~obiekcie \texttt{nn.Sequential} biblioteki PyTorch, co przedstawiono na \textit{listingu~\ref{Lst:blok}}.
+W~kodzie blok jest funkcją zwracającą cztery warstwy połączone kolejno w~obiekcie \texttt{nn.Sequential} biblioteki PyTorch, co przedstawiono na listingu~\ref{Lst:blok}.
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Python, caption={Funkcja tworząca blok splotowy}, label={Lst:blok}]
@@ -737,7 +734,7 @@ Zmniejsza je dopiero warstwa łącząca w~linii 7, a~między nimi znajdują się
 
 Po czterech blokach mapy cech są uśredniane do siatki 2~$\times$~4, a~otrzymane 1024 wartości przechodzą przez warstwę porzucania (ang. \textit{dropout}) \cite{srivastava2014} i~warstwę w~pełni połączoną, która zwraca wektor cech o~długości 128.
 Wektor jest na końcu normalizowany do długości 1, dzięki czemu odległość między dwoma wektorami zawsze mieści się w~przedziale od 0 do 2.
-Budowę jednej gałęzi przedstawiono w~\textit{tabeli~\ref{Tab:siec}} i~na \textit{rys.~\ref{Fig:architektura}}.
+Budowę jednej gałęzi przedstawiono w~tabeli~\ref{Tab:siec} i~na rys.~\ref{Fig:architektura}.
 
 \begin{table}[H]
 \caption{Budowa jednej gałęzi sieci syjamskiej dla wejścia o~rozmiarze 128~$\times$~256}
@@ -816,7 +813,7 @@ Budowę jednej gałęzi przedstawiono w~\textit{tabeli~\ref{Tab:siec}} i~na \tex
 	\label{Fig:architektura}
 \end{figure}
 
-Przykładowe mapy cech po kolejnych blokach dla podpisu prawdziwego osoby nr~15 przedstawiono na \textit{rys.~\ref{Fig:mapy_cech}}.
+Przykładowe mapy cech po kolejnych blokach dla podpisu prawdziwego osoby nr~15 przedstawiono na rys.~\ref{Fig:mapy_cech}.
 Po pierwszym bloku mapy dokładnie odwzorowują kształt kresek, a~po kolejnych mają coraz mniejszą rozdzielczość, przez co po czwartym bloku widoczne są już tylko jasne obszary w~miejscach niektórych fragmentów podpisu.
 
 \begin{figure}[H]
@@ -839,7 +836,7 @@ Dla pary obrazów $x_1$ i~$x_2$ sieć zwraca odległość euklidesową między i
 gdzie $f$ oznacza gałąź sieci.
 Mała odległość oznacza, że podpisy są podobne, a~duża, że się różnią.
 
-W~kodzie gałąź sieci jest klasą \texttt{SignatureNet}, którą przedstawiono na \textit{listingu~\ref{Lst:siec}}.
+W~kodzie gałąź sieci jest klasą \texttt{SignatureNet}, którą przedstawiono na listingu~\ref{Lst:siec}.
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Python, caption={Klasa gałęzi sieci syjamskiej}, label={Lst:siec}]
@@ -867,7 +864,7 @@ class SignatureNet(nn.Module):
 \end{lstlisting}
 \end{minipage}\par\medskip
 
-W~konstruktorze klasy (linie 2--12) tworzone są cztery bloki splotowe, warstwa uśredniająca, warstwa porzucania i~warstwa w~pełni połączona, w~tej samej kolejności co w~\textit{tabeli~\ref{Tab:siec}}.
+W~konstruktorze klasy (linie 2--12) tworzone są cztery bloki splotowe, warstwa uśredniająca, warstwa porzucania i~warstwa w~pełni połączona, w~tej samej kolejności co w~tabeli~\ref{Tab:siec}.
 Metoda \texttt{embed} (linie 14--18) odpowiada gałęzi $f$.
 Przetwarza ona obraz przez bloki splotowe, uśrednia mapy cech i~spłaszcza je do 1024 wartości (linie 15--16), a~po warstwie porzucania i~warstwie w~pełni połączonej (linia 17) normalizuje wektor do długości 1 (linia 18).
 Metoda \texttt{forward} zwraca odległość ze wzoru (\ref{Eq:odleglosc}) dla wszystkich par w~porcji naraz (linia 21).
@@ -891,7 +888,7 @@ Bez składnika dla par negatywnych sieć mogłaby przypisać wszystkim obrazom t
 Przyjęto margines $m = 1$, tak jak w~pracy \cite{dey2017}.
 W~porównaniu z~pracą \cite{hadsell2006} zamieniono oznaczenie etykiet i~pominięto czynnik $\frac{1}{2}$ przed oboma składnikami, co nie zmienia położenia minimum funkcji straty.
 
-Funkcję straty ze wzoru (\ref{Eq:strata}) przedstawiono na \textit{listingu~\ref{Lst:strata}}.
+Funkcję straty ze wzoru (\ref{Eq:strata}) przedstawiono na listingu~\ref{Lst:strata}.
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Python, caption={Funkcja straty kontrastowej}, label={Lst:strata}]
@@ -914,7 +911,7 @@ Na początku każdej epoki losowano w~taki sam sposób jak w~podrozdziale~\ref{S
 Dzięki temu w~kolejnych epokach sieć otrzymuje różne połączenia podpisów, a~klasy pozostają równoliczne.
 Pary walidacyjne i~testowe były stałe.
 
-Jedną epokę treningu wykonuje funkcja \texttt{train\_one\_epoch} przedstawiona na \textit{listingu~\ref{Lst:epoka}}.
+Jedną epokę treningu wykonuje funkcja \texttt{train\_one\_epoch} przedstawiona na listingu~\ref{Lst:epoka}.
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Python, caption={Funkcja wykonująca jedną epokę treningu}, label={Lst:epoka}]
@@ -934,7 +931,7 @@ def train_one_epoch(model, loader, optimizer, margin):
 
 Metoda \texttt{train} w~linii 2 włącza tryb treningu, w~którym aktywna jest warstwa porzucania, a~normalizacja wsadowa korzysta z~bieżącej porcji danych.
 Dla każdej porcji par (linia 4) zerowane są gradienty z~poprzedniego kroku (linia 6), obliczana jest strata (linia 7), następnie gradienty (metoda \texttt{backward}, linia 8) i~zmiana wag przez optymalizator (metoda \texttt{step}, linia 9).
-Funkcja zwraca średnią stratę ze wszystkich par epoki (linie 10--11), którą zapisywano w~historii treningu (\textit{rys.~\ref{Fig:krzywa_uczenia}}).
+Funkcja zwraca średnią stratę ze wszystkich par epoki (linie 10--11), którą zapisywano w~historii treningu (rys.~\ref{Fig:krzywa_uczenia}).
 
 W~czasie treningu stosowano augmentację danych, polegającą na niewielkich losowych zmianach obrazów, które zwiększają różnorodność danych treningowych \cite{shorten2019}.
 Każdy obraz pary był niezależnie obracany o~kąt do $\pm5^\circ$, przesuwany o~maksymalnie 5\% szerokości i~wysokości oraz zmniejszany do 85--100\% rozmiaru, a~puste miejsca wypełniano wartością tła.
@@ -980,7 +977,7 @@ W~obu przypadkach używane są te same pary pozytywne i~ten sam próg, a~zatem F
 
 \subsubsection*{Przebieg badań}
 
-Warianty modelu porównywano na podziale osób opisanym w~podrozdziale~\ref{Subsec:podzial}, w~którym zbiór testowy zawiera 480 par pozytywnych, 240 par z~fałszerstwami wykwalifikowanymi i~240 par z~fałszerstwami losowymi (\textit{tabela~\ref{Tab:pary}}).
+Warianty modelu porównywano na podziale osób opisanym w~podrozdziale~\ref{Subsec:podzial}, w~którym zbiór testowy zawiera 480 par pozytywnych, 240 par z~fałszerstwami wykwalifikowanymi i~240 par z~fałszerstwami losowymi (tabela~\ref{Tab:pary}).
 W~każdym eksperymencie zmieniano tylko jedną rzecz, a~pozostałe ustawienia pozostawały takie, jak w~najlepszym dotychczasowym wariancie, przy czym trening trwał 30 epok i~przebiegał w~sposób opisany w~podrozdziale~\ref{Subsec:trening}.
 
 Każdy wariant trenowano trzykrotnie, z~ziarnami generatora liczb losowych równymi 1, 2 i~3, a~wyniki podano jako średnią i~odchylenie standardowe z~trzech treningów.
@@ -996,7 +993,7 @@ Z~tego powodu model końcowy oceniono walidacją krzyżową, opisaną w~podrozdz
 
 Eksperymenty opisano w~kolejności, w~jakiej je wykonywano.
 Na początku obrazy były przycinane do prostokąta zawierającego podpis. W~efekcie eksperymenty dotyczące par treningowych i~augmentacji przeprowadzono z~przycinaniem, a~sposób wyboru obszaru obrazu porównano później.
-Wyniki wszystkich wariantów zestawiono w~\textit{tabeli~\ref{Tab:warianty}}.
+Wyniki wszystkich wariantów zestawiono w~tabeli~\ref{Tab:warianty}.
 
 \begin{table}[H]
 \caption{Wyniki wariantów modelu na stałym podziale osób (EER w~procentach, średnia $\pm$ odchylenie standardowe z~trzech treningów; pierwsza grupa z~przycinaniem do podpisu, trzecia z~całym obrazem)}
@@ -1024,7 +1021,7 @@ Wyniki wszystkich wariantów zestawiono w~\textit{tabeli~\ref{Tab:warianty}}.
 
 \subsubsection*{Losowanie nowych par w~każdej epoce}
 
-W~pierwszym wariancie sieć trenowano na stałych parach treningowych z~\textit{tabeli~\ref{Tab:pary}}.
+W~pierwszym wariancie sieć trenowano na stałych parach treningowych z~tabeli~\ref{Tab:pary}.
 W~drugim na początku każdej epoki losowano nowe pary, tak jak opisano w~podrozdziale~\ref{Subsec:trening}.
 Oba warianty trenowano bez augmentacji.
 Średni EER dla fałszerstw wykwalifikowanych wyniósł 23,7\% dla stałych par i~24,5\% dla nowych par, a~dla fałszerstw losowych odpowiednio 16,5\% i~16,1\%.
@@ -1066,7 +1063,7 @@ W~dalszych badaniach stosowano cały obraz.
 
 \subsubsection*{Rozmiar wejścia}
 
-W~wariancie z~całym obrazem porównano cztery rozmiary wejścia sieci, przy czym wynik dla rozmiaru 128~$\times$~256 odpowiada wierszowi ,,cały obraz'' w~\textit{tabeli~\ref{Tab:warianty}}.
+W~wariancie z~całym obrazem porównano cztery rozmiary wejścia sieci, przy czym wynik dla rozmiaru 128~$\times$~256 odpowiada wierszowi ,,cały obraz'' w~tabeli~\ref{Tab:warianty}.
 Dzięki uśrednianiu do siatki 2~$\times$~4 (podrozdział~\ref{Subsec:siec}) we wszystkich przypadkach użyto tej samej sieci.
 Na fałszerstwach wykwalifikowanych rozmiar wejścia prawie nie wpływał na wynik, który wynosił od 16,6\% do 19,2\%, przy rozrzucie między ziarnami do 1,9 punktu procentowego.
 Wejście 256~$\times$~512 dało najmniejszy średni błąd na zbiorze walidacyjnym (11,7\% wobec 13,5\% dla 128~$\times$~256), ale na zbiorze testowym błąd dla fałszerstw wykwalifikowanych był o~2 punkty procentowe większy.
@@ -1081,7 +1078,7 @@ Aby sprawdzić, jak bardzo te różnice zawyżyłyby wyniki, sieć wytrenowano b
 W~wariancie bez usuwania tła pominięto również wyrównanie atramentu, ponieważ wymaga ono wcześniejszego usunięcia tła.
 Zbadano też, czy sieć potrzebuje fałszerstw wykwalifikowanych w~zbiorze treningowym.
 Wszystkie warianty trenowano z~augmentacją geometryczną i~przycinaniem do podpisu, a~wyniki porównano z~wariantem z~pełnym przygotowaniem obrazów.
-Zestawiono je w~\textit{tabeli~\ref{Tab:wycieki}}.
+Zestawiono je w~tabeli~\ref{Tab:wycieki}.
 
 \begin{table}[H]
 \caption{Wyniki wariantów bez usuwania tła, bez wyrównania atramentu i~bez fałszerstw wykwalifikowanych (w~procentach, średnia z~trzech treningów; FAR i~FRR przy progu z~walidacji)}
@@ -1105,7 +1102,7 @@ Zestawiono je w~\textit{tabeli~\ref{Tab:wycieki}}.
 
 \subsubsection*{Jasność tła}
 
-Obrazy podawane do sieci w~poszczególnych wariantach przedstawiono na \textit{rys.~\ref{Fig:wycieki}}.
+Obrazy podawane do sieci w~poszczególnych wariantach przedstawiono na rys.~\ref{Fig:wycieki}.
 Bez usuwania tła podpis prawdziwy ma wyraźnie szare tło, a~tło fałszerstwa jest prawie białe.
 
 \begin{figure}[H]
@@ -1177,7 +1174,7 @@ Ponieważ trening z~tym samym ziarnem daje identyczny wynik, pierwsze 30 epok ob
 W~4 treningach najlepsza epoka nie przekroczyła 30 i~wynik był identyczny jak przy 30 epokach, natomiast w~pozostałych 11 treningach najlepsza epoka wypadła po 30.
 Średni EER na zbiorze walidacyjnym zmniejszył się z~12,1\% do 10,7\%, dla fałszerstw wykwalifikowanych z~20,4\% do 19,4\% (poprawa w~8 treningach, pogorszenie w~2), a~dla fałszerstw losowych z~13,6\% do 12,0\% (poprawa w~10 treningach, pogorszenie w~1).
 
-Przebieg treningu przedstawiono na \textit{rys.~\ref{Fig:krzywa_uczenia}}.
+Przebieg treningu przedstawiono na rys.~\ref{Fig:krzywa_uczenia}.
 Średni błąd walidacyjny maleje mniej więcej do 40. epoki, a~później pozostaje na stałym poziomie około 13,5\%, podczas gdy strata na zbiorze treningowym nadal spada.
 Dalsze wydłużanie treningu nie powinno zatem poprawić wyniku, gdyż sieć coraz lepiej dopasowuje się do osób treningowych, ale nie do nowych osób.
 Błąd walidacyjny zmienia się z~epoki na epokę nawet o~kilka punktów procentowych i~wybór najlepszej epoki zależy przez to w~pewnym stopniu od przypadku.
@@ -1192,7 +1189,7 @@ Model końcowy trenowano przez 50 epok.
 
 \subsubsection*{Zmniejszanie kroku uczenia}
 
-Przy stałym kroku uczenia błąd walidacyjny zmieniał się z~epoki na epokę nawet o~kilka punktów procentowych (\textit{rys.~\ref{Fig:krzywa_uczenia}}). Aby ograniczyć te wahania, sprawdzono stopniowe zmniejszanie kroku uczenia w~czasie treningu.
+Przy stałym kroku uczenia błąd walidacyjny zmieniał się z~epoki na epokę nawet o~kilka punktów procentowych (rys.~\ref{Fig:krzywa_uczenia}). Aby ograniczyć te wahania, sprawdzono stopniowe zmniejszanie kroku uczenia w~czasie treningu.
 Zastosowano harmonogram cosinusowy \cite{loshchilov2017}, w~którym krok uczenia w~epoce $e$ wynosi
 \begin{equation}
 	\eta_e = \frac{\eta_0}{2}\left(1 + \cos\frac{\pi\,(e-1)}{E}\right),
@@ -1212,7 +1209,7 @@ Zmniejszanie kroku uczenia nie poprawiło wyniku i~w~modelu końcowym pozostawio
 
 \subsubsection*{Wyniki}
 
-Wyniki dla poszczególnych części zestawiono w~\textit{tabeli~\ref{Tab:cv}}.
+Wyniki dla poszczególnych części zestawiono w~tabeli~\ref{Tab:cv}.
 
 \begin{table}[H]
 \caption{EER w~walidacji krzyżowej w~procentach (sieć: średnia z~trzech treningów w~części; w~wierszu ,,średnia'' podano średnią $\pm$ odchylenie standardowe z~15 treningów sieci i~z~5 części dla metody porównawczej)}
@@ -1239,7 +1236,7 @@ Ostatecznie sieć uzyskała EER równy 19,4\% $\pm$ 3,5 dla fałszerstw wykwalif
 Prosta metoda porównawcza na tych samych parach osiągnęła 39,0\% i~32,7\%, co oznacza, że sieć zmniejszyła błąd mniej więcej o~połowę.
 Sieć była lepsza w~każdej części, a~nawet najgorszy z~15 treningów (25,3\% dla fałszerstw wykwalifikowanych) był lepszy od najlepszej części metody porównawczej (34,8\%).
 
-Wynik walidacji krzyżowej dla 30 epok (20,4\%) jest wyraźnie gorszy niż wynik tego samego wariantu na stałym podziale (17,2\% $\pm$ 0,5, \textit{tabela~\ref{Tab:warianty}}).
+Wynik walidacji krzyżowej dla 30 epok (20,4\%) jest wyraźnie gorszy niż wynik tego samego wariantu na stałym podziale (17,2\% $\pm$ 0,5, tabela~\ref{Tab:warianty}).
 Stały podział okazał się zatem łatwiejszy od przeciętnego.
 Część 5 zawiera wszystkie 10 osób testowych ze stałego podziału i~jedną dodatkową osobę, a~mimo to dała 20,9\%.
 Różnią się w~niej jednak osoby walidacyjne i~liczba osób treningowych, a~pary testowe zostały wylosowane na nowo.
@@ -1266,7 +1263,7 @@ W~opisie przygotowania obrazów nie wspomniano o~usuwaniu tła.
 Jak pokazano w~podrozdziale~\ref{Subsec:wycieki}, bez usuwania tła sieć opisana w~niniejszej pracy osiągnęła EER równy 1,8\%, co sugeruje, że prawie bezbłędny wynik sieci SigNet może być skutkiem różnicy jasności tła.
 Bez powtórzenia badań z~pracy \cite{dey2017} nie można tego potwierdzić.
 
-Najlepszy wynik w~\textit{tabeli~\ref{Tab:cedar_literatura}}, EER równy 4,63\% \cite{hafemann2017features}, uzyskano w~podejściu zależnym od autora, w~którym dla każdej osoby trenowano osobny klasyfikator na podstawie 12 jej podpisów wzorcowych.
+Najlepszy wynik w~tabeli~\ref{Tab:cedar_literatura}, EER równy 4,63\% \cite{hafemann2017features}, uzyskano w~podejściu zależnym od autora, w~którym dla każdej osoby trenowano osobny klasyfikator na podstawie 12 jej podpisów wzorcowych.
 Model miał tym samym do dyspozycji podpisy osoby, którą weryfikował, podczas gdy sieć z~niniejszej pracy porównuje dwa podpisy osoby, której podpisy nie były używane podczas treningu.
 Pozostałe wyniki w~tej tabeli to średni błąd AER, a~nie EER, uzyskany przy różnej liczbie podpisów wzorcowych.
 
@@ -1302,7 +1299,7 @@ Warunek ten spełnił model z~części 5 trenowany z~pierwszym ziarnem, który u
 Użytkownik wybiera w~aplikacji jedną z~trzech czułości, a~każdej z~nich odpowiada inny próg decyzyjny wyznaczony na parach walidacyjnych tej części z~fałszerstwami wykwalifikowanymi.
 Czułości zrównoważonej odpowiada próg w~punkcie równego współczynnika błędów, wyznaczony tak samo jak w~badaniach (podrozdział~\ref{Subsec:trening}) i~równy 0,504.
 Próg dla czułości łagodnej dobrano tak, aby na zbiorze walidacyjnym odrzucanych było 5\% par podpisów prawdziwych, natomiast próg dla czułości ostrożnej tak, aby przepuszczanych było 5\% par z~fałszerstwem wykwalifikowanym.
-Wyniki odpowiadające tym progom na zbiorze testowym zestawiono w~\textit{tabeli~\ref{Tab:poziomy}}.
+Wyniki odpowiadające tym progom na zbiorze testowym zestawiono w~tabeli~\ref{Tab:poziomy}.
 
 \begin{table}[H]
 \caption{Progi decyzyjne dla trzech czułości aplikacji i~odpowiadające im błędy na zbiorze testowym części 5 (w~procentach, pary z~jednym podpisem wzorcowym)}
@@ -1323,7 +1320,7 @@ Zmiana czułości przesuwa błąd z~jednego rodzaju na drugi.
 Przy czułości ostrożnej model przepuszcza tylko 9,1\% fałszerstw wykwalifikowanych, ale odrzuca 40,0\% podpisów prawdziwych, a~przy czułości łagodnej odrzuca 6,1\% podpisów prawdziwych kosztem przepuszczenia 31,8\% fałszerstw.
 Opis każdej czułości wyświetlany jest w~aplikacji zwykłymi słowami, bez skrótów FAR i~FRR.
 
-Rozkład odległości dla par testowych tej części przedstawiono na \textit{rys.~\ref{Fig:rozklad}}, a~zależność FAR i~FRR od progu na \textit{rys.~\ref{Fig:far_frr}}.
+Rozkład odległości dla par testowych tej części przedstawiono na rys.~\ref{Fig:rozklad}, a~zależność FAR i~FRR od progu na rys.~\ref{Fig:far_frr}.
 Odległości dla par dwóch podpisów prawdziwych skupiają się poniżej progu, jednak rozkład dla par z~fałszerstwami w~dużej części się z~nimi pokrywa, przez co przy każdym progu część par jest błędnie oceniana.
 Zmniejszanie progu zmniejsza FAR kosztem wzrostu FRR, a~punkty EER, wyznaczone na zbiorze testowym, leżą blisko progu 0,504 wyznaczonego na zbiorze walidacyjnym.
 
@@ -1344,11 +1341,11 @@ Zmniejszanie progu zmniejsza FAR kosztem wzrostu FRR, a~punkty EER, wyznaczone n
 \subsection{Interfejs aplikacji}
 \label{Subsec:interfejs}
 
-Główny widok aplikacji przedstawiono na \textit{rys.~\ref{Fig:aplikacja}}.
+Główny widok aplikacji przedstawiono na rys.~\ref{Fig:aplikacja}.
 W~panelu bocznym znajdują się wskazówki, jak sfotografować podpis, wybór czułości oraz dwa przełączniki, z~których pierwszy włącza próg dobierany do podpisów wzorcowych (podrozdział~\ref{Subsec:wzorce}), a~drugi automatyczne wycinanie podpisu ze zdjęcia.
 Pod ustawieniami umieszczono zastrzeżenie, że wynik jest jedynie pomocą przy ocenie podpisu i~nie zastępuje opinii biegłego, a~dla zdjęć z~telefonu może być mniej pewny.
 W~głównej części okna wybiera się źródło podpisów.
-Przy własnych plikach (\textit{rys.~\ref{Fig:aplikacja_pliki}}) użytkownik wgrywa w~jednym polu dowolną liczbę podpisów wzorcowych, a~w~drugim podpis do sprawdzenia, natomiast w~trybie przykładów wybiera jedną z~11 osób testowych części 5, których podpisy nie były używane podczas treningu, liczbę wzorców od 1 do 10 oraz rodzaj i~numer podpisu sprawdzanego.
+Przy własnych plikach (rys.~\ref{Fig:aplikacja_pliki}) użytkownik wgrywa w~jednym polu dowolną liczbę podpisów wzorcowych, a~w~drugim podpis do sprawdzenia, natomiast w~trybie przykładów wybiera jedną z~11 osób testowych części 5, których podpisy nie były używane podczas treningu, liczbę wzorców od 1 do 10 oraz rodzaj i~numer podpisu sprawdzanego.
 
 \begin{figure}[H]
 	\centering
@@ -1373,7 +1370,7 @@ Wynik przedstawiany jest w~ramce, zielonej dla podpisu zgodnego ze wzorcami i~cz
 Opis zależy od stosunku średniej odległości do progu, przy czym poniżej 0,6 podpis określany jest jako bardzo podobny, poniżej 0,9 jako podobny, do 1,1 jako znajdujący się na granicy, do 1,5 jako wyraźnie różny, a~powyżej jako bardzo różny.
 Pod ramką znajduje się pasek z~zaznaczoną granicą decyzji i~położeniem wyniku, a~obok średnia odległość, próg i~liczba wzorców.
 W~trybie przykładów aplikacja podaje również rzeczywisty rodzaj podpisu i~informację, czy decyzja jest z~nim zgodna.
-Dla osoby nr~15 i~pięciu wzorców przedstawionych na \textit{rys.~\ref{Fig:aplikacja}} średnia odległość fałszerstwa wykwalifikowanego wyniosła 1,113, a~dla porównania podpisu prawdziwego nr~7 tej osoby 0,291. Oba wyniki przedstawiono na \textit{rys.~\ref{Fig:aplikacja_wynik}} i~\textit{rys.~\ref{Fig:aplikacja_wynik_prawdziwy}}.
+Dla osoby nr~15 i~pięciu wzorców przedstawionych na rys.~\ref{Fig:aplikacja} średnia odległość fałszerstwa wykwalifikowanego wyniosła 1,113, a~dla porównania podpisu prawdziwego nr~7 tej osoby 0,291. Oba wyniki przedstawiono na rys.~\ref{Fig:aplikacja_wynik} i~rys.~\ref{Fig:aplikacja_wynik_prawdziwy}.
 
 \begin{figure}[H]
 	\centering
@@ -1397,8 +1394,8 @@ Aplikacja sprawdza też jakość wgranych obrazów i~wyświetla ostrzeżenie, gd
 W~próbach ze zdjęciami podpisów na kartce w~kratkę linie kratki nie były w~pełni usuwane i~wynik nie był wiarygodny, dlatego w~aplikacji zaleca się gładki, biały papier.
 
 Informacje przeznaczone dla bardziej zaawansowanych użytkowników zebrano w~rozwijanej sekcji z~czterema zakładkami.
-Pierwsza zawiera odległość podpisu sprawdzanego od każdego wzorca oraz tabelę odległości między samymi wzorcami (\textit{rys.~\ref{Fig:aplikacja_odleglosci}}), a~druga kolejne etapy przygotowania wybranego podpisu (\textit{rys.~\ref{Fig:aplikacja_podglad}}).
-W~trzeciej zakładce można obliczyć mapę zasłaniania opisaną w~podrozdziale~\ref{Subsec:mapa}, a~w~czwartej znajdują się dane modelu i~zestawienie błędów dla trzech czułości z~\textit{tabeli~\ref{Tab:poziomy}}.
+Pierwsza zawiera odległość podpisu sprawdzanego od każdego wzorca oraz tabelę odległości między samymi wzorcami (rys.~\ref{Fig:aplikacja_odleglosci}), a~druga kolejne etapy przygotowania wybranego podpisu (rys.~\ref{Fig:aplikacja_podglad}).
+W~trzeciej zakładce można obliczyć mapę zasłaniania opisaną w~podrozdziale~\ref{Subsec:mapa}, a~w~czwartej znajdują się dane modelu i~zestawienie błędów dla trzech czułości z~tabeli~\ref{Tab:poziomy}.
 Podgląd etapów przygotowania pozwala sprawdzić, czy wycinanie i~usuwanie tła przebiegły poprawnie, na przykład czy na obrazie nie pozostały fragmenty linii z~formularza.
 
 \begin{figure}[H]
@@ -1426,7 +1423,7 @@ Zasłaniany jest zatem fragment jednego podpisu, a~mierzona jest zmiana jego odl
 Kwadrat o~boku 16 pikseli przesuwany jest co 8 pikseli po obrazie wejściowym o~rozmiarze 128~$\times$~256, co daje 465 położeń.
 Zasłonięty fragment wypełniany jest wartością tła, równą 0 po odwróceniu jasności, a~dla każdego piksela wynikiem jest średnia zmiana odległości ze wszystkich położeń kwadratu, które go zakrywały.
 Mapę oblicza się osobno dla obu podpisów, co wymaga około 930 przebiegów sieci. Z~tego względu w~aplikacji mapa powstaje dopiero na żądanie, dla podpisu sprawdzanego i~wybranego wzorca, domyślnie najbliższego.
-Kod funkcji przedstawiono na \textit{listingu~\ref{Lst:occlusion}}.
+Kod funkcji przedstawiono na listingu~\ref{Lst:occlusion}.
 
 \par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Python, caption={Funkcja obliczająca mapę zasłaniania dla jednego podpisu}, label={Lst:occlusion}]
@@ -1465,7 +1462,7 @@ Zmiana odległości względem \texttt{base} dodawana jest do wszystkich pikseli 
 Mapę nakłada się na obraz wejściowy sieci.
 Kolor czerwony oznacza fragmenty, po których zasłonięciu odległość rośnie, a~kolor niebieski fragmenty, po których zasłonięciu maleje, przy czym intensywność koloru jest proporcjonalna do zmiany odległości.
 W~aplikacji obie mapy pary mają wspólną skalę, wyznaczoną przez największą bezwzględną zmianę odległości, a~na rysunku w~pracy jedną skalę mają wszystkie cztery mapy.
-Na \textit{rys.~\ref{Fig:mapy_zaslaniania}} przedstawiono mapy dla pary dwóch podpisów prawdziwych i~pary z~fałszerstwem wykwalifikowanym osoby nr~15.
+Na rys.~\ref{Fig:mapy_zaslaniania} przedstawiono mapy dla pary dwóch podpisów prawdziwych i~pary z~fałszerstwem wykwalifikowanym osoby nr~15.
 
 \begin{figure}[H]
 	\centering
@@ -1478,7 +1475,7 @@ Dla pary podpisów prawdziwych zasłanianie żadnego fragmentu nie zmienia wyra�
 W~parze z~fałszerstwem największe zmiany występują w~środkowej części fałszerstwa, gdzie zasłonięcie fragmentu zwiększa odległość o~prawie 0,3.
 Fragment ten najbardziej zbliżał fałszerstwo do podpisu wzorcowego, natomiast na mapie podpisu wzorcowego zmiany są znacznie mniejsze.
 Mapa pokazuje jedynie wpływ fragmentów obrazu na odległość obliczaną przez sieć i~nie wskazuje bezpośrednio, które fragmenty zostały podrobione.
-Zakładkę z~mapą zasłaniania w~aplikacji, dla tego samego fałszerstwa i~pierwszego podpisu wzorcowego, przedstawiono na \textit{rys.~\ref{Fig:aplikacja_mapa}}.
+Zakładkę z~mapą zasłaniania w~aplikacji, dla tego samego fałszerstwa i~pierwszego podpisu wzorcowego, przedstawiono na rys.~\ref{Fig:aplikacja_mapa}.
 
 \begin{figure}[H]
 	\centering
@@ -1500,7 +1497,7 @@ Wokół każdego podpisu pozostawiono margines tak dobrany, aby prostokąt obejm
 Obrazy przeskalowano tym samym współczynnikiem, tak aby mediana ich szerokości wynosiła 577 pikseli, co zachowało różnice wielkości między podpisami.
 Dalsze przygotowanie obrazów było takie samo jak dla zbioru CEDAR, a~następnie obliczono odległości dla 55 par dwóch podpisów prawdziwych i~121 par podpisu prawdziwego z~fałszerstwem.
 
-Rozkład odległości przedstawiono na \textit{rys.~\ref{Fig:wlasne_podpisy}}.
+Rozkład odległości przedstawiono na rys.~\ref{Fig:wlasne_podpisy}.
 Odległość między dwoma podpisami prawdziwymi wynosiła średnio 0,214 (od 0,064 do 0,394), a~między podpisem prawdziwym a~fałszerstwem średnio 0,339 (od 0,093 do 0,805).
 Przy progu 0,504 model przyjął wszystkie pary podpisów prawdziwych (FRR równy 0\%), ale również 104 ze 121 par z~fałszerstwem, co daje FAR równy 86,0\%.
 We wszystkich parach odrzucone zostało tylko jedno fałszerstwo, wyraźnie mniejsze i~ściśnięte w~porównaniu z~oryginałem, kolejne w~4 z~11 par, a~dwa następne w~jednej parze.
@@ -1541,7 +1538,7 @@ Działanie kilku wzorców i~progu dobieranego do wzorców sprawdzono na dwóch z
 Dla każdej z~11 osób testowych części 5 zbioru CEDAR wylosowano 20 razy po 5 podpisów wzorcowych, a~porównywano z~nimi pozostałe 19 podpisów prawdziwych tej osoby, jej 24 fałszerstwa wykwalifikowane oraz podpisy prawdziwe pozostałych 10 osób testowych jako fałszerstwa losowe.
 W~przypadku podpisów zebranych w~ramach pracy (podrozdział~\ref{Subsec:wlasne}) sprawdzono wszystkie 462 sposoby wyboru 5 wzorców spośród 11 podpisów prawdziwych, porównując z~nimi pozostałe 6 podpisów prawdziwych i~11 fałszerstw.
 Przed testem przewidywano, że kilka wzorców zmniejszy oba rodzaje błędów na zbiorze CEDAR, a~próg dobierany do wzorców okaże się surowszy od stałego i~zmniejszy FAR kosztem wzrostu FRR na obu zbiorach.
-Wyniki zestawiono w~\textit{tabeli~\ref{Tab:wzorce}}.
+Wyniki zestawiono w~tabeli~\ref{Tab:wzorce}.
 
 \begin{table}[H]
 \caption{Błędy przy pięciu podpisach wzorcowych dla stałego progu 0,504 i~progu dobieranego do wzorców (w~procentach, średnie ze wszystkich losowań)}
@@ -1571,7 +1568,7 @@ Wynik ten potwierdza, że przy obrazach z~innego źródła próg trzeba dopasowa
 Z~tego względu opcja progu dobieranego do wzorców jest w~aplikacji domyślnie wyłączona, a~w~jej opisie zaznaczono, że przydaje się dla zdjęć i~skanów z~innego źródła niż zbiór CEDAR.
 Wniosek dotyczący podpisów zebranych w~ramach pracy opiera się na podpisach jednej osoby i~wymagałby sprawdzenia na większej liczbie osób.
 
-Działanie progu dobieranego do wzorców w~aplikacji przedstawiono na \textit{rys.~\ref{Fig:aplikacja_prog}} dla tych samych pięciu wzorców i~fałszerstwa osoby nr~15 co na \textit{rys.~\ref{Fig:aplikacja}}.
+Działanie progu dobieranego do wzorców w~aplikacji przedstawiono na rys.~\ref{Fig:aplikacja_prog} dla tych samych pięciu wzorców i~fałszerstwa osoby nr~15 co na rys.~\ref{Fig:aplikacja}.
 Największa średnia odległość jednego wzorca od pozostałych wyniosła 0,258 i~ta wartość stała się progiem, a~fałszerstwo, odległe od wzorców średnio o~1,113, zostało odrzucone.
 
 \begin{figure}[H]

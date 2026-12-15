@@ -9,8 +9,8 @@ Najważniejsze są uwagi promotora. Tam, gdzie sam promotor odsyła do wymagań 
 ## Różnice między promotorem a szablonem WEII (stan: grudzień 2026)
 - marginesy: promotor góra/dół 2,5 cm, boki 2 cm; WEII lustrzane 2 cm + 1,5 cm na oprawę → zostaje WEII (promotor: „należy uwzględnić wymagania narzucone na wydziale”)
 - wcięcie akapitu: promotor ok. 8 mm; WEII 1,25 cm → zostaje WEII (jak wyżej)
-- podpisy rysunków, tabel i listingów → według promotora: kursywa 10 pkt (zmienione w preambule `Praca_inzynierska_Pereslucha.tex`)
-- odwołania do rysunków, tabel i listingów w tekście → według promotora: kursywą (`\textit{rys.~\ref{...}}`)
+- podpisy rysunków, tabel i listingów → według formatki wydziałowej: 9 pkt, bez kursywy (promotor: o formatowaniu decyduje formatka)
+- odwołania do rysunków, tabel i listingów w tekście → zwykłą czcionką (`rys.~\ref{...}`)
 - Wprowadzenie i Podsumowanie → według promotora: bez numeru (`\section*` i `\addcontentsline`); pozostałe rozdziały mają numery 1–5
 - format literatury → według promotora: tytuł w cudzysłowie ,,…'', „s.” zamiast „str.”
 - tytuły rozdziałów → według promotora: czcionka bezszeryfowa (Helvetica, odpowiednik Ariala), pogrubiona

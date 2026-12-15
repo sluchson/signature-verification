@@ -86,15 +86,6 @@ def occlusion_maps(_model, ref_input, test_input):
     return ref_map, test_map
 
 
-# Progi czułości z pliku albo jeden próg ze starszej wersji
-def levels_of(info):
-    if "poziomy" in info:
-        return {key: info["poziomy"][key] for key in LEVELS if key in info["poziomy"]}
-    t = info["test"]
-    return {"zrownowazony": {"prog": info["prog_odleglosci"], "far_wykwalifikowane": t["far_wykwalifikowane"],
-                             "frr": t["frr_wykwalifikowane"], "far_losowe": t["far_losowe"]}}
-
-
 # Ustawienia przygotowania obrazów
 def prep_settings(info):
     p = info["przygotowanie"]
@@ -248,7 +239,7 @@ st.html('<style>[data-testid="stElementToolbar"] { display: none !important; }</
 # Model, progi i osoby testowe
 model, info = load_model()
 prep = prep_settings(info)
-levels = levels_of(info)
+levels = info["poziomy"]
 writers = test_writers(info["czesc"])
 
 # Panel boczny ze wskazówkami i ustawieniami
@@ -262,8 +253,7 @@ with st.sidebar:
     )
     st.header("Ustawienia")
     # Wybór czułości
-    level = st.radio("Czułość", list(levels), index=list(levels).index("zrownowazony") if "zrownowazony" in levels else 0,
-                     format_func=lambda key: LEVELS[key][0])
+    level = st.radio("Czułość", list(LEVELS), index=1, format_func=lambda key: LEVELS[key][0])
     st.caption(LEVELS[level][1])
     # Przełącznik progu dobieranego
     personal = st.toggle("Dobierz próg do moich wzorców",
@@ -328,6 +318,8 @@ vectors = embeddings(model, tuple(sig["input"] for sig in references + [checked]
 ref_vectors, test_vector = vectors[:-1], vectors[-1]
 distances = np.linalg.norm(ref_vectors - test_vector, axis=1)
 distance = float(distances.mean())
+# Odległości między samymi wzorcami
+pairwise = np.linalg.norm(ref_vectors[:, None] - ref_vectors[None], axis=2)
 
 # Próg z wybranej czułości
 threshold = levels[level]["prog"]
@@ -339,7 +331,6 @@ if personal:
                    f"użyto progu dla czułości „{LEVELS[level][0].lower()}”.")
     else:
         # Średnia odległość każdego wzorca od pozostałych, próg to największa z nich
-        pairwise = np.linalg.norm(ref_vectors[:, None] - ref_vectors[None], axis=2)
         leave_one_out = pairwise.sum(axis=1) / (len(references) - 1)
         threshold = float(leave_one_out.max())
         threshold_note = "próg dobrany do Twoich wzorców"
@@ -363,7 +354,7 @@ with col_result:
 # Liczby obok wyniku
 with col_numbers:
     st.metric("Średnia odległość od wzorców", num(distance))
-    st.metric("Granica decyzji", num(threshold), help=threshold_note, delta=None)
+    st.metric("Granica decyzji", num(threshold), help=threshold_note)
     st.caption(f"Porównano z {len(references)} {'wzorcem' if len(references) == 1 else 'wzorcami'}, {threshold_note}.")
 
 # Szczegóły w zakładkach
@@ -379,11 +370,10 @@ with st.expander("Szczegóły dla zaawansowanych"):
         st.caption("Decyzja zależy od średniej odległości od wszystkich wzorców. Wektory cech mają długość 1, "
                    "więc odległość mieści się w przedziale od 0 do 2.")
         if len(references) >= 2:
-            pairwise = np.linalg.norm(ref_vectors[:, None] - ref_vectors[None], axis=2)
-            np.fill_diagonal(pairwise, np.nan)
             names = [sig["name"] for sig in references]
             st.write("Odległości między podpisami wzorcowymi:")
-            st.dataframe(pd.DataFrame([["–" if np.isnan(v) else num(v) for v in row] for row in pairwise],
+            st.dataframe(pd.DataFrame([["–" if i == j else num(v) for j, v in enumerate(row)]
+                                       for i, row in enumerate(pairwise)],
                                       index=names, columns=names))
     # Etapy przygotowania wybranego podpisu
     with tab_steps:
