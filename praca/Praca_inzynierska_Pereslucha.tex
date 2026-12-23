@@ -112,7 +112,8 @@
 	\item ReLU -- funkcja aktywacji zwracająca wartość wejścia dla wartości dodatnich i~zero dla ujemnych (ang.~\textit{rectified linear unit}),
 	\item RGBA -- zapis obrazu w~trzech kanałach koloru i~kanale przezroczystości (ang.~\textit{red, green, blue, alpha}),
 	\item RMSprop -- algorytm optymalizacji z~krokiem uczenia dostosowywanym osobno dla każdej wagi (ang.~\textit{root mean square propagation}),
-	\item SVM -- maszyna wektorów nośnych (ang.~\textit{support vector machine}).
+	\item SVM -- maszyna wektorów nośnych (ang.~\textit{support vector machine}),
+	\item VRAM -- pamięć karty graficznej (ang.~\textit{video random access memory}).
 \end{itemize}
 
 \cleardoublepage
@@ -575,7 +576,9 @@ Rozkład tej wartości przedstawiono na rys.~\ref{Fig:tlo_histogram}.
 \end{figure}
 
 Mediana mieści się w~przedziale od 234 do 245 (średnio 239,8) dla podpisów prawdziwych i~od 249 do 255 (średnio 253,5) dla fałszerstw, przy czym 513 z~1320 fałszerstw ma tło idealnie białe.
-Przedziały te nie nakładają się, a~pojedynczy próg jasności równy 247 pozwala bezbłędnie oddzielić wszystkie podpisy prawdziwe od fałszerstw bez analizowania samego podpisu.
+Przedziały te nie nakładają się, przez co w~użytej kopii zbioru pojedynczy próg jasności równy 247 oddziela wszystkie podpisy prawdziwe od fałszerstw bez analizowania samego podpisu.
+Nie jest to jednak cecha fałszerstw, lecz skutek sposobu przygotowania tego zbioru, ponieważ jasność tła zależy od papieru, skanera i~obróbki plików, a~nie od tego, kto złożył podpis.
+W~innych zbiorach i~w~rzeczywistym zastosowaniu taki próg nie pozwalałby więc wykrywać fałszerstw.
 Sieć trenowana na takich danych mogłaby wykorzystać tę różnicę zamiast uczyć się cech podpisu, co zawyżyłoby wyniki dla fałszerstw wykwalifikowanych.
 Na podstawie dostępnych informacji nie da się ustalić, czy różnica ta pochodzi z~oryginalnego skanowania, czy z~późniejszej konwersji plików.
 Sposób jej usunięcia opisano w~rozdziale~\ref{Sec:model}.
@@ -738,7 +741,7 @@ Wszystkie trzy sposoby przedstawiono na rys.~\ref{Fig:kadrowanie}.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{figures/kadrowanie.png}
+	\includegraphics[width=0.85\textwidth]{figures/kadrowanie.png}
 	\caption{Obraz wejściowy sieci przed odwróceniem jasności dla podpisu prawdziwego i~fałszerstwa wykwalifikowanego osoby nr~15 przy trzech sposobach wyboru obszaru obrazu: a)~przycięcie do podpisu, b)~cały obraz, c)~środek masy na stałym tle}
 	\label{Fig:kadrowanie}
 \end{figure}
@@ -797,9 +800,14 @@ Wejście 256~$\times$~512 dało mniejszy błąd na zbiorze walidacyjnym, ale nie
 
 \subsubsection*{Odwrócenie jasności}
 
-Na koniec jasność każdego piksela $p$ jest zamieniana na wartość $1 - p/255$.
-Tło ma wtedy wartość 0, a~piksele podpisu wartości bliskie 1, tak jak w~pracach \cite{dey2017, hafemann2017features}.
-Taka postać jest wygodna dla sieci, ponieważ puste miejsca obrazu mają wartość zero, tak samo jak dopełnienie stosowane przy obrotach i~przesunięciach obrazu w~czasie augmentacji danych (podrozdział~\ref{Subsec:trening}).
+Na koniec jasność każdego piksela $p$ jest zamieniana na wartość $1 - p/255$, tak jak w~pracach \cite{dey2017, hafemann2017features}.
+Wartości mieszczą się wtedy w~przedziale od 0 do 1, przy czym tło ma wartość 0, a~piksele podpisu wartości bliskie 1.
+Dzięki temu w~sumie iloczynów obliczanej przez filtr (podrozdział~\ref{Subsec:cnn}) piksele tła nie mają udziału, a~o~wartościach map cech decydują piksele podpisu.
+Wartość 0 ma też dopełnienie zerami, dodawane wokół obrazu w~warstwach splotowych (podrozdział~\ref{Subsec:siec}), oraz puste miejsca, które powstają przy obrotach i~przesunięciach obrazu w~czasie augmentacji danych (podrozdział~\ref{Subsec:trening}), dlatego są one traktowane tak samo jak tło.
+Bez odwrócenia tło miałoby wartość bliską 1, a~dopełnienie i~puste miejsca po augmentacji wyglądałyby dla sieci jak ciemne pasy przy brzegach obrazu.
+
+Nie wyrównywano natomiast pochylenia podpisów do poziomu, ponieważ część z~nich jest pochylona nawet o~około $45^\circ$, a~pochylenie może być cechą sposobu podpisywania się danej osoby.
+Niewielkie różnice kąta między podpisami tej samej osoby uwzględnia augmentacja danych, w~której obrazy obracano o~kąt do $\pm5^\circ$ (podrozdział~\ref{Subsec:trening}).
 
 \subsubsection*{Wpływ przygotowania obrazów na metodę porównawczą}
 
@@ -1084,7 +1092,8 @@ Każdy wariant trenowano trzykrotnie, z~różnymi ziarnami generatora liczb loso
 Wyniki podawane są jako średnia i~odchylenie standardowe z~trzech treningów.
 Sprawdzono, że ponowny trening z~tym samym ziarnem na tym samym komputerze daje identyczny wynik.
 Na innym sprzęcie albo przy innych wersjach bibliotek wyniki mogą się nieznacznie różnić.
-Sieć zaimplementowano w~bibliotece PyTorch i~trenowano na karcie graficznej NVIDIA GeForce RTX 4070 Laptop, a~jeden trening przez 30 epok trwał około 9 minut.
+Sieć zaimplementowano w~bibliotece PyTorch i~trenowano na karcie graficznej NVIDIA GeForce RTX 4070 Laptop z~8~GB pamięci VRAM (ang. \textit{video random access memory}), a~jeden trening przez 30 epok trwał około 9 minut.
+Karta graficzna przyspiesza trening, w~którym w~każdej epoce przetwarzane są tysiące par obrazów, natomiast aplikacja opisana w~rozdziale~\ref{Sec:aplikacja} porównuje jednocześnie tylko kilka podpisów i~działa na procesorze.
 
 \section{Badania eksperymentalne i~wyniki}
 \label{Sec:wyniki}
@@ -1430,7 +1439,7 @@ Aplikację napisano w~języku Python z~użyciem biblioteki Streamlit w~wersji 1.
 Rozważano również aplikację okienkową w~bibliotece Tkinter lub PyQt oraz bibliotekę Gradio.
 Wybrano Streamlit, ponieważ gotowe elementy interfejsu, takie jak wgrywanie plików i~suwaki, pozwoliły skupić się na samej weryfikacji podpisu, a~aplikacja mogła korzystać bezpośrednio z~tych samych modułów co trening.
 Obraz wgrany do aplikacji przechodzi dzięki temu przez dokładnie te same kroki przygotowania, które opisano w~podrozdziale~\ref{Subsec:przygotowanie}.
-Aplikacja działa lokalnie, a~wszystkie obliczenia wykonywane są na procesorze, bez udziału karty graficznej. Sposób instalacji i~uruchomienia aplikacji opisano w~pliku \texttt{README.md} (załącznik~3).
+Aplikacja działa lokalnie, a~wszystkie obliczenia wykonywane są na procesorze, dzięki czemu do jej uruchomienia nie jest potrzebna karta graficzna. Sposób instalacji i~uruchomienia aplikacji opisano w~pliku \texttt{README.md} (załącznik~3).
 
 Według dokumentacji biblioteki~\cite{streamlit} skrypt aplikacji jest wykonywany od początku przy każdej zmianie elementu interfejsu, a~wyniki kosztownych operacji można zapamiętać i~wykorzystać ponownie.
 W~aplikacji zapamiętywany jest wczytany model, wektory cech obliczone dla wgranych podpisów oraz mapy zasłaniania.
@@ -1490,7 +1499,9 @@ Główny widok aplikacji przedstawiono na rys.~\ref{Fig:aplikacja}.
 W~panelu bocznym znajdują się wskazówki, jak sfotografować podpis, wybór czułości oraz dwa przełączniki, z~których pierwszy włącza próg dobierany do podpisów wzorcowych (podrozdział~\ref{Subsec:wzorce}), a~drugi automatyczne wycinanie podpisu ze zdjęcia.
 Pod ustawieniami umieszczono zastrzeżenie, że wynik jest jedynie pomocą przy ocenie podpisu i~nie zastępuje opinii biegłego, a~dla zdjęć z~telefonu może być mniej pewny.
 W~głównej części okna wybiera się źródło podpisów.
-Przy własnych plikach (rys.~\ref{Fig:aplikacja_pliki}) użytkownik wgrywa w~jednym polu dowolną liczbę podpisów wzorcowych, a~w~drugim podpis do sprawdzenia, natomiast w~trybie przykładów wybiera jedną z~11 osób testowych części 5, których podpisy nie były używane podczas treningu, liczbę wzorców od 1 do 10 oraz rodzaj i~numer podpisu sprawdzanego.
+Przy własnych plikach (rys.~\ref{Fig:aplikacja_pliki}) użytkownik wgrywa w~jednym polu dowolną liczbę podpisów wzorcowych, a~w~drugim podpis do sprawdzenia, natomiast w~trybie przykładów wybiera jedną z~11 osób testowych części 5 walidacji krzyżowej (podrozdział~\ref{Subsec:cv}), z~której pochodzi model aplikacji.
+Podpisy tych osób nie były używane podczas treningu modelu.
+Użytkownik wybiera też liczbę wzorców od 1 do 10 oraz rodzaj i~numer podpisu sprawdzanego.
 
 \begin{figure}[H]
 	\centering
@@ -1744,7 +1755,8 @@ Przy progu wyznaczonym bez udziału zbioru testowego sieć miała dla fałszerst
 Najlepsze wyniki dało podawanie na wejście sieci całego obrazu o~rozmiarze 128~$\times$~256 pikseli, augmentacja geometryczna oraz trening przez 50 epok, natomiast losowanie nowych par w~każdej epoce i~zmniejszanie kroku uczenia nie przyniosły wyraźnej poprawy.
 
 Najważniejszy wniosek z~pracy dotyczy samego zbioru danych.
-W~zbiorze CEDAR tło fałszerstw jest jaśniejsze od tła podpisów prawdziwych, a~pojedynczy próg jasności równy 247 pozwala bezbłędnie oddzielić obie grupy bez analizowania podpisu.
+W~użytej kopii zbioru CEDAR tło fałszerstw jest jaśniejsze od tła podpisów prawdziwych, przez co pojedynczy próg jasności równy 247 oddziela w~niej obie grupy bez analizowania podpisu.
+Różnica ta wynika ze sposobu przygotowania zbioru, a~nie z~cech fałszerstw, dlatego nie pozwala wykrywać fałszerstw w~innych danych, ale może zawyżać wyniki modeli ocenianych na tym zbiorze.
 Sieć trenowana bez usuwania tła osiągnęła EER równy 1,8\%, ponieważ nauczyła się porównywać przede wszystkim tło, a~nie kształt podpisu.
 Jest to przykład uczenia na skróty, które, jeśli różnica tła występuje także w~oryginalnej wersji zbioru, może tłumaczyć część bardzo dobrych wyników opisanych w~literaturze. Pokazuje on również, że przed oceną modelu warto sprawdzić, czy dane nie zawierają prostszych wskazówek niż te, których model ma się nauczyć.
 Usunięcie tła i~wyrównanie ciemności atramentu ograniczyły wykryte różnice: różnica jasności tła została usunięta, a~EER uzyskany na podstawie samej ciemności atramentu wzrósł z~21,1\% do 36,7\%.
