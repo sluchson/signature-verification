@@ -73,49 +73,47 @@
 \section*{Wykaz symboli, oznaczeń i skrótów}
 \addcontentsline{toc}{section}{Wykaz symboli, oznaczeń i skrótów}
 
-\begin{description}[leftmargin=2.5cm, labelwidth=2cm, labelsep=0.5cm, font=\normalfont]
-	\item[$D$] odległość euklidesowa między wektorami cech dwóch podpisów
-	\item[$E$] liczba epok treningu
-	\item[$e$] numer epoki treningu
-	\item[$f$] gałąź sieci syjamskiej, zamieniająca obraz podpisu na wektor cech
-	\item[$k$] próg jasności w~metodzie Otsu
-	\item[$L$] wartość funkcji straty kontrastowej dla jednej pary podpisów
-	\item[$m$] margines funkcji straty kontrastowej
-	\item[$N$] liczba próbek
-	\item[$N_{\mathrm{FA}}(t)$] liczba błędnie zaakceptowanych par przy progu $t$
-	\item[$N_{\mathrm{FR}}(t)$] liczba błędnie odrzuconych par przy progu $t$
-	\item[$N_{\mathrm{neg}}$] liczba par negatywnych
-	\item[$N_{\mathrm{poz}}$] liczba par pozytywnych
-	\item[$p$] jasność piksela
-	\item[$t$] próg decyzyjny
-	\item[$x_1$, $x_2$] obrazy podpisu wzorcowego i~podpisu sprawdzanego
-	\item[$y$] etykieta pary podpisów (1 dla pary pozytywnej, 0 dla negatywnej)
-	\item[$\eta_e$] krok uczenia w~epoce $e$
-	\item[$\eta_0$] początkowy krok uczenia
-	\item[$\mu_0$, $\mu_1$] średnia jasność pikseli w~grupach wyznaczonych przez próg Otsu
-	\item[$\omega_0$, $\omega_1$] udział pikseli w~grupach wyznaczonych przez próg Otsu
-	\item[$\sigma_B^2$] wariancja międzyklasowa w~metodzie Otsu
-\end{description}
+\begin{itemize}
+	\item $D$ -- odległość euklidesowa między wektorami cech dwóch podpisów,
+	\item $E$ -- liczba epok treningu,
+	\item $e$ -- numer epoki treningu,
+	\item $f$ -- gałąź sieci syjamskiej, zamieniająca obraz podpisu na wektor cech,
+	\item $k$ -- próg jasności w~metodzie Otsu,
+	\item $L$ -- wartość funkcji straty kontrastowej dla jednej pary podpisów,
+	\item $m$ -- margines funkcji straty kontrastowej,
+	\item $N$ -- liczba próbek,
+	\item $N_{\mathrm{FA}}(t)$ -- liczba błędnie zaakceptowanych par przy progu $t$,
+	\item $N_{\mathrm{FR}}(t)$ -- liczba błędnie odrzuconych par przy progu $t$,
+	\item $N_{\mathrm{neg}}$ -- liczba par negatywnych,
+	\item $N_{\mathrm{poz}}$ -- liczba par pozytywnych,
+	\item $p$ -- jasność piksela,
+	\item $t$ -- próg decyzyjny,
+	\item $x_1$, $x_2$ -- obrazy podpisu wzorcowego i~podpisu sprawdzanego,
+	\item $y$ -- etykieta pary podpisów (1 dla pary pozytywnej, 0 dla negatywnej),
+	\item $\eta_e$ -- krok uczenia w~epoce $e$,
+	\item $\eta_0$ -- początkowy krok uczenia,
+	\item $\mu_0$, $\mu_1$ -- średnia jasność pikseli w~grupach wyznaczonych przez próg Otsu,
+	\item $\omega_0$, $\omega_1$ -- udział pikseli w~grupach wyznaczonych przez próg Otsu,
+	\item $\sigma_B^2$ -- wariancja międzyklasowa w~metodzie Otsu.
+\end{itemize}
 
-\medskip
-
-\begin{description}[leftmargin=2.5cm, labelwidth=2cm, labelsep=0.5cm, font=\normalfont]
-	\item[AER] ang. \textit{average error rate} -- średni współczynnik błędów
-	\item[CEDAR] Center of Excellence for Document Analysis and Recognition -- ośrodek Uniwersytetu w~Buffalo, autor zbioru podpisów
-	\item[CNN] ang. \textit{convolutional neural network} -- splotowa sieć neuronowa	
-	\item[CSV] ang. \textit{comma-separated values} -- format pliku tekstowego z~wartościami rozdzielonymi przecinkami
-	\item[dpi] ang. \textit{dots per inch} -- liczba punktów na cal, miara rozdzielczości skanu
-	\item[EER] ang. \textit{equal error rate} -- równy współczynnik błędów
-	\item[FAR] ang. \textit{false acceptance rate} -- współczynnik błędnych akceptacji
-	\item[FRR] ang. \textit{false rejection rate} -- współczynnik błędnych odrzuceń
-	\item[GPDS] hiszp. \textit{Grupo de Procesado Digital de Señales} -- zespół Uniwersytetu Las Palmas de Gran Canaria, autor zbioru podpisów GPDS300
-	\item[MD5] ang. \textit{Message Digest 5} -- algorytm obliczania skrótu pliku
-	\item[PNG] ang. \textit{Portable Network Graphics} -- format pliku graficznego z~kompresją bezstratną
-	\item[ReLU] ang. \textit{rectified linear unit} -- funkcja aktywacji zwracająca wartość wejścia dla wartości dodatnich i~zero dla ujemnych
-	\item[RGBA] ang. \textit{red, green, blue, alpha} -- zapis obrazu w~trzech kanałach koloru i~kanale przezroczystości
-	\item[RMSprop] ang. \textit{root mean square propagation} -- algorytm optymalizacji z~krokiem uczenia dostosowywanym osobno dla każdej wagi
-	\item[SVM] ang. \textit{support vector machine} -- maszyna wektorów nośnych
-\end{description}
+\begin{itemize}
+	\item AER -- średni współczynnik błędów (ang.~\textit{average error rate}),
+	\item CEDAR -- Center of Excellence for Document Analysis and Recognition, ośrodek Uniwersytetu w~Buffalo, autor zbioru podpisów,
+	\item CNN -- splotowa sieć neuronowa (ang.~\textit{convolutional neural network}),
+	\item CSV -- format pliku tekstowego z~wartościami rozdzielonymi przecinkami (ang.~\textit{comma-separated values}),
+	\item dpi -- liczba punktów na cal, miara rozdzielczości skanu (ang.~\textit{dots per inch}),
+	\item EER -- równy współczynnik błędów (ang.~\textit{equal error rate}),
+	\item FAR -- współczynnik błędnych akceptacji (ang.~\textit{false acceptance rate}),
+	\item FRR -- współczynnik błędnych odrzuceń (ang.~\textit{false rejection rate}),
+	\item GPDS -- zespół Uniwersytetu Las Palmas de Gran Canaria, autor zbioru podpisów GPDS300 (hiszp.~\textit{Grupo de Procesado Digital de Señales}),
+	\item MD5 -- algorytm obliczania skrótu pliku (ang.~\textit{Message Digest 5}),
+	\item PNG -- format pliku graficznego z~kompresją bezstratną (ang.~\textit{Portable Network Graphics}),
+	\item ReLU -- funkcja aktywacji zwracająca wartość wejścia dla wartości dodatnich i~zero dla ujemnych (ang.~\textit{rectified linear unit}),
+	\item RGBA -- zapis obrazu w~trzech kanałach koloru i~kanale przezroczystości (ang.~\textit{red, green, blue, alpha}),
+	\item RMSprop -- algorytm optymalizacji z~krokiem uczenia dostosowywanym osobno dla każdej wagi (ang.~\textit{root mean square propagation}),
+	\item SVM -- maszyna wektorów nośnych (ang.~\textit{support vector machine}).
+\end{itemize}
 
 \cleardoublepage
 
