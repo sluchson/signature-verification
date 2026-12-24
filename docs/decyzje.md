@@ -418,3 +418,11 @@ Wpisy z sierpnia dopisane później, daty przybliżone.
 - powtarzalność treningu tylko na tym samym sprzęcie i wersjach bibliotek (na innej wersji PyTorcha odległości wyszły minimalnie inne)
 - sprawdzenie `extract_signature` (1008 obrazów, mediana utraty atramentu 0,06%) dodane do `02_przygotowanie_obrazow.ipynb`, sekcja 6
 - złagodzone wnioski: trening bez fałszerstw, pogrubianie kresek, „ograniczyły” zamiast „wyeliminowały”, wpływ tła na wyniki z literatury zależny od oryginalnej wersji CEDAR
+
+## Grudzień 2026 — Sprawdzanie zbioru podpisów (uwaga promotora)
+- nowy tryb aplikacji: zbiór podpisów jednej osoby bez wzorców, dla każdego podpisu średnia odległość od pozostałych
+- trzy progi: stały 0,504, względny (r × mediana zbioru), oba warunki; r wybrane na 10 osobach walidacyjnych części 5 (najmniejsza suma oznaczonych prawdziwych i niewykrytych fałszerstw): względny 1,25, oba warunki 1,20
+- CEDAR, 11 osób testowych, 10 prawdziwych + 0–3 fałszerstwa: stały oznacza coraz więcej prawdziwych (do 37%), względny 13,9% przy zbiorze bez fałszerstw, oba warunki ok. 7% przy wykryciu średnio 79,0%
+- zdjęcia: warunek stały prawie nigdy niespełniony (wykryte 10,5%), sam względny 48,3%
+- decyzja: oba warunki, a przy progu dobieranym do wzorców (zdjęcia spoza CEDAR) sam względny
+- notebook `03_eksperymenty.ipynb`, sekcja 13; w pracy podrozdział 5.6

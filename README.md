@@ -54,7 +54,7 @@ Notebooki uruchamia się z folderu `notebooks/` (ścieżki są względne), np. w
 
 - `01_eksploracja_danych.ipynb` – sprawdzenie zbioru, różnica jasności tła, podział osób, pary, metoda porównawcza.
 - `02_przygotowanie_obrazow.ipynb` – usuwanie tła, wyrównanie atramentu, wybór obszaru obrazu, sprawdzenie wycinania podpisu ze zdjęcia.
-- `03_eksperymenty.ipynb` – wszystkie eksperymenty, walidacja krzyżowa, test na podpisach spoza CEDAR i test kilku wzorców z progiem dobieranym do wzorców.
+- `03_eksperymenty.ipynb` – wszystkie eksperymenty, walidacja krzyżowa, test na podpisach spoza CEDAR, test kilku wzorców z progiem dobieranym do wzorców i test wyłapywania fałszerstw w zbiorze podpisów.
 - `04_rysunki.ipynb` – wszystkie rysunki do pracy, wybór przykładu (osoba 15), mapy cech i mapy zasłaniania. Potrzebuje modelu `models/cv50_fold4_seed1.pt`, a rysunki zapisuje w folderze `praca/figures/`.
 
 W notebooku 03 treningi są wyłączone przełącznikiem `RUN_TRAINING = False` w pierwszej komórce, żeby przypadkowe „Run All” nie uruchomiło wielu godzin obliczeń. Komórki z podsumowaniami czytają gotowe wyniki z `results/`.
@@ -74,7 +74,7 @@ Tekst jest w `praca/Praca_inzynierska_Pereslucha.tex` (szablon WEII PRz, plik st
 
 ## Aplikacja
 
-Aplikacja sprawdza, czy podpis został złożony przez tę samą osobę co podpisy wzorcowe. Podpisy można wgrać z plików (zdjęcia albo skany, dowolna liczba wzorców) albo, po pobraniu zbioru CEDAR, wybrać z niego (tylko osoby testowe części 5 walidacji krzyżowej, których podpisy nie były używane podczas treningu modelu). Decyzja zależy od średniej odległości podpisu sprawdzanego od wzorców.
+Aplikacja ma dwa tryby. W porównaniu z wzorcami sprawdza, czy podpis został złożony przez tę samą osobę co podpisy wzorcowe. W sprawdzaniu zbioru podpisów wskazuje w zbiorze podpisów, które mają należeć do jednej osoby, te odstające od pozostałych (podejrzany jest podpis dalej od pozostałych niż próg i o ponad 20% dalej niż mediana zbioru, a przy progu dobieranym do wzorców o ponad 25% dalej niż mediana). Podpisy można wgrać z plików (zdjęcia albo skany, dowolna liczba wzorców) albo, po pobraniu zbioru CEDAR, wybrać z niego (tylko osoby testowe części 5 walidacji krzyżowej, których podpisy nie były używane podczas treningu modelu). Decyzja zależy od średniej odległości podpisu sprawdzanego od wzorców.
 
 Do wyboru są trzy czułości (łagodna, zrównoważona, ostrożna) oraz próg dobierany do wzorców, przydatny dla zdjęć z innego źródła niż CEDAR. Wgrane zdjęcia są domyślnie przycinane do podpisu, z usunięciem linii formularza. W rozwijanej sekcji są odległości od każdego wzorca, etapy przygotowania obrazów, mapa zasłaniania i dane modelu.
 

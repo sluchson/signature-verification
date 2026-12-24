@@ -54,8 +54,8 @@
 \supervisor{dr inż. Paweł Górka}
 \supervisorEN{Paweł Górka, PhD, Eng.}
 
-\abstract{Praca dotyczy statycznej weryfikacji podpisu odręcznego w~podejściu niezależnym od autora. Zbudowano splotową sieć syjamską trenowaną funkcją straty kontrastowej na parach podpisów ze zbioru CEDAR. Wykazano, że fałszerstwa w~tym zbiorze mają jaśniejsze tło niż podpisy prawdziwe, a~sieć trenowana bez usuwania tła wykorzystuje tę różnicę zamiast kształtu podpisu. Po usunięciu tła sieć uzyskała w~walidacji krzyżowej równy współczynnik błędów (EER) 19,4\% dla fałszerstw wykwalifikowanych, około połowę błędu prostej metody porównującej piksele obrazów. Przygotowano też aplikację z~graficznym interfejsem użytkownika i~sprawdzono model na zdjęciach podpisów, dla których próg wyznaczony na zbiorze CEDAR okazał się zbyt łagodny.}
-\abstractEN{The thesis addresses writer-independent offline handwritten signature verification. A convolutional Siamese network was trained with a contrastive loss on signature pairs from the CEDAR dataset. It was shown that forgeries in this dataset have a brighter background than genuine signatures and that a network trained without background removal uses this difference instead of the signature shape. After background removal, the network achieved an equal error rate (EER) of 19.4\% for skilled forgeries in cross-validation, about half the error of a simple pixel-correlation baseline. An application with a graphical user interface was also developed, and the model was tested on photographs of signatures, for which the threshold chosen on CEDAR proved too lenient.}
+\abstract{Praca dotyczy statycznej weryfikacji podpisu odręcznego w~podejściu niezależnym od autora. Zbudowano splotową sieć syjamską trenowaną funkcją straty kontrastowej na parach podpisów ze zbioru CEDAR. Wykazano, że fałszerstwa w~tym zbiorze mają jaśniejsze tło niż podpisy prawdziwe, a~sieć trenowana bez usuwania tła wykorzystuje tę różnicę zamiast kształtu podpisu. Po usunięciu tła sieć uzyskała w~walidacji krzyżowej równy współczynnik błędów (EER) 19,4\% dla fałszerstw wykwalifikowanych, około połowę błędu prostej metody porównującej piksele obrazów. Przygotowano też aplikację z~graficznym interfejsem użytkownika, wykrywającą także fałszerstwa w~zbiorze podpisów, i~sprawdzono model na zdjęciach podpisów, dla których próg wyznaczony na zbiorze CEDAR okazał się zbyt łagodny.}
+\abstractEN{The thesis addresses writer-independent offline handwritten signature verification. A convolutional Siamese network was trained with a contrastive loss on signature pairs from the CEDAR dataset. It was shown that forgeries in this dataset have a brighter background than genuine signatures and that a network trained without background removal uses this difference instead of the signature shape. After background removal, the network achieved an equal error rate (EER) of 19.4\% for skilled forgeries in cross-validation, about half the error of a simple pixel-correlation baseline. An application with a graphical user interface, which can also detect forgeries within a set of signatures, was also developed, and the model was tested on photographs of signatures, for which the threshold chosen on CEDAR proved too lenient.}
 \keywords{weryfikacja podpisu, sieć syjamska, sieci splotowe, uczenie głębokie, zbiór CEDAR}
 \keywordsEN{signature verification, Siamese network, convolutional neural networks, deep learning, CEDAR dataset}
 
@@ -87,6 +87,7 @@
 	\item $N_{\mathrm{neg}}$ -- liczba par negatywnych,
 	\item $N_{\mathrm{poz}}$ -- liczba par pozytywnych,
 	\item $p$ -- jasność piksela,
+	\item $r$ -- współczynnik progu względnego przy sprawdzaniu zbioru podpisów,
 	\item $t$ -- próg decyzyjny,
 	\item $x_1$, $x_2$ -- obrazy podpisu wzorcowego i~podpisu sprawdzanego,
 	\item $y$ -- etykieta pary podpisów (1 dla pary pozytywnej, 0 dla negatywnej),
@@ -153,7 +154,7 @@ Zakres pracy obejmował:
 	\item implementację sieci syjamskiej w~języku Python,
 	\item trening sieci i~ocenę jej skuteczności na zbiorze testowym,
 	\item analizę otrzymanych wyników,
-	\item przygotowanie aplikacji z~graficznym interfejsem użytkownika do porównywania podpisów i~sprawdzenie modelu na podpisach spoza zbioru CEDAR.
+	\item przygotowanie aplikacji z~graficznym interfejsem użytkownika do porównywania podpisów i~wyszukiwania podpisów odstających w~zbiorze oraz sprawdzenie modelu na podpisach spoza zbioru CEDAR.
 \end{itemize}
 
 \subsubsection*{Struktura pracy}
@@ -162,7 +163,7 @@ Kolejne rozdziały pracy odpowiadają etapom realizacji projektu.
 W~rozdziale~\ref{Sec:literatura} przedstawiono podstawowe pojęcia związane z~weryfikacją podpisu, miary oceny oraz metody opisane w~literaturze, ze szczególnym uwzględnieniem sieci syjamskich.
 Rozdział~\ref{Sec:dane} opisuje analizę zbioru CEDAR, jego podział na zbiory oraz budowę par podpisów.
 W~rozdziale~\ref{Sec:model} omówiono przygotowanie obrazów, budowę sieci syjamskiej i~sposób jej treningu, natomiast rozdział~\ref{Sec:wyniki} zawiera wyniki badań, w~tym ocenę modelu walidacją krzyżową i~porównanie z~wynikami z~literatury.
-Rozdział~\ref{Sec:aplikacja} opisuje aplikację z~graficznym interfejsem użytkownika, która korzysta z~wytrenowanej sieci, oraz test modelu na podpisach zebranych poza zbiorem CEDAR.
+Rozdział~\ref{Sec:aplikacja} opisuje aplikację z~graficznym interfejsem użytkownika, która korzysta z~wytrenowanej sieci, oraz test modelu na podpisach zebranych poza zbiorem CEDAR, a~także tryb sprawdzania zbioru podpisów.
 Wnioski z~pracy zebrano w~podsumowaniu.
 
 
@@ -1427,10 +1428,10 @@ Przy progu wyznaczonym wyłącznie na zbiorze walidacyjnym sieć miała dla fał
 \section{Aplikacja do weryfikacji podpisów}
 \label{Sec:aplikacja}
 
-Wytrenowaną sieć udostępniono w~postaci aplikacji z~graficznym interfejsem użytkownika, w~której podpis sprawdzany porównuje się z~jednym lub kilkoma podpisami wzorcowymi bez uruchamiania kodu w~notatnikach.
+Wytrenowaną sieć udostępniono w~postaci aplikacji z~graficznym interfejsem użytkownika, w~której podpis sprawdzany porównuje się z~jednym lub kilkoma podpisami wzorcowymi albo sprawdza się cały zbiór podpisów jednej osoby, bez uruchamiania kodu w~notatnikach.
 Z~myślą o~osobach, które nie znają szczegółów działania sieci, wynik przedstawiany jest słownie, a~informacje techniczne zebrano w~osobnej sekcji.
 W~rozdziale opisano wybór technologii i~modelu, działanie interfejsu oraz mapę zasłaniania, pokazującą, które fragmenty obrazów najbardziej wpływają na odległość między podpisami.
-Rozdział zamykają dwa testy przeprowadzone na podpisach zebranych poza zbiorem CEDAR.
+Następnie opisano dwa testy przeprowadzone na podpisach zebranych poza zbiorem CEDAR, a~rozdział zamyka opis trybu sprawdzania zbioru podpisów.
 
 \subsection{Wybór technologii i~modelu}
 \label{Subsec:app_model}
@@ -1498,7 +1499,7 @@ Zmniejszanie progu zmniejsza FAR kosztem wzrostu FRR, a~punkty EER, wyznaczone n
 Główny widok aplikacji przedstawiono na rys.~\ref{Fig:aplikacja}.
 W~panelu bocznym znajdują się wskazówki, jak sfotografować podpis, wybór czułości oraz dwa przełączniki, z~których pierwszy włącza próg dobierany do podpisów wzorcowych (podrozdział~\ref{Subsec:wzorce}), a~drugi automatyczne wycinanie podpisu ze zdjęcia.
 Pod ustawieniami umieszczono zastrzeżenie, że wynik jest jedynie pomocą przy ocenie podpisu i~nie zastępuje opinii biegłego, a~dla zdjęć z~telefonu może być mniej pewny.
-W~głównej części okna wybiera się źródło podpisów.
+W~głównej części okna wybiera się zadanie, czyli porównanie podpisu z~wzorcami albo sprawdzenie zbioru podpisów (podrozdział~\ref{Subsec:zbior}), oraz źródło podpisów.
 Przy własnych plikach (rys.~\ref{Fig:aplikacja_pliki}) użytkownik wgrywa w~jednym polu dowolną liczbę podpisów wzorcowych, a~w~drugim podpis do sprawdzenia, natomiast w~trybie przykładów wybiera jedną z~11 osób testowych części 5 walidacji krzyżowej (podrozdział~\ref{Subsec:cv}), z~której pochodzi model aplikacji.
 Podpisy tych osób nie były używane podczas treningu modelu.
 Użytkownik wybiera też liczbę wzorców od 1 do 10 oraz rodzaj i~numer podpisu sprawdzanego.
@@ -1513,7 +1514,7 @@ Użytkownik wybiera też liczbę wzorców od 1 do 10 oraz rodzaj i~numer podpisu
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.85\textwidth]{figures/aplikacja_pliki.png}
-	\caption{Główna część okna aplikacji w~trybie własnych plików przed wgraniem podpisów}
+	\caption{Główna część okna aplikacji przy porównaniu z~wzorcami w~trybie własnych plików, przed wgraniem podpisów}
 	\label{Fig:aplikacja_pliki}
 \end{figure}
 
@@ -1739,6 +1740,68 @@ Największa średnia odległość jednego wzorca od pozostałych wyniosła 0,258
 	\label{Fig:aplikacja_prog}
 \end{figure}
 
+\subsection{Sprawdzanie zbioru podpisów}
+\label{Subsec:zbior}
+
+Aplikację uzupełniono o~tryb sprawdzania zbioru podpisów, w~którym użytkownik nie wskazuje wzorców, lecz wgrywa kilka podpisów mających należeć do jednej osoby, a~aplikacja wskazuje te, które odstają od pozostałych.
+Dla każdego podpisu obliczana jest średnia odległość od pozostałych podpisów zbioru.
+Jeśli większość podpisów w~zbiorze jest prawdziwa, podpis prawdziwy powinien leżeć blisko pozostałych, a~fałszerstwo dalej.
+
+Sprawdzono trzy sposoby oznaczania podpisów podejrzanych.
+W~progu stałym średnia odległość podpisu musi przekraczać próg 0,504 (podrozdział~\ref{Subsec:app_model}), w~progu względnym musi przekraczać $r$-krotność mediany średnich odległości w~zbiorze, a~trzeci sposób łączy oba warunki.
+Współczynnik $r$ wybrano na 10 osobach walidacyjnych części 5 walidacji krzyżowej tak, aby suma odsetka błędnie oznaczonych podpisów prawdziwych i~odsetka niewykrytych fałszerstw była najmniejsza, co dało $r = 1{,}25$ dla progu względnego i~$r = 1{,}20$ dla połączenia obu warunków.
+Test przeprowadzono na 11 osobach testowych tej części, na zbiorach złożonych z~10 losowo wybranych podpisów prawdziwych i~od 0 do 3 fałszerstw wykwalifikowanych tej samej osoby, po 20 losowań dla każdej osoby i~liczby fałszerstw.
+Powtórzono go również na podpisach zebranych w~ramach pracy (podrozdział~\ref{Subsec:wlasne}), dla każdego wyboru 10 z~11 podpisów prawdziwych.
+Przed testem przewidywano, że na zdjęciach warunek stały okaże się zbyt łagodny, tak jak w~teście z~podrozdziału~\ref{Subsec:wlasne}.
+Wyniki zestawiono w~tabeli~\ref{Tab:zbior}.
+
+\begin{table}[H]
+\caption{Wyniki sprawdzania zbiorów podpisów dla trzech sposobów oznaczania podpisów podejrzanych (w~procentach; dla 1--3 fałszerstw średnia z~trzech liczności)}
+\centering
+	\begin{tabular}{|l|l|c|c|c|}
+		\hline
+		\multirow{2}{*}{Podpisy} & \multirow{2}{*}{Próg} & \multicolumn{2}{c|}{Oznaczone prawdziwe} & Wykryte fałszerstwa \\
+		\cline{3-5}
+		& & bez fałszerstw & 1--3 fałszerstwa & 1--3 fałszerstwa \\
+		\hline
+		\multirow{3}{*}{CEDAR} & stały & 12,1 & 26,6 & 84,6 \\
+		& względny & 13,9 & 7,4 & 81,5 \\
+		& oba warunki & 6,5 & 6,9 & 79,0 \\
+		\hline
+		\multirow{3}{*}{zebrane w~ramach pracy} & stały & 0,0 & 0,0 & 10,5 \\
+		& względny & 10,9 & 6,6 & 48,3 \\
+		& oba warunki & 0,0 & 0,0 & 10,5 \\
+		\hline
+	\end{tabular}
+\label{Tab:zbior}
+\end{table}
+
+Na zbiorze CEDAR próg stały oznaczał tym więcej podpisów prawdziwych, im więcej fałszerstw było w~zbiorze, ponieważ każde fałszerstwo zwiększa także średnią odległość podpisów prawdziwych od pozostałych.
+Próg względny był na to odporny, ponieważ mediana w~niewielkim stopniu zależy od kilku odstających wartości, ale w~zbiorach bez fałszerstw oznaczał 13,9\% podpisów prawdziwych.
+Połączenie obu warunków dało najmniej błędnie oznaczonych podpisów prawdziwych, około 7\% niezależnie od liczby fałszerstw, przy wykryciu średnio 79,0\% fałszerstw.
+Na zdjęciach podpisów warunek stały był natomiast prawie nigdy niespełniony, zgodnie z~przewidywaniem.
+Próg stały i~połączenie obu warunków wykryły przez to tylko 10,5\% fałszerstw, a~sam próg względny 48,3\%, przy 6,6\% błędnie oznaczonych podpisów prawdziwych.
+
+W~aplikacji zastosowano więc połączenie obu warunków, a~po włączeniu progu dobieranego do wzorców, przeznaczonego dla zdjęć spoza zbioru CEDAR, sam próg względny.
+Tryb jest dostępny zarówno dla własnych plików, jak i~dla przykładów ze zbioru CEDAR, w~których użytkownik wybiera osobę oraz liczbę podpisów prawdziwych i~fałszerstw (rys.~\ref{Fig:aplikacja_zbior}).
+Wynik dla osoby nr~15, 10 podpisów prawdziwych i~2 fałszerstw przedstawiono na rys.~\ref{Fig:aplikacja_zbior_wynik}.
+Oba fałszerstwa mają średnią odległość od pozostałych podpisów ponad dwukrotnie większą od mediany i~zostały oznaczone jako podejrzane, a~żaden podpis prawdziwy nie został oznaczony.
+Metoda zakłada, że większość podpisów w~zbiorze jest prawdziwa, dlatego aplikacja wyświetla przy wyniku takie zastrzeżenie.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figures/aplikacja_zbior.png}
+	\caption{Tryb sprawdzania zbioru podpisów dla przykładów ze zbioru CEDAR: 10 podpisów prawdziwych i~2 fałszerstwa wykwalifikowane osoby nr~15}
+	\label{Fig:aplikacja_zbior}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figures/aplikacja_zbior_wynik.png}
+	\caption{Wynik sprawdzania zbioru z~rys.~\ref{Fig:aplikacja_zbior}: podpisy oznaczone jako podejrzane i~początek tabeli posortowanej według średniej odległości od pozostałych podpisów}
+	\label{Fig:aplikacja_zbior_wynik}
+\end{figure}
+
 
 \section*{Podsumowanie i~wnioski końcowe}
 \phantomsection
@@ -1767,11 +1830,12 @@ Test na podpisach zebranych w~ramach pracy pokazał, że próg wyznaczony na zbi
 Przy stałym progu model przyjmował prawie wszystkie fałszerstwa, natomiast próg dobierany do podpisów wzorcowych zmniejszył FAR do 34,5\% kosztem odrzucenia 20,4\% podpisów prawdziwych.
 Na zbiorze CEDAR porównanie z~pięcioma wzorcami zamiast jednego zmniejszyło oba rodzaje błędów, a~próg dobierany do wzorców sprawdził się gorzej od stałego.
 W~praktycznym zastosowaniu system wymagałby więc kilku podpisów wzorcowych i~progu wyznaczonego na podpisach zebranych w~docelowych warunkach.
+Aplikację uzupełniono też o~sprawdzanie zbioru podpisów jednej osoby bez osobnych wzorców. Na zbiorze CEDAR połączenie progu stałego i~względnego wykrywało średnio 79,0\% fałszerstw przy około 7\% błędnie oznaczonych podpisów prawdziwych, a~na zdjęciach lepiej sprawdził się sam próg względny.
 
 Wyniki pracy mają kilka ograniczeń.
 Badania przeprowadzono na jednym zbiorze, w~którym podpisy prawdziwe i~fałszerstwa zebrano w~różny sposób, a~zbiór walidacyjny obejmował tylko 10 osób, przez co FAR przy progu z~walidacji wahał się w~poszczególnych treningach od 9,1\% do 32,6\%.
 Wyniki testu na podpisach spoza zbioru CEDAR, obejmującego podpisy jednej osoby i~11 fałszerzy, mają charakter przykładu, a~nie oceny skuteczności.
-Ustawienia modelu wybrano na stałym podziale osób, którego osoby testowe występują również w~jednej z~części walidacji krzyżowej, przez co wynik końcowy może być nieznacznie optymistyczny.
+Ustawienia modelu wybrano na stałym podziale osób, którego osoby testowe i~walidacyjne występują w~zbiorach testowych części 5 i~4 walidacji krzyżowej, przez co wynik końcowy może być nieco optymistyczny, a~w~częściach 1--3 EER dla fałszerstw wykwalifikowanych wyniósł 20,6\%.
 
 W~dalszych pracach model warto sprawdzić na innych zbiorach podpisów oraz na podpisach prawdziwych i~fałszerstwach zebranych w~ten sam sposób, co pozwoliłoby ocenić, w~jakim stopniu sieć rozpoznaje sam kształt podpisu.
 Lepsze przenoszenie modelu na zdjęcia mogłoby dać dotrenowanie sieci na zdjęciach albo augmentacja naśladująca różne warunki zbierania podpisów, na przykład różne długopisy i~oświetlenie.
@@ -1786,7 +1850,7 @@ Autor za własny wkład pracy uważa:
 	\item implementację sieci syjamskiej i~jej treningu w~języku Python z~użyciem biblioteki PyTorch,
 	\item zaplanowanie i~przeprowadzenie badań porównujących warianty modelu oraz oceny walidacją krzyżową,
 	\item zbadanie wpływu różnic niezwiązanych z~kształtem podpisu na wyniki sieci,
-	\item przygotowanie aplikacji z~graficznym interfejsem użytkownika, w~tym mapy zasłaniania, trzech poziomów czułości, porównania z~kilkoma wzorcami i~automatycznego wycinania podpisu ze zdjęcia,
+	\item przygotowanie aplikacji z~graficznym interfejsem użytkownika, w~tym mapy zasłaniania, trzech poziomów czułości, porównania z~kilkoma wzorcami, sprawdzania zbioru podpisów i~automatycznego wycinania podpisu ze zdjęcia,
 	\item zebranie podpisów poza zbiorem CEDAR i~sprawdzenie na nich modelu.
 \end{itemize}
 

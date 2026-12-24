@@ -24,6 +24,8 @@ DEVICE = torch.device("cpu")
 # Napisy w interfejsie
 MY_FILES = "Moje pliki"
 EXAMPLE = "Przykład ze zbioru CEDAR"
+COMPARE = "Porównanie z wzorcami"
+SET_CHECK = "Sprawdzenie zbioru podpisów"
 GENUINE = "prawdziwy"
 FORGERY = "fałszerstwo"
 # Dozwolone formaty obrazów
@@ -36,6 +38,13 @@ LEVELS = {
 }
 # Najmniej wzorców do progu dobieranego
 MIN_PERSONAL = 3
+# Sprawdzanie zbioru, współczynniki z notebooka 03, sekcja 13: podpis podejrzany, gdy jest dalej
+# od pozostałych niż próg i o ponad 20% dalej niż mediana zbioru, a przy progu dobieranym
+# do wzorców, dla zdjęć spoza CEDAR, gdy jest o ponad 25% dalej niż mediana
+SET_RATIO = 1.20
+SET_RATIO_PERSONAL = 1.25
+# Najmniej podpisów w sprawdzanym zbiorze
+MIN_SET = 4
 # Rozmiary podglądów
 THUMB_SIZE = (110, 275)
 STEP_SIZE = (130, 325)
@@ -233,6 +242,87 @@ def choose_examples(writers):
     return [(image_path(n), n) for n in references], (image_path(checked), checked), kind == GENUINE
 
 
+# Wybór osoby oraz liczby podpisów prawdziwych i fałszerstw w zbiorze
+def choose_example_set(writers):
+    col_writer, col_genuine, col_forgery = st.columns(3)
+    writer = col_writer.selectbox("Osoba", writers, key="set_writer")
+    n_genuine = col_genuine.slider("Liczba podpisów prawdziwych", 3, 24, 10)
+    n_forgery = col_forgery.slider("Liczba fałszerstw", 0, 5, 2)
+    names = ([f"original_{writer}_{i}.png" for i in range(1, n_genuine + 1)]
+             + [f"forgeries_{writer}_{i}.png" for i in range(1, n_forgery + 1)])
+    # Stała kolejność wymieszanych podpisów
+    order = np.random.default_rng(0).permutation(len(names))
+    names = [names[i] for i in order]
+    return [(image_path(n), n) for n in names], [n.startswith("original") for n in names]
+
+
+# Etapy przygotowania wybranego podpisu
+def show_steps(signatures):
+    options = [sig["name"] for sig in signatures]
+    chosen = st.selectbox("Podpis", options, index=len(options) - 1)
+    sig = signatures[options.index(chosen)]
+    for col, (caption, img) in zip(st.columns(len(sig["steps"])), sig["steps"]):
+        col.image(display_image(img, STEP_SIZE), caption=caption)
+
+
+# Wyszukanie podpisów odstających od pozostałych w zbiorze
+def check_set(signatures, threshold, threshold_note, personal, truth=None):
+    vectors = embeddings(model, tuple(sig["input"] for sig in signatures))
+    pairwise = np.linalg.norm(vectors[:, None] - vectors[None], axis=2)
+    # Średnia odległość każdego podpisu od pozostałych
+    scores = pairwise.sum(axis=1) / (len(signatures) - 1)
+    median = float(np.median(scores))
+    # Przy zdjęciach spoza CEDAR sam warunek względny, bo stały próg jest dla nich za łagodny
+    if personal:
+        ratio = SET_RATIO_PERSONAL
+        suspicious = scores > ratio * median
+        rule = f"jest o ponad {round((ratio - 1) * 100)}% większa od mediany w zbiorze ({num(median)})"
+    else:
+        ratio = SET_RATIO
+        suspicious = (scores > threshold) & (scores > ratio * median)
+        rule = (f"jest większa od granicy {num(threshold)} ({threshold_note}) i jednocześnie o ponad "
+                f"{round((ratio - 1) * 100)}% większa od mediany w zbiorze ({num(median)})")
+
+    st.divider()
+    if suspicious.any():
+        k = int(suspicious.sum())
+        verb = "odstają" if k % 10 in (2, 3, 4) and k % 100 not in (12, 13, 14) else "odstaje"
+        st.error(f"### Znaleziono podejrzane podpisy\n{k} z {len(signatures)} podpisów wyraźnie {verb} od pozostałych.")
+        st.write("Podejrzane podpisy:")
+        show_thumbnails([sig for sig, flag in zip(signatures, suspicious) if flag], columns=6)
+    else:
+        st.success("### Brak podejrzanych podpisów\nŻaden podpis nie odstaje wyraźnie od pozostałych.")
+    st.caption(f"Podpis jest podejrzany, gdy jego średnia odległość od pozostałych podpisów {rule}. "
+               "Wynik jest wiarygodny tylko wtedy, gdy większość podpisów w zbiorze jest prawdziwa.")
+    # Dla przykładów porównanie z prawdziwym rodzajem podpisów
+    if truth is not None:
+        truth = np.array(truth)
+        n_forgery = int((~truth).sum())
+        found = int((suspicious & ~truth).sum())
+        false_alarms = int((suspicious & truth).sum())
+        forgery_text = f"Wykryto {found} z {n_forgery} fałszerstw, a " if n_forgery else "W zbiorze nie ma fałszerstw, a "
+        st.write(f"{forgery_text}błędnie oznaczono {false_alarms} z {int(truth.sum())} podpisów prawdziwych.")
+
+    # Tabela od najbardziej odstającego podpisu
+    order = np.argsort(-scores)
+    table = {"podpis": [signatures[i]["name"] for i in order],
+             "średnia odległość od pozostałych": [num(scores[i]) for i in order],
+             "względem mediany": [f"{scores[i] / median:.2f}".replace(".", ",") + " ×" for i in order],
+             "ocena": ["podejrzany" if suspicious[i] else "zgodny z pozostałymi" for i in order]}
+    if truth is not None:
+        table["w zbiorze CEDAR"] = [GENUINE if truth[i] else FORGERY for i in order]
+    st.dataframe(pd.DataFrame(table), hide_index=True)
+
+    with st.expander("Szczegóły dla zaawansowanych"):
+        tab_pairs, tab_steps = st.tabs(["Odległości między podpisami", "Przygotowanie obrazów"])
+        with tab_pairs:
+            names = [sig["name"] for sig in signatures]
+            st.dataframe(pd.DataFrame([["–" if i == j else num(v) for j, v in enumerate(row)]
+                                       for i, row in enumerate(pairwise)], index=names, columns=names))
+        with tab_steps:
+            show_steps(signatures)
+
+
 # Ustawienia strony i ukrycie paska narzędzi obrazów
 st.set_page_config(page_title="Weryfikacja podpisu", layout="wide")
 st.html('<style>[data-testid="stElementToolbar"] { display: none !important; }</style>')
@@ -260,7 +350,8 @@ with st.sidebar:
                          help=f"Wymaga co najmniej {MIN_PERSONAL} podpisów wzorcowych. Granica decyzji jest wtedy "
                               "ustalana na podstawie tego, jak bardzo różnią się między sobą Twoje wzorce. "
                               "Przydaje się dla zdjęć i skanów z innego źródła niż zbiór CEDAR, na którym "
-                              "trenowano sieć. Dla podobnych skanów lepiej działa stały próg.")
+                              "trenowano sieć. Dla podobnych skanów lepiej działa stały próg. Przy sprawdzaniu zbioru "
+                              "podpis jest wtedy oceniany tylko względem pozostałych podpisów zbioru.")
     # Przełącznik wycinania podpisu
     extract = st.toggle("Automatycznie wycinaj podpis ze zdjęcia", value=True,
                         help="Usuwa linie formularza i puste tło wokół podpisu. Dotyczy tylko wgranych plików.")
@@ -271,12 +362,35 @@ with st.sidebar:
 
 # Tytuł i opis
 st.title("Weryfikacja autentyczności podpisu")
-st.write("Aplikacja porównuje podpis sprawdzany z podpisami wzorcowymi i ocenia, czy złożyła go ta sama osoba. "
-         "Najlepiej dodać kilka prawdziwych podpisów jako wzorce.")
+st.write("Aplikacja porównuje podpis sprawdzany z podpisami wzorcowymi i ocenia, czy złożyła go ta sama osoba, "
+         "albo wskazuje w zbiorze podpisów jednej osoby te, które odstają od pozostałych.")
+
+# Porównanie z wzorcami albo sprawdzenie całego zbioru
+task = st.radio("Zadanie", [COMPARE, SET_CHECK], horizontal=True, label_visibility="collapsed")
 
 # Tryb przykładów tylko gdy jest zbiór CEDAR
 sources = [MY_FILES, EXAMPLE] if (SIGNATURES_DIR / "full_org").exists() else [MY_FILES]
 source = st.radio("Źródło podpisów", sources, horizontal=True, label_visibility="collapsed")
+
+# Sprawdzenie zbioru podpisów bez osobnych wzorców
+if task == SET_CHECK:
+    set_truth = None
+    if source == MY_FILES:
+        set_files = st.file_uploader(f"Podpisy, które mają należeć do jednej osoby (co najmniej {MIN_SET})",
+                                     type=IMAGE_TYPES, accept_multiple_files=True, key="set") or []
+        set_signatures = [load_signature(f, f.name, prep, extract) for f in set_files]
+    else:
+        st.caption("Przykłady pochodzą od osób testowych, których podpisy nie były używane podczas treningu sieci.")
+        set_sources, set_truth = choose_example_set(writers)
+        set_signatures = [load_signature(path, name, prep, False) for path, name in set_sources]
+    if set_signatures:
+        show_thumbnails(set_signatures, columns=6)
+    show_warnings(set_signatures)
+    if len(set_signatures) < MIN_SET:
+        st.info(f"Dodaj co najmniej {MIN_SET} podpisy, które mają należeć do jednej osoby.")
+        st.stop()
+    check_set(set_signatures, levels[level]["prog"], f"czułość: {LEVELS[level][0].lower()}", personal, set_truth)
+    st.stop()
 
 truth = None
 # Wgrywanie własnych plików
@@ -377,11 +491,7 @@ with st.expander("Szczegóły dla zaawansowanych"):
                                       index=names, columns=names))
     # Etapy przygotowania wybranego podpisu
     with tab_steps:
-        options = [sig["name"] for sig in references + [checked]]
-        chosen = st.selectbox("Podpis", options, index=len(options) - 1)
-        sig = (references + [checked])[options.index(chosen)]
-        for col, (caption, img) in zip(st.columns(len(sig["steps"])), sig["steps"]):
-            col.image(display_image(img, STEP_SIZE), caption=caption)
+        show_steps(references + [checked])
     # Mapa zasłaniania liczona dopiero po włączeniu
     with tab_map:
         st.caption("Mapa pokazuje, jak zmienia się odległość po zasłonięciu kolejnych fragmentów obrazu. "
